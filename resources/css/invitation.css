@@ -724,6 +724,18 @@ body[data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-section { --in
 
 .inv-event-row--ruled { border-top: 1px solid color-mix(in srgb, var(--inv-secondary) 55%, transparent); }
 
+/* Event layout "centered": date, time and place beside their icons, as one left-aligned block centered under the title. */
+.inv-event-facts {
+    display: inline-grid;
+    grid-template-columns: 1.25rem minmax(0, auto);
+    gap: 0.4rem 0.75rem;
+    margin-top: 0.75rem;
+    text-align: left;
+}
+
+.inv-event-facts dt { padding-top: 0.15em; text-align: center; }
+.inv-event-facts dd { min-width: 0; overflow-wrap: break-word; }
+
 .inv-event-row__icon {
     padding-top: 0.35rem;
     font-size: 2rem;

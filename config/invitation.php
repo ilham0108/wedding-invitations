@@ -355,7 +355,7 @@ return [
         'event' => [
             'label' => 'Event',
             'icon' => 'fa-regular fa-calendar',
-            'variants' => ['cards', 'list'],
+            'variants' => ['cards', 'list', 'centered'],
             'defaults' => ['heading' => 'Save the Date', 'events' => []],
         ],
         'story' => [

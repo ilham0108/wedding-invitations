@@ -55,6 +55,28 @@ class EventListTest extends TestCase
         $this->assertStringContainsString('At 11:00 – 14:00 WIB', $html);
     }
 
+    public function test_the_centered_layout_divides_events_and_ends_with_the_shared_place(): void
+    {
+        $html = $this->page('classic', 'centered', self::EVENTS);
+
+        // One divider between the two events and one before the place.
+        $this->assertSame(2, substr_count($html, 'class="inv-divider"'));
+        $this->assertSame(1, substr_count($html, 'The Heritage Ballroom'));
+        $this->assertSame(1, substr_count($html, 'https://maps.google.com/?q=heritage'));
+        $this->assertStringContainsString('>Location</h3>', $html);
+        $this->assertStringContainsString('11:00 – 14:00 WIB', $html);
+
+        // Different places: each event keeps its own, with no closing place block.
+        $html = $this->page('classic', 'centered', [self::EVENTS[0], [...self::EVENTS[1], 'venue' => 'Rumah Mempelai Pria']]);
+        $this->assertSame(1, substr_count($html, 'class="inv-divider"'));
+        $this->assertSame(2, substr_count($html, 'https://maps.google.com/?q=heritage'));
+        $this->assertStringNotContainsString('>Location</h3>', $html);
+
+        // The design packs show it with their own divider.
+        $this->assertStringContainsString('bc-sprig--divider', $this->page('botanical-cream', 'centered', self::EVENTS));
+        $this->assertStringContainsString('class="mg-rule"', $this->page('mocha-glass', 'centered', self::EVENTS));
+    }
+
     public function test_cards_keep_their_look_until_an_icon_is_chosen(): void
     {
         foreach (['classic', 'mocha-glass'] as $design) {
