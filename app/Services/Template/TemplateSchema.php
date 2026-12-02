@@ -234,6 +234,7 @@ class TemplateSchema
             "{$path}.*.duration" => ['sometimes', 'numeric', 'between:0.2,8'],
             "{$path}.*.delay" => ['sometimes', 'numeric', 'between:0,8'],
             "{$path}.*.motion" => ['sometimes', Rule::in($options['motions'])],
+            "{$path}.*.opacity" => ['sometimes', 'numeric', 'between:5,100'],
         ];
     }
 

@@ -64,7 +64,7 @@
                     <img src="{{ $ornament['image'] }}" alt="" @class(['h-10 w-10 shrink-0 rounded bg-paper object-contain', '-scale-x-100' => $ornament['flip'], '-scale-y-100' => $ornament['flip_y'] ?? false])
                         @if (($ornament['rotate'] ?? 0) != 0) style="rotate: {{ $ornament['rotate'] }}deg" @endif>
                     <button type="button" x-on:click="open = ! open" class="min-w-0 flex-1 text-left text-xs">
-                        <span class="block font-medium text-ink">#{{ $index + 1 }} · {{ __($ornamentAnchors[$ornament['anchor']]) }} · {{ $ornament['width'] }}%@if (($ornament['rotate'] ?? 0) != 0) · {{ $ornament['rotate'] + 0 }}°@endif</span>
+                        <span class="block font-medium text-ink">#{{ $index + 1 }} · {{ __($ornamentAnchors[$ornament['anchor']]) }} · {{ $ornament['width'] }}%@if (($ornament['rotate'] ?? 0) != 0) · {{ $ornament['rotate'] + 0 }}°@endif@if (($ornament['opacity'] ?? 100) < 100) · {{ __(':value% transparent', ['value' => 100 - $ornament['opacity']]) }}@endif</span>
                         <span class="block text-muted">{{ __($ornamentEnters[$ornament['enter']]) }} · {{ __($ornamentMotions[$ornament['motion']]) }} · {{ $ornament['layer'] === 'back' ? __('Behind content') : __('In front') }}</span>
                     </button>
                     <div class="flex shrink-0 items-center text-xs text-muted">
@@ -134,6 +134,22 @@
                         <input id="ornament-rotate-{{ $index }}" type="range" min="-180" max="180" step="1" x-model.number="angle"
                             x-on:change="$wire.updateOrnament({{ $index }}, 'rotate', String(angle))"
                             x-bind:aria-valuetext="angle + ' ' + @js(__('degrees'))" class="h-11 w-full cursor-pointer accent-sage">
+                    </div>
+
+                    {{-- Shown as transparency (0% = fully visible), stored as "opacity" (100 - transparency). Saved on release, like the rotation. --}}
+                    @php($transparency = 100 - ($ornament['opacity'] ?? 100))
+                    <div class="col-span-6" wire:key="ornament-opacity-{{ $index }}-{{ $transparency }}" x-data="{ clear: {{ $transparency + 0 }} }">
+                        <div class="flex items-center justify-between">
+                            <label for="ornament-opacity-{{ $index }}">{{ __('Transparency') }}</label>
+                            <span class="flex items-center gap-1">
+                                <span class="tabular-nums text-ink" x-text="clear + '%'">{{ $transparency + 0 }}%</span>
+                                <button type="button" x-show="clear !== 0" x-on:click="clear = 0; $wire.updateOrnament({{ $index }}, 'opacity', '100')"
+                                    class="rounded px-1.5 py-0.5 text-sage hover:bg-sage-soft hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-sage">{{ __('Reset') }}</button>
+                            </span>
+                        </div>
+                        <input id="ornament-opacity-{{ $index }}" type="range" min="0" max="95" step="5" x-model.number="clear"
+                            x-on:change="$wire.updateOrnament({{ $index }}, 'opacity', String(100 - clear))"
+                            x-bind:aria-valuetext="clear + '%'" class="h-11 w-full cursor-pointer accent-sage">
                     </div>
 
                     @foreach (['flip' => __('Flip horizontally'), 'flip_y' => __('Flip vertically')] as $key => $label)

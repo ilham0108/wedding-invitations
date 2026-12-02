@@ -705,8 +705,8 @@ return [
         'layers' => ['front', 'back'],
         'enters' => ['none', 'fade', 'fade-up', 'fade-down', 'fade-left', 'fade-right', 'zoom-in', 'zoom-in-up', 'zoom-in-left', 'zoom-in-right', 'zoom-out'],
         'motions' => ['none', 'sway', 'float'],
-        // rotate: degrees, -180 to 180, turned around the ornament's centre.
-        'defaults' => ['x' => 0, 'y' => 100, 'width' => 35, 'anchor' => 'bottom-left', 'flip' => false, 'flip_y' => false, 'rotate' => 0, 'layer' => 'front', 'enter' => 'fade-up', 'duration' => 1.6, 'delay' => 0, 'motion' => 'sway'],
+        // rotate: degrees, -180 to 180, turned around the ornament's centre. opacity: percent, 5 to 100.
+        'defaults' => ['x' => 0, 'y' => 100, 'width' => 35, 'anchor' => 'bottom-left', 'flip' => false, 'flip_y' => false, 'rotate' => 0, 'layer' => 'front', 'enter' => 'fade-up', 'duration' => 1.6, 'delay' => 0, 'motion' => 'sway', 'opacity' => 100],
     ],
 
 ];

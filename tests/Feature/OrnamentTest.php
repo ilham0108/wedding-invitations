@@ -54,9 +54,9 @@ class OrnamentTest extends TestCase
 
         $this->assertSame([
             ['image' => '/illustrations/a.svg', 'x' => 120.46, 'y' => -50.0, 'width' => 150.0, 'anchor' => 'center', 'flip' => true, 'flip_y' => false, 'rotate' => 0.0, 'layer' => 'back',
-                'enter' => 'zoom-in-up', 'duration' => 8.0, 'delay' => 0.0, 'motion' => 'float'],
+                'enter' => 'zoom-in-up', 'duration' => 8.0, 'delay' => 0.0, 'motion' => 'float', 'opacity' => 100.0],
             ['image' => '/illustrations/b.svg', 'x' => 0.0, 'y' => 100.0, 'width' => 35.0, 'anchor' => 'bottom-left', 'flip' => false, 'flip_y' => false, 'rotate' => 0.0, 'layer' => 'front',
-                'enter' => 'fade-up', 'duration' => 1.6, 'delay' => 0.0, 'motion' => 'sway'],
+                'enter' => 'fade-up', 'duration' => 1.6, 'delay' => 0.0, 'motion' => 'sway', 'opacity' => 100.0],
         ], $clean);
 
         $this->assertCount(60, app(Ornaments::class)->clean(array_fill(0, 80, ['image' => '/x.svg'])));
@@ -103,6 +103,36 @@ class OrnamentTest extends TestCase
         app(TemplateSchema::class)->validate(['schema' => ['sections' => [['type' => 'cover', 'ornaments' => [$this->item(['rotate' => 400])]]]]]);
     }
 
+    public function test_ornaments_can_be_made_transparent(): void
+    {
+        $ornaments = app(Ornaments::class);
+        [$faint, $tooFaint, $plain] = $ornaments->clean([$this->item(['opacity' => '40']), $this->item(['opacity' => 0]), $this->item()]);
+
+        $this->assertSame(40.0, $faint['opacity']);
+        $this->assertSame(5.0, $tooFaint['opacity'], 'Never fully invisible: an ornament nobody sees cannot be found to edit.');
+        $this->assertSame(100.0, $plain['opacity']);
+        $this->assertStringContainsString('opacity: 0.4;', $ornaments->style($faint, 0));
+        $this->assertStringNotContainsString('opacity', $ornaments->style($plain, 0), 'A fully visible ornament adds no opacity.');
+
+        $this->expectException(ValidationException::class);
+        app(TemplateSchema::class)->validate(['schema' => ['sections' => [['type' => 'cover', 'ornaments' => [$this->item(['opacity' => 150])]]]]]);
+    }
+
+    public function test_the_builder_saves_an_ornament_transparency(): void
+    {
+        $template = InvitationTemplate::factory()->create(['schema' => ['sections' => ['cover', 'closing']]]);
+
+        Livewire::actingAs(User::factory()->superAdmin()->create())
+            ->test(TemplateBuilder::class, ['template' => $template])
+            ->call('addOrnament', $this->ornament()->ulid)
+            ->call('updateOrnament', 0, 'opacity', '60')
+            ->assertSee('Transparency')
+            ->assertSee('40% transparent')
+            ->call('save');
+
+        $this->assertEquals(60, $template->fresh()->schema['sections'][0]['ornaments'][0]['opacity']);
+    }
+
     public function test_the_builder_saves_an_ornament_rotation(): void
     {
         $ornament = $this->ornament();
@@ -125,7 +155,7 @@ class OrnamentTest extends TestCase
             'closing',
         ]]]);
 
-        $this->assertSame([$this->item(['x' => 0.0, 'y' => 100.0, 'width' => 35.0, 'rotate' => 0.0, 'delay' => 0.0])], $definition['schema']['sections'][0]['ornaments']);
+        $this->assertSame([$this->item(['x' => 0.0, 'y' => 100.0, 'width' => 35.0, 'rotate' => 0.0, 'delay' => 0.0, 'opacity' => 100.0])], $definition['schema']['sections'][0]['ornaments']);
         $this->assertSame(['type' => 'closing', 'variant' => 'default', 'background' => 'default'], $definition['schema']['sections'][1]);
 
         $this->expectException(ValidationException::class);
@@ -142,7 +172,7 @@ class OrnamentTest extends TestCase
         foreach ($definition['schema']['sections'] as $section) {
             $this->assertSame([[
                 'image' => '/illustrations/a.svg', 'x' => 100.0, 'y' => 0.0, 'width' => 52.0, 'anchor' => 'top-right', 'flip' => true, 'flip_y' => false,
-                'rotate' => 0.0, 'layer' => 'front', 'enter' => 'fade-down', 'duration' => 1.3, 'delay' => 0.0, 'motion' => 'sway',
+                'rotate' => 0.0, 'layer' => 'front', 'enter' => 'fade-down', 'duration' => 1.3, 'delay' => 0.0, 'motion' => 'sway', 'opacity' => 100.0,
             ]], $section['ornaments']);
         }
 

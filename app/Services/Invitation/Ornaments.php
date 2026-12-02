@@ -51,8 +51,10 @@ class Ornaments
         // "rotate" turns the box around its centre and is applied before the flip's "scale", so the
         // angle reads the same on screen whether the ornament is mirrored or not.
         $rotate = ($ornament['rotate'] ?? 0) != 0 ? "rotate: {$ornament['rotate']}deg; " : '';
+        // On the outer box, so the entrance (which fades the inner box from 0 to 1) ends at this opacity.
+        $opacity = ($ornament['opacity'] ?? 100) < 100 ? 'opacity: '.round($ornament['opacity'] / 100, 2).'; ' : '';
 
-        return "left: {$ornament['x']}%; top: {$ornament['y']}%; width: {$ornament['width']}%; translate: -{$anchorX}% -{$anchorY}%; {$rotate}"
+        return "left: {$ornament['x']}%; top: {$ornament['y']}%; width: {$ornament['width']}%; translate: -{$anchorX}% -{$anchorY}%; {$rotate}{$opacity}"
             ."--inv-ornament-origin: {$originX}% {$originY}%; --inv-ornament-from: ".$this->enterFrom($ornament['enter'], $flipX, $flipY).'; '
             ."--inv-ornament-duration: {$ornament['duration']}s; --inv-ornament-delay: {$ornament['delay']}s; --inv-ornament-phase: ".($phase * -1.3).'s;';
     }
@@ -82,7 +84,7 @@ class Ornaments
     }
 
     /**
-     * @return array<int, array{image: string, x: float, y: float, width: float, anchor: string, flip: bool, flip_y: bool, rotate: float, layer: string, enter: string, duration: float, delay: float, motion: string}>
+     * @return array<int, array{image: string, x: float, y: float, width: float, anchor: string, flip: bool, flip_y: bool, rotate: float, layer: string, enter: string, duration: float, delay: float, motion: string, opacity: float}>
      */
     public function clean(mixed $ornaments): array
     {
@@ -105,6 +107,7 @@ class Ornaments
                 'duration' => $this->number($ornament['duration'] ?? null, $defaults['duration'], 0.2, 8),
                 'delay' => $this->number($ornament['delay'] ?? null, $defaults['delay'], 0, 8),
                 'motion' => $this->choice($ornament['motion'] ?? null, $options['motions'], $defaults['motion']),
+                'opacity' => $this->number($ornament['opacity'] ?? null, $defaults['opacity'], 5, 100),
             ])
             ->take($options['max_per_section'])
             ->values()

@@ -1762,5 +1762,7 @@
     "collage": "kolase",
     "Reveal": "Singkap",
     "Ruler": "Penggaris",
-    "View location": "Lihat Lokasi"
+    "View location": "Lihat Lokasi",
+    "Transparency": "Transparansi",
+    ":value% transparent": ":value% transparan"
 }
