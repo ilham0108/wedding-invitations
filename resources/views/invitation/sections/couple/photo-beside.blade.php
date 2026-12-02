@@ -8,7 +8,7 @@
         <p class="mx-auto mt-4 max-w-xl inv-muted" @animate('intro')>{{ $config['intro'] }}</p>
     @endif
 
-    <div class="mx-auto mt-12 grid max-w-xl gap-12">
+    <div class="mx-auto mt-8 grid max-w-xl gap-8">
         @foreach ($config['people'] as $person)
             @php($right = \App\Support\PhotoSide::isRight($person['photo_side']))
             <div class="{{ \App\Support\PhotoSide::classes($person['photo_side'], filled($person['photo'])) }}" @animate('people', $loop->index)>

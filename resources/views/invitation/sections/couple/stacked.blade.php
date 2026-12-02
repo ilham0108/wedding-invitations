@@ -7,7 +7,7 @@
         <p class="mx-auto mt-4 max-w-xl inv-muted" @animate('intro')>{{ $config['intro'] }}</p>
     @endif
 
-    <div class="mx-auto mt-12 grid max-w-md gap-12">
+    <div class="mx-auto mt-8 grid max-w-md gap-8">
         @foreach ($config['people'] as $person)
             @include('invitation.sections.couple._person')
         @endforeach

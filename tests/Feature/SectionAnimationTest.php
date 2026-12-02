@@ -104,6 +104,14 @@ class SectionAnimationTest extends TestCase
         $this->assertSame([' data-inv-anim="fade-left"', ' data-inv-anim="fade-right" data-inv-delay="1"', ' data-inv-anim="fade-left" data-inv-delay="2"'], $sides('fade-left'));
         $this->assertSame([' data-inv-anim="zoom-in-right"', ' data-inv-anim="zoom-in-left" data-inv-delay="1"', ' data-inv-anim="zoom-in-right" data-inv-delay="2"'], $sides('default', 'zoom'));
         $this->assertSame(['', '', ''], $sides('none'));
+
+        // "Follow theme" still zigzags under the theme's "slide" (which alternates on its own) and under themes without
+        // an element effect.
+        $zigzag = [' data-inv-anim="fade-right"', ' data-inv-anim="fade-left" data-inv-delay="1"', ' data-inv-anim="fade-right" data-inv-delay="2"'];
+
+        foreach (['slide', 'reveal', 'none', null] as $theme) {
+            $this->assertSame($zigzag, $sides('default', $theme), 'theme '.var_export($theme, true));
+        }
     }
 
     public function test_only_lists_keep_a_pattern(): void

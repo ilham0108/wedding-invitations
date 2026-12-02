@@ -111,10 +111,18 @@ class SectionAnimations
         }
 
         $animation = $animations[$key] ?? ['effect' => 'default', 'delay' => 0];
+        $zigzag = ($animation['pattern'] ?? 'same') === 'zigzag';
         $effect = $animation['effect'] === 'default' ? (self::THEME_EFFECTS[$themeAnimation] ?? 'none') : $animation['effect'];
 
-        // The theme's "slide" alternates sides; list items do the same.
-        if ($animation['effect'] === 'default' && $themeAnimation === 'slide' && $index % 2 === 1) {
+        // A zigzag on "Follow theme" under a theme without an element effect (none, reveal) still has to move: the
+        // admin asked for items from both sides, so they fade in from them.
+        if ($zigzag && $animation['effect'] === 'default' && $effect === 'none') {
+            $effect = 'fade';
+        }
+
+        // The theme's "slide" alternates sides; list items do the same. A zigzag alternates on its own, and doing both
+        // would flip every other item twice, bringing all of them in from the left.
+        if (! $zigzag && $animation['effect'] === 'default' && $themeAnimation === 'slide' && $index % 2 === 1) {
             $effect = 'fade-left';
         }
 
@@ -122,7 +130,7 @@ class SectionAnimations
             return '';
         }
 
-        if (($animation['pattern'] ?? 'same') === 'zigzag') {
+        if ($zigzag) {
             $effect = $this->zigzag($effect, $index);
         }
 

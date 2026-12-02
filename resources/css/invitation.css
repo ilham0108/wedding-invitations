@@ -706,7 +706,11 @@ body[data-inv-scroll='horizontal'] [data-inv-pages] > section > .inv-ornaments {
     inset: auto;
 }
 
-body[data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-section { --inv-page-margin: var(--inv-spacing) 0; }
+/*
+| A sideways page is centered on the screen, so its margin is only the least room to the edges. The theme's section
+| spacing (up to 7rem) is capped: past that it only pushed a page that would fit into scrolling.
+*/
+body[data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-section { --inv-page-margin: min(var(--inv-spacing), 2.5rem) 0; }
 
 /*
 | Event layout "List" (classic): an icon column beside each event, rows separated by a line in the accent color.
@@ -749,6 +753,10 @@ body[data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-section { --in
 /* The name follows the row's width, so a long word fits its column on narrow screens. */
 .inv-person-beside { container-type: inline-size; }
 .inv-person-beside h3.inv-heading { font-size: min(1.875rem, 8.5cqw); }
+
+/* Couple "side by side": two columns on phones too, so each name follows its column (about 170px on a phone). */
+.inv-person-columns > * { container-type: inline-size; min-width: 0; overflow-wrap: break-word; }
+.inv-person-columns h3.inv-heading { font-size: min(1.875rem, 14cqw); }
 
 /*
 | Section fonts: the section redefines --inv-font-heading / --inv-font-body, which headings pick up on their own.
@@ -1347,7 +1355,7 @@ button.inv-collage__item:focus-visible { outline: 2px solid var(--inv-secondary)
 | bottom edge and the menu floats over them. Mocha Glass and Botanical Cream set their own bottom margin.
 */
 body:has([data-inv-nav]):not([data-inv-scroll='horizontal']) .inv-page [data-inv-pages] { padding-bottom: 72px; }
-body[data-inv-scroll='horizontal']:has([data-inv-nav]) [data-inv-pages] > section.inv-section { --inv-page-margin: var(--inv-spacing) 0 calc(var(--inv-spacing) + 72px); }
+body[data-inv-scroll='horizontal']:has([data-inv-nav]) [data-inv-pages] > section.inv-section { --inv-page-margin: min(var(--inv-spacing), 2.5rem) 0 calc(min(var(--inv-spacing), 1.5rem) + 72px); }
 
 @media (prefers-reduced-motion: reduce) {
     .inv-nav,
