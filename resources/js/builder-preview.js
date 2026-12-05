@@ -11,6 +11,8 @@ const TARGET_CLASS = 'builder-ornament-target';
 const HANDLE_CLASS = 'builder-ornament-handle';
 const ROTATE_CLASS = 'builder-ornament-rotate';
 const TOOLBAR_ID = 'builder-ornament-toolbar';
+// config("invitation.ornament_options.max_width")
+const MAX_WIDTH = 300;
 
 // Injected into the preview: only the ornaments being edited take the pointer.
 const EDIT_CSS = `
@@ -293,7 +295,7 @@ function startDrag(event, actions, labels) {
 
         if (mode === 'resize') {
             const distance = Math.hypot(moveEvent.clientX - anchorX, moveEvent.clientY - anchorY);
-            value.width = round(clamp(start.width * (distance / startDistance), 2, 150));
+            value.width = round(clamp(start.width * (distance / startDistance), 2, MAX_WIDTH));
             box.style.width = `${value.width}%`;
         } else if (mode === 'rotate') {
             const turned = normalize(start.rotate + angleTo(moveEvent.clientX, moveEvent.clientY) - start.angle);

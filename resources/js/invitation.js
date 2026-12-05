@@ -1,5 +1,7 @@
 // Public invitation bundle: Alpine only, no Livewire, kept small for fast mobile loads.
 import Alpine from 'alpinejs';
+import { setupCoverOpening } from './cover-opening';
+import { setupDepthMotion } from './depth-motion';
 import { setupNav } from './invitation-nav';
 import { setupPageSwipe } from './page-swipe';
 import { setupPhotoFrames } from './photo-frame';
@@ -355,6 +357,9 @@ function setupOrnaments() {
 }
 
 setupOrnaments();
+// After setupPageSwipe, which sets window.invPages for the sideways strip.
+setupDepthMotion();
+setupCoverOpening();
 
 // Background music (invitation.partials.music). Browsers only allow sound after the guest interacts,
 // so the song starts on the first tap, click or key press, e.g. "Open Invitation".

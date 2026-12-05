@@ -11,7 +11,7 @@
     @if (empty($config['events']))
         <p class="mt-6 inv-muted" @animate('events')>{{ __('Event details will be shared soon.') }}</p>
     @else
-        <div class="mx-auto mt-8 max-w-md">
+        <div class="inv-event-stack mt-8">
             @foreach ($config['events'] as $event)
                 @unless ($loop->first)
                     <div class="inv-divider" aria-hidden="true"></div>

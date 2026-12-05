@@ -66,7 +66,9 @@ Struktur dan isi diatur di **Builder** (tombol *Builder* pada kartu template):
 - daftar bagian di kiri: tambah, seret untuk mengurutkan, duplikat, hapus;
 - panel *Bagian*: tata letak (varian), latar, lalu **Konten bawaan** (disalin ke setiap undangan baru) dan
   **Contoh konten** (hanya untuk pratinjau template). Yang disimpan hanya nilai yang berbeda dari bawaan;
-- panel *Tema*: preset, warna, font, gaya tombol, radius, spasi;
+- panel *Tema*: preset, warna, font, gaya tombol, radius, spasi, serta gerak: animasi bagian, pembuka 3D sampul
+  (`decoration.opening`, `resources/js/cover-opening.js`) dan gerak kedalaman (`decoration.depth_motion`,
+  `resources/js/depth-motion.js`). Kedalaman diatur per ornamen di panel *Bagian* (`depth`, -5 sampai 5);
 - pratinjau di tengah menampilkan draf yang belum disimpan, dengan atau tanpa contoh konten.
 
 Perubahan builder disimpan sebagai **draf pribadi per admin** (`App\Services\Template\TemplateDraft`, cache 12 jam).
@@ -84,6 +86,16 @@ php artisan db:seed --class=InvitationTemplateSeeder
 ```
 
 Seeder akan gagal dengan pesan jelas bila definisinya tidak valid.
+
+Seeder ini memperbarui **semua** template demo berdasarkan slug, jadi perubahan admin di builder pada template demo
+ikut tertimpa. Untuk memasang satu template saja (misalnya di server produksi), pakai:
+
+```sh
+php artisan templates:install palace          # dilewati bila sudah ada
+php artisan templates:install palace --force  # timpa dengan versi seeder, atau pulihkan bila pernah dihapus
+```
+
+Perintah ini juga menjalankan `IllustrationSeeder` (aman diulang), supaya gambar template masuk pustaka ilustrasi.
 
 ## Menambah varian section baru
 

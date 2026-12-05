@@ -392,6 +392,42 @@
                             @endif
                         </div>
                         <div>
+                            <p class="mb-2 text-sm font-medium text-ink">{{ __('Opening') }}</p>
+                            <p class="mb-2 text-xs text-muted">{{ __('Plays when guests tap the open button on the cover. Tap it in the preview to see it.') }}</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                @foreach ($openings as $key => [$openingLabel, $openingIcon])
+                                    <button type="button" wire:click="setDecoration('opening', '{{ $key }}')" aria-pressed="{{ $decoration['opening'] === $key ? 'true' : 'false' }}"
+                                        @class(['flex min-h-11 items-center justify-center gap-2 rounded-lg border px-2 py-2.5 text-xs', 'border-ink bg-paper font-medium text-ink' => $decoration['opening'] === $key, 'border-line text-ink-soft hover:border-ink/30' => $decoration['opening'] !== $key])>
+                                        <i class="{{ $openingIcon }}" aria-hidden="true"></i>{{ __($openingLabel) }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div>
+                            <p class="mb-2 text-sm font-medium text-ink">{{ __('Depth motion') }}</p>
+                            <p class="mb-2 text-xs text-muted">{{ __('Ornaments given a depth move apart from the page, so the section looks layered. Set the depth on each ornament in the Section panel.') }}</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                @foreach ($depthMotions as $key => [$depthLabel, $depthIcon])
+                                    <button type="button" wire:click="setDecoration('depth_motion', '{{ $key }}')" aria-pressed="{{ $decoration['depth_motion'] === $key ? 'true' : 'false' }}"
+                                        @class(['flex min-h-11 items-center justify-center gap-2 rounded-lg border px-2 py-2.5 text-xs', 'border-ink bg-paper font-medium text-ink' => $decoration['depth_motion'] === $key, 'border-line text-ink-soft hover:border-ink/30' => $decoration['depth_motion'] !== $key])>
+                                        <i class="{{ $depthIcon }}" aria-hidden="true"></i>{{ __($depthLabel) }}
+                                    </button>
+                                @endforeach
+                            </div>
+                            @if ($decoration['depth_motion'] !== 'none')
+                                <p class="mb-2 mt-4 text-xs font-medium text-ink">{{ __('Strength') }}</p>
+                                <div class="flex rounded-lg border border-line p-0.5">
+                                    @foreach ($depthStrengths as $key => $strengthLabel)
+                                        <button type="button" wire:click="setDecoration('depth_strength', '{{ $key }}')" aria-pressed="{{ $decoration['depth_strength'] === $key ? 'true' : 'false' }}"
+                                            @class(['flex-1 rounded-md px-2 py-1.5 text-xs', 'bg-ink text-white' => $decoration['depth_strength'] === $key, 'text-ink-soft hover:bg-paper' => $decoration['depth_strength'] !== $key])>{{ __($strengthLabel) }}</button>
+                                    @endforeach
+                                </div>
+                                @if (in_array($decoration['depth_motion'], ['tilt', 'both'], true))
+                                    <p class="mt-2 text-xs text-muted">{{ __('On phones the tilt follows the gyroscope; iPhones ask the guest for permission at the first tap. On computers it follows the mouse.') }}</p>
+                                @endif
+                            @endif
+                        </div>
+                        <div>
                             <p class="mb-2 text-sm font-medium text-ink">{{ __('How guests move between sections') }}</p>
                             <div class="grid grid-cols-2 gap-2">
                                 @foreach ($scrollDirections as $key => [$directionLabel, $directionIcon])
@@ -480,6 +516,16 @@
                                     <p class="mt-1.5 text-xs text-muted">{{ __('Screen height makes the section at least as tall as the guest\'s screen, e.g. for the closing or a quote.') }}</p>
                                 </div>
                             @endif
+
+                            <div>
+                                <label for="section-divider" class="mb-2 block text-sm font-medium text-ink">{{ __('Divider') }}</label>
+                                <select id="section-divider" x-on:change="$wire.setSectionDivider('{{ $sectionKey }}', $event.target.value)" class="{{ $selectClass }}">
+                                    @foreach (['default' => __('Follow the theme'), 'none' => __('Hide in this section')] as $option => $optionLabel)
+                                        <option value="{{ $option }}" @selected(($selectedSection['divider'] ?? 'default') === $option)>{{ $optionLabel }}</option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-1.5 text-xs text-muted">{{ __('The divider style is chosen in Theme. A heading ornament is set there separately and stays.') }}</p>
+                            </div>
                         </x-builder.group>
 
                         {{-- Fonts, sizes and weights of headings, then of the running text. Weights: only those the font loads, so the browser never fakes a bold. --}}

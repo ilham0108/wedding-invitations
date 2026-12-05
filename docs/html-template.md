@@ -45,8 +45,9 @@ desain-saya.zip
 | `<inv-guest-name></inv-guest-name>` | Nama tamu dari tautan pribadi. |
 | `data-inv-effect="animate"` | Animasi masuk, mengikuti pengaturan Animasi di tab Tema. |
 | `data-inv-effect="next"` | Klik elemen ini berpindah ke section berikutnya. |
+| `data-inv-depth="-2"` | Kedalaman untuk gerak 3D, bilangan bulat -5 sampai 5. Lihat *Gerak 3D* di bawah. |
 
-Bagian yang tidak ditandai tetap statis.
+Bagian yang tidak ditandai tetap statis. Atribut lain yang berawalan `data-inv-` ditolak, karena awalan itu dipakai aplikasi.
 
 Sapaan tamu di cover:
 - Jika cover memakai `<inv-guest-name>`, desainer menulis sapaannya sendiri. Tanpa tautan pribadi, nama diganti "Tamu undangan".
@@ -86,6 +87,20 @@ Elemen yang field-nya kosong otomatis tidak ditampilkan.
 Field teks atau gambar yang tidak ditandai dilaporkan sebagai peringatan dan tidak tampil di undangan. Pengaturan seperti posisi foto, bingkai, bentuk foto, dan warna diatur dari builder, bukan dari HTML.
 
 Section lain seperti RSVP dan Galeri belum bisa ditulis di HTML. Tambahkan lewat builder, dan section itu memakai tampilan classic.
+
+## Gerak 3D
+
+Dua efek 3D diatur di builder (tab Tema, "Gerak & navigasi"), dan keduanya mati sampai admin menyalakannya:
+
+- **Gerak kedalaman.** Elemen dengan `data-inv-depth` bergeser terhadap halaman saat digulir, saat ponsel dimiringkan, atau keduanya. Angka positif berarti dekat dengan tamu (bergerak lebih jauh), angka negatif berarti jauh (tertinggal), dan 0 sama dengan tanpa atribut.
+- **Pembuka.** Saat tamu mengetuk elemen `data-inv-effect="next"` di section `cover`, sampul terbuka seperti dua daun pintu, kartu dibalik, atau tutup amplop. Tidak perlu penanda tambahan di HTML.
+
+Kedalaman paling cocok untuk lapisan dekorasi: foto latar, daun, bunga, tirai. Pecah gambar menjadi beberapa PNG atau WebP transparan, lalu beri tiap lapisan kedalaman berbeda. Jangan beri kedalaman pada teks, supaya tetap mudah dibaca.
+
+Aturan untuk elemen berkedalaman:
+- Geseran memakai properti CSS `translate`, jadi jangan pakai `translate` pada elemen itu. `transform` tetap boleh, atau bungkus elemennya dengan `<div>` lalu beri kedalaman pada pembungkus.
+- Geseran bisa mencapai sekitar 60 px pada kedalaman 2 dengan kekuatan "Tegas", dan sekitar 150 px pada kedalaman 5. Buat lapisan sedikit lebih besar dari section dan beri section `overflow: hidden`, supaya tepinya tidak terlihat. Untuk `<img>`, tambahkan `max-width: none`, karena halaman undangan membatasi lebar gambar 100%. Contohnya ada di `.cover__photo` pada contoh paket.
+- Pengunjung yang mematikan animasi di perangkatnya melihat semua lapisan diam di tempatnya.
 
 ## Warna dan font
 

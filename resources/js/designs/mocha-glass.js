@@ -54,8 +54,16 @@ function setupCover() {
 
     const opener = document.querySelector('[data-mg-open]');
     const open = () => {
+        if (document.body.classList.contains('mg-is-open')) {
+            return;
+        }
+
+        // The template's 3D opening (cover-opening.js) cancels the event when it plays over the cover, and then
+        // the cover itself goes at once instead of sliding away under it.
+        const played = ! window.dispatchEvent(new CustomEvent('inv-cover-open', { cancelable: true, detail: { surface: document.querySelector('[data-mg-cover]') } }));
+
         window.scrollTo(0, 0);
-        openInvitation(! reducedMotion);
+        openInvitation(! reducedMotion && ! played);
     };
 
     opener?.addEventListener('click', open);

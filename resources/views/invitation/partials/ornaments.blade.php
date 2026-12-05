@@ -7,6 +7,9 @@
 
     $owner (section key) and $list ("ornaments" | "desktop_ornaments") plus each ornament's list
     index let the template builder find an ornament in its preview to move or restyle it.
+
+    An ornament with a depth sits in a full-size plane (.inv-depth) that depth-motion.js shifts, so the
+    shift never mixes with the box's own rotation and mirroring.
 --}}
 @php
     $ornamentStyles = app(\App\Services\Invitation\Ornaments::class);
@@ -18,11 +21,17 @@
         <div class="inv-ornaments inv-ornaments--{{ $layer }}" data-inv-ornaments
             data-inv-ornament-owner="{{ $owner ?? ($section['key'] ?? '') }}" data-inv-ornament-list="{{ $list ?? 'ornaments' }}" aria-hidden="true">
             @foreach ($layers[$layer] as $index => $ornament)
+                @if ($ornament['depth'] ?? 0)
+                    <div class="inv-depth" data-inv-depth="{{ $ornament['depth'] }}">
+                @endif
                 <div class="{{ $ornamentStyles->classes($ornament) }}" data-inv-ornament-index="{{ $index }}" style="{{ $ornamentStyles->style($ornament, $loop->index) }}">
                     <div class="inv-ornament__enter">
                         <img src="{{ $ornament['image'] }}" alt="" loading="lazy" decoding="async" class="inv-ornament__img">
                     </div>
                 </div>
+                @if ($ornament['depth'] ?? 0)
+                    </div>
+                @endif
             @endforeach
         </div>
     @endif

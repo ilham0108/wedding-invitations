@@ -35,9 +35,20 @@
                     @endforelse
                 </main>
 
-                @if ($showBranding ?? true)
-                    <footer class="py-8 text-center text-xs inv-muted" data-inv-branding>
-                        {{ __('Made with') }} <a href="{{ route('home') }}" class="underline underline-offset-2">{{ config('app.name') }}</a>
+                @php($credits = app(\App\Services\Invitation\DesignRegistry::class)->credits($invitation->design))
+                @if (($showBranding ?? true) || $credits !== [])
+                    <footer class="space-y-1 py-8 text-center text-xs inv-muted" data-inv-branding>
+                        @if ($showBranding ?? true)
+                            <p>{{ __('Made with') }} <a href="{{ route('home') }}" class="underline underline-offset-2">{{ config('app.name') }}</a></p>
+                        @endif
+                        {{-- Required by the license of the design's stock images, so it stays on every plan. --}}
+                        @if ($credits !== [])
+                            <p data-inv-credits>{{ __('Images:') }}
+                                @foreach ($credits as $credit)
+                                    <a href="{{ $credit['url'] }}" class="underline underline-offset-2" target="_blank" rel="noopener">{{ $credit['label'] }}</a>@unless ($loop->last), @endunless
+                                @endforeach
+                            </p>
+                        @endif
                     </footer>
                 @endif
             </div>

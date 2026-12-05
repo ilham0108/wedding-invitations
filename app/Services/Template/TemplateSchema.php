@@ -40,6 +40,9 @@ class TemplateSchema
 
     public const HEADING_ALIGNS = ['default', 'left', 'center', 'right'];
 
+    /** Section "divider": follow the theme's divider, or hide every divider mark in that section. */
+    public const DIVIDERS = ['default', 'none'];
+
     private const MAX_SECTIONS = 30;
 
     public function __construct(
@@ -86,6 +89,7 @@ class TemplateSchema
                 'height' => in_array($section['height'] ?? null, [null, 'auto'], true) ? null : $section['height'],
                 'heading_size' => in_array($section['heading_size'] ?? null, [null, 'default'], true) ? null : $section['heading_size'],
                 'heading_align' => in_array($section['heading_align'] ?? null, [null, 'default'], true) ? null : $section['heading_align'],
+                'divider' => in_array($section['divider'] ?? null, [null, 'default'], true) ? null : $section['divider'],
                 'text_size' => in_array($section['text_size'] ?? null, [null, 'default'], true) ? null : $section['text_size'],
                 'fonts' => $this->sectionFonts->clean($section['fonts'] ?? []) ?: null,
                 'colors' => $this->sectionColors->clean($section['colors'] ?? []) ?: null,
@@ -125,6 +129,7 @@ class TemplateSchema
                 'height' => $section['height'] ?? null,
                 'heading_size' => $section['heading_size'] ?? null,
                 'heading_align' => $section['heading_align'] ?? null,
+                'divider' => $section['divider'] ?? null,
                 'text_size' => $section['text_size'] ?? null,
                 'fonts' => $section['fonts'] ?? null,
                 'colors' => $section['colors'] ?? null,
@@ -160,6 +165,7 @@ class TemplateSchema
             $rules["{$path}.height"] = ['nullable', Rule::in(self::HEIGHTS)];
             $rules["{$path}.heading_size"] = ['nullable', Rule::in(self::FONT_SIZES)];
             $rules["{$path}.heading_align"] = ['nullable', Rule::in(self::HEADING_ALIGNS)];
+            $rules["{$path}.divider"] = ['nullable', Rule::in(self::DIVIDERS)];
             $rules["{$path}.text_size"] = ['nullable', Rule::in(self::FONT_SIZES)];
             $rules = array_merge($rules, $this->sectionFonts->rules("{$path}.fonts"), $this->sectionColors->rules("{$path}.colors"), $this->sectionAnimations->rules("{$path}.animations"), $this->ornamentRules("{$path}.ornaments"), $this->ornamentRules("{$path}.desktop_ornaments"));
 
@@ -224,7 +230,7 @@ class TemplateSchema
             "{$path}.*.image" => ['required', 'string', 'max:2048', 'regex:#^(https?://|/(?!/))#'],
             "{$path}.*.x" => ['sometimes', 'numeric', 'between:-50,150'],
             "{$path}.*.y" => ['sometimes', 'numeric', 'between:-50,150'],
-            "{$path}.*.width" => ['sometimes', 'numeric', 'between:2,150'],
+            "{$path}.*.width" => ['sometimes', 'numeric', 'between:2,'.$options['max_width']],
             "{$path}.*.anchor" => ['sometimes', Rule::in($options['anchors'])],
             "{$path}.*.flip" => ['sometimes', 'boolean'],
             "{$path}.*.flip_y" => ['sometimes', 'boolean'],
@@ -235,6 +241,7 @@ class TemplateSchema
             "{$path}.*.delay" => ['sometimes', 'numeric', 'between:0,8'],
             "{$path}.*.motion" => ['sometimes', Rule::in($options['motions'])],
             "{$path}.*.opacity" => ['sometimes', 'numeric', 'between:5,100'],
+            "{$path}.*.depth" => ['sometimes', 'integer', 'between:-'.$options['max_depth'].','.$options['max_depth']],
         ];
     }
 

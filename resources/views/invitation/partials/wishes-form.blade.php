@@ -1,5 +1,10 @@
-{{-- Wishes form. Needs $wishes (InvitationRenderer interaction) and $invitation; $formClass styles the form. In a preview the action keeps the wish for the sender only. --}}
+{{--
+    Wishes form. Needs $wishes (InvitationRenderer interaction) and $invitation; $formClass styles the form. In a preview the action keeps the wish for the sender only.
+    The section's "card_style" (data-inv-card-style, invitation.css) restyles the card in every design; "button_icon" adds a paper plane to the button.
+--}}
+@php($cardStyle = in_array($config['card_style'] ?? null, ['solid', 'glass', 'outline', 'plain'], true) ? $config['card_style'] : null)
 <form method="POST" action="{{ $wishes['action'] ?? '#' }}" @animate('form') class="{{ $formClass ?? 'inv-card mx-auto mt-8 max-w-md space-y-4 p-6 text-left' }}"
+    @if ($cardStyle) data-inv-card-style="{{ $cardStyle }}" @endif
     @if (! $wishes['action']) x-data x-on:submit.prevent @endif
     @if ($wishes['preview'] ?? false) data-inv-preview-wishes data-error-text="{{ __('The wish could not be sent. Please try again in a minute.') }}" @endif>
     @csrf
@@ -33,7 +38,9 @@
         <ul data-inv-wish-errors class="hidden space-y-1 text-sm text-red-600" role="alert"></ul>
     @endif
 
-    <button type="submit" class="inv-btn w-full" @disabled(! $wishes['action'])>{{ __('Send wishes') }}</button>
+    <button type="submit" class="inv-btn w-full" @disabled(! $wishes['action'])>
+        @if ($config['button_icon'] ?? false)<i class="fa-regular fa-paper-plane" aria-hidden="true"></i>@endif{{ __('Send wishes') }}
+    </button>
     @if ($wishes['preview'] ?? false)
         <p data-inv-wish-status class="text-center text-sm" role="status" aria-live="polite"></p>
     @endif

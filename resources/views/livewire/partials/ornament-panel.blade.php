@@ -65,7 +65,7 @@
                         @if (($ornament['rotate'] ?? 0) != 0) style="rotate: {{ $ornament['rotate'] }}deg" @endif>
                     <button type="button" x-on:click="open = ! open" class="min-w-0 flex-1 text-left text-xs">
                         <span class="block font-medium text-ink">#{{ $index + 1 }} · {{ __($ornamentAnchors[$ornament['anchor']]) }} · {{ $ornament['width'] }}%@if (($ornament['rotate'] ?? 0) != 0) · {{ $ornament['rotate'] + 0 }}°@endif@if (($ornament['opacity'] ?? 100) < 100) · {{ __(':value% transparent', ['value' => 100 - $ornament['opacity']]) }}@endif</span>
-                        <span class="block text-muted">{{ __($ornamentEnters[$ornament['enter']]) }} · {{ __($ornamentMotions[$ornament['motion']]) }} · {{ $ornament['layer'] === 'back' ? __('Behind content') : __('In front') }}</span>
+                        <span class="block text-muted">{{ __($ornamentEnters[$ornament['enter']]) }} · {{ __($ornamentMotions[$ornament['motion']]) }} · {{ $ornament['layer'] === 'back' ? __('Behind content') : __('In front') }}@if ($ornament['depth'] ?? 0) · {{ $ornament['depth'] > 0 ? __('Near') : __('Far') }} {{ abs($ornament['depth']) }}@endif</span>
                     </button>
                     <div class="flex shrink-0 items-center text-xs text-muted">
                         <button type="button" wire:click="moveOrnament({{ $index }}, -1)" @disabled($loop->first) class="rounded p-1 hover:text-ink disabled:opacity-30" aria-label="{{ __('Send backward') }}" title="{{ __('Send backward') }}"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
@@ -77,7 +77,7 @@
 
                 {{-- Six columns: numbers take two (three per row), selects three (two per row) so their labels fit. --}}
                 <div x-show="open" x-cloak class="grid grid-cols-6 gap-2 border-t border-line p-2 text-[11px] text-muted">
-                    @foreach (['x' => [__('Horizontal (%)'), -50, 150, 1], 'y' => [__('Vertical (%)'), -50, 150, 1], 'width' => [__('Width (%)'), 2, 150, 1]] as $key => [$label, $min, $max, $step])
+                    @foreach (['x' => [__('Horizontal (%)'), -50, 150, 1], 'y' => [__('Vertical (%)'), -50, 150, 1], 'width' => [__('Width (%)'), 2, config('invitation.ornament_options.max_width'), 1]] as $key => [$label, $min, $max, $step])
                         <label class="col-span-2">{{ $label }}
                             <input type="number" min="{{ $min }}" max="{{ $max }}" step="{{ $step }}" value="{{ $ornament[$key] }}"
                                 x-on:change="$el.value = Math.min({{ $max }}, Math.max({{ $min }}, Number($el.value === '' ? {{ $ornament[$key] }} : $el.value))); $wire.updateOrnament({{ $index }}, '{{ $key }}', $el.value)" class="{{ $inputClass }} mt-0.5">
@@ -150,6 +150,25 @@
                         <input id="ornament-opacity-{{ $index }}" type="range" min="0" max="95" step="5" x-model.number="clear"
                             x-on:change="$wire.updateOrnament({{ $index }}, 'opacity', String(100 - clear))"
                             x-bind:aria-valuetext="clear + '%'" class="h-11 w-full cursor-pointer accent-sage">
+                    </div>
+
+                    {{-- Depth for the theme's depth motion: positive is near the guest, negative far. Saved on release. --}}
+                    @php($maxDepth = config('invitation.ornament_options.max_depth'))
+                    <div class="col-span-6" wire:key="ornament-depth-{{ $index }}-{{ $ornament['depth'] ?? 0 }}" x-data="{ depth: {{ $ornament['depth'] ?? 0 }} }">
+                        <div class="flex items-center justify-between">
+                            <label for="ornament-depth-{{ $index }}">{{ __('Depth') }}</label>
+                            <span class="flex items-center gap-1">
+                                <span class="tabular-nums text-ink" x-text="depth === 0 ? @js(__('With the page')) : (depth > 0 ? @js(__('Near')) : @js(__('Far'))) + ' ' + Math.abs(depth)"></span>
+                                <button type="button" x-show="depth !== 0" x-on:click="depth = 0; $wire.updateOrnament({{ $index }}, 'depth', '0')"
+                                    class="rounded px-1.5 py-0.5 text-sage hover:bg-sage-soft hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-sage">{{ __('Reset') }}</button>
+                            </span>
+                        </div>
+                        <input id="ornament-depth-{{ $index }}" type="range" min="-{{ $maxDepth }}" max="{{ $maxDepth }}" step="1" x-model.number="depth"
+                            x-on:change="$wire.updateOrnament({{ $index }}, 'depth', String(depth))"
+                            x-bind:aria-valuetext="depth === 0 ? @js(__('With the page')) : (depth > 0 ? @js(__('Near')) : @js(__('Far'))) + ' ' + Math.abs(depth)" class="h-11 w-full cursor-pointer accent-sage">
+                        @if (($decoration['depth_motion'] ?? 'none') === 'none' && ($ornament['depth'] ?? 0) !== 0)
+                            <p class="text-ink-soft">{{ __('Depth motion is off. Turn it on in Theme, under Motion & navigation.') }}</p>
+                        @endif
                     </div>
 
                     @foreach (['flip' => __('Flip horizontally'), 'flip_y' => __('Flip vertically')] as $key => $label)

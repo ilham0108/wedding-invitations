@@ -53,10 +53,10 @@ class OrnamentTest extends TestCase
         ]);
 
         $this->assertSame([
-            ['image' => '/illustrations/a.svg', 'x' => 120.46, 'y' => -50.0, 'width' => 150.0, 'anchor' => 'center', 'flip' => true, 'flip_y' => false, 'rotate' => 0.0, 'layer' => 'back',
-                'enter' => 'zoom-in-up', 'duration' => 8.0, 'delay' => 0.0, 'motion' => 'float', 'opacity' => 100.0],
+            ['image' => '/illustrations/a.svg', 'x' => 120.46, 'y' => -50.0, 'width' => 300.0, 'anchor' => 'center', 'flip' => true, 'flip_y' => false, 'rotate' => 0.0, 'layer' => 'back',
+                'enter' => 'zoom-in-up', 'duration' => 8.0, 'delay' => 0.0, 'motion' => 'float', 'opacity' => 100.0, 'depth' => 0],
             ['image' => '/illustrations/b.svg', 'x' => 0.0, 'y' => 100.0, 'width' => 35.0, 'anchor' => 'bottom-left', 'flip' => false, 'flip_y' => false, 'rotate' => 0.0, 'layer' => 'front',
-                'enter' => 'fade-up', 'duration' => 1.6, 'delay' => 0.0, 'motion' => 'sway', 'opacity' => 100.0],
+                'enter' => 'fade-up', 'duration' => 1.6, 'delay' => 0.0, 'motion' => 'sway', 'opacity' => 100.0, 'depth' => 0],
         ], $clean);
 
         $this->assertCount(60, app(Ornaments::class)->clean(array_fill(0, 80, ['image' => '/x.svg'])));
@@ -155,7 +155,7 @@ class OrnamentTest extends TestCase
             'closing',
         ]]]);
 
-        $this->assertSame([$this->item(['x' => 0.0, 'y' => 100.0, 'width' => 35.0, 'rotate' => 0.0, 'delay' => 0.0, 'opacity' => 100.0])], $definition['schema']['sections'][0]['ornaments']);
+        $this->assertSame([$this->item(['x' => 0.0, 'y' => 100.0, 'width' => 35.0, 'rotate' => 0.0, 'delay' => 0.0, 'opacity' => 100.0, 'depth' => 0])], $definition['schema']['sections'][0]['ornaments']);
         $this->assertSame(['type' => 'closing', 'variant' => 'default', 'background' => 'default'], $definition['schema']['sections'][1]);
 
         $this->expectException(ValidationException::class);
@@ -172,7 +172,7 @@ class OrnamentTest extends TestCase
         foreach ($definition['schema']['sections'] as $section) {
             $this->assertSame([[
                 'image' => '/illustrations/a.svg', 'x' => 100.0, 'y' => 0.0, 'width' => 52.0, 'anchor' => 'top-right', 'flip' => true, 'flip_y' => false,
-                'rotate' => 0.0, 'layer' => 'front', 'enter' => 'fade-down', 'duration' => 1.3, 'delay' => 0.0, 'motion' => 'sway', 'opacity' => 100.0,
+                'rotate' => 0.0, 'layer' => 'front', 'enter' => 'fade-down', 'duration' => 1.3, 'delay' => 0.0, 'motion' => 'sway', 'opacity' => 100.0, 'depth' => 0,
             ]], $section['ornaments']);
         }
 

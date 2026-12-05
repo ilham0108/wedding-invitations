@@ -724,10 +724,27 @@ body[data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-section { --in
 
 .inv-event-row--ruled { border-top: 1px solid color-mix(in srgb, var(--inv-secondary) 55%, transparent); }
 
-/* Event layout "centered": date, time and place beside their icons, as one left-aligned block centered under the title. */
+/*
+| Event layout "centered". The events share one column as wide as the widest of them, so every date, time and place
+| row starts at the same left edge while the titles stay centered. Events keep their own spacing (no divider shown,
+| e.g. hidden in the theme or in this section); a divider between two events sits closer, halving that space.
+*/
+.inv-event-stack {
+    width: fit-content;
+    max-width: min(100%, 28rem);
+    margin-inline: auto;
+}
+
+.inv-event-stack > * + * { margin-top: 1.75rem; }
+
+.inv-event-stack > .inv-divider { margin-block: 0.875rem 0; }
+.inv-event-stack > .inv-divider + * { margin-top: 0.875rem; }
+:is([data-inv-divider='none'], .inv-section-divider--none) .inv-event-stack > .inv-divider + * { margin-top: 1.75rem; }
+
+/* Date, time and place beside their icons, left-aligned in the event column. */
 .inv-event-facts {
-    display: inline-grid;
-    grid-template-columns: 1.25rem minmax(0, auto);
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
     gap: 0.4rem 0.75rem;
     margin-top: 0.75rem;
     text-align: left;
@@ -765,6 +782,61 @@ body[data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-section { --in
 /* The name follows the row's width, so a long word fits its column on narrow screens. */
 .inv-person-beside { container-type: inline-size; }
 .inv-person-beside h3.inv-heading { font-size: min(1.875rem, 8.5cqw); }
+
+/*
+| Wishes card style (wishes field "card_style"): the form (form[data-inv-card-style]) and each wish
+| ([data-inv-wishes-list][data-inv-card-style] li), in every design. "design" sets no attribute and keeps the design's
+| card. The admin's explicit choice has to beat every design's card rules (.inv-section--muted .inv-card, .bc-form,
+| .mg-wish, the theme texture...), hence !important on the look. Without a solid surface the text follows the
+| section's color, so Mocha Glass's dark wish ink never lands on its dark glass. "glass" is the one translucent
+| surface of the section (R-10).
+*/
+body form[data-inv-card-style],
+body [data-inv-wishes-list][data-inv-card-style] li {
+    border-radius: var(--inv-radius, 12px) !important;
+    box-shadow: none !important;
+}
+
+body form[data-inv-card-style]:not([data-inv-card-style='plain']) { padding: 1.25rem !important; }
+
+body form[data-inv-card-style='solid'],
+body [data-inv-wishes-list][data-inv-card-style='solid'] li {
+    border: 1px solid color-mix(in srgb, var(--inv-text) 10%, transparent) !important;
+    background-color: var(--inv-surface) !important;
+}
+
+body form[data-inv-card-style='glass'],
+body [data-inv-wishes-list][data-inv-card-style='glass'] li {
+    border: 1px solid color-mix(in srgb, var(--inv-surface) 70%, transparent) !important;
+    background: color-mix(in srgb, var(--inv-surface) 70%, transparent) !important;
+    color: inherit !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+body form[data-inv-card-style='outline'],
+body [data-inv-wishes-list][data-inv-card-style='outline'] li {
+    border: 1px solid color-mix(in srgb, var(--inv-secondary) 60%, transparent) !important;
+    background: transparent !important;
+    color: inherit !important;
+}
+
+body form[data-inv-card-style='plain'] {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: inherit !important;
+}
+
+/* Without cards the wishes are told apart by a thin line under each. */
+body [data-inv-wishes-list][data-inv-card-style='plain'] li {
+    padding-inline: 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: inherit !important;
+}
 
 /* Couple "side by side": two columns on phones too, so each name follows its column (about 170px on a phone). */
 .inv-person-columns > * { container-type: inline-size; min-width: 0; overflow-wrap: break-word; }
@@ -1045,6 +1117,66 @@ body [data-inv-heading-color] :is(
 }
 
 /*
+| Depth plane (decoration "depth_motion"): a full-size layer that depth-motion.js shifts with "translate". It is
+| promoted only while its section is on screen (.is-moving), so phones do not hold a layer per ornament.
+*/
+.inv-depth {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.inv-depth.is-moving { will-change: translate; }
+
+/*
+| Cover opening (decoration "opening", cover-opening.js): still copies of the cover laid over it, cut into parts.
+| A short pause, then the parts swing toward the guest with "transform" only. The shade darkens a part as it turns
+| away from the light, and the fade at the end hides its edge before it is removed.
+*/
+.inv-opening {
+    pointer-events: none;
+    backface-visibility: hidden;
+    animation-duration: 1.5s;
+    animation-timing-function: cubic-bezier(0.6, 0.05, 0.3, 1);
+    animation-fill-mode: both;
+}
+
+.inv-opening--door-left { transform-origin: left center; animation-name: inv-open-door-left; }
+.inv-opening--door-right { transform-origin: right center; animation-name: inv-open-door-right; }
+.inv-opening--flip { transform-origin: left center; animation-name: inv-open-flip; animation-duration: 1.3s; }
+.inv-opening--flap { transform-origin: center top; animation-name: inv-open-flap; }
+.inv-opening--pocket { animation-name: inv-open-pocket; animation-duration: 1.7s; }
+
+@keyframes inv-open-door-left {
+    0%, 15% { transform: perspective(1600px) rotateY(0deg); filter: brightness(1); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: perspective(1600px) rotateY(-100deg); filter: brightness(0.6); opacity: 0; }
+}
+
+@keyframes inv-open-door-right {
+    0%, 15% { transform: perspective(1600px) rotateY(0deg); filter: brightness(1); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: perspective(1600px) rotateY(100deg); filter: brightness(0.6); opacity: 0; }
+}
+
+@keyframes inv-open-flip {
+    0%, 12% { transform: perspective(1800px) rotateY(0deg); filter: brightness(1); opacity: 1; }
+    75% { opacity: 1; }
+    100% { transform: perspective(1800px) rotateY(-95deg); filter: brightness(0.6); opacity: 0; }
+}
+
+@keyframes inv-open-flap {
+    0%, 12% { transform: perspective(1400px) rotateX(0deg); filter: brightness(1); opacity: 1; }
+    75% { opacity: 1; }
+    100% { transform: perspective(1400px) rotateX(95deg); filter: brightness(0.65); opacity: 0; }
+}
+
+@keyframes inv-open-pocket {
+    0%, 30% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(70%); opacity: 0; }
+}
+
+/*
 | Cover background motion (cover field "background_motion").
 */
 @keyframes inv-bg-zoom-out {
@@ -1065,6 +1197,8 @@ body [data-inv-heading-color] :is(
     .inv-bg-motion--zoom-out,
     .inv-bg-motion--drift { animation: none !important; }
     .inv-ornament__enter { transition: none !important; opacity: 1 !important; transform: none !important; }
+    [data-inv-depth] { translate: none !important; }
+    .inv-opening { display: none !important; }
 }
 
 /*
@@ -1434,6 +1568,17 @@ body[data-inv-scroll='horizontal']:has([data-inv-nav]) [data-inv-pages] > sectio
 [data-inv-divider='none'] .inv-section > .inv-section-body h2.inv-heading::after,
 [data-inv-divider='none'] .mg-rule {
     display: none;
+}
+
+/*
+| Section "divider" = none (builder Layout & background): that section shows none of the theme's divider marks,
+| whatever the theme picked: the classic divider and heading line, Botanical Cream's divider sprig and diamond,
+| Mocha Glass's rule and the library-ornament divider. A heading ornament other than "design" is its own setting
+| and stays. !important because the divider styles above set display with longer selectors.
+*/
+.inv-section-divider--none :is(.inv-divider, .inv-divider-image, .mg-rule, .bc-sprig--divider, .bc-diamond),
+[data-inv-heading-ornament='design'] .inv-section-divider--none > .inv-section-body h2.inv-heading::after {
+    display: none !important;
 }
 
 /*

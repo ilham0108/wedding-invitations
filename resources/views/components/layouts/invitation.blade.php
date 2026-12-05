@@ -66,6 +66,9 @@
     @if (($invitation->theme['heading_weight'] ?? 'default') !== 'default') data-inv-heading-weight="{{ $invitation->theme['heading_weight'] }}" @endif
     @if (($invitation->theme['body_weight'] ?? 'default') !== 'default') data-inv-body-weight="{{ $invitation->theme['body_weight'] }}" @endif
     data-inv-scroll="{{ $static ? 'vertical' : ($invitation->decoration['scroll_direction'] ?? 'vertical') }}"
+    data-inv-depth-motion="{{ $static ? 'none' : ($invitation->decoration['depth_motion'] ?? 'none') }}"
+    data-inv-depth-strength="{{ $invitation->decoration['depth_strength'] ?? 'normal' }}"
+    data-inv-opening="{{ $static ? 'none' : ($invitation->decoration['opening'] ?? 'none') }}"
     data-inv-divider-size="{{ $invitation->decoration['divider_size'] ?? 'medium' }}"
     @php($ornamentImages = array_filter([
         '--inv-heading-ornament' => $invitation->decoration['heading_ornament_url'] ?? null,

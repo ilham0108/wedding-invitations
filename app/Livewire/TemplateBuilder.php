@@ -40,7 +40,7 @@ class TemplateBuilder extends Component
     use Notifies;
 
     /** Decoration keys the preview applies in place (body data-inv-* attributes); the rest reload it. */
-    private const LIVE_DECORATIONS = ['divider', 'divider_size', 'texture', 'heading_ornament_size', 'heading_scale', 'text_scale'];
+    private const LIVE_DECORATIONS = ['divider', 'divider_size', 'texture', 'heading_ornament_size', 'heading_scale', 'text_scale', 'opening'];
 
     #[Locked]
     public string $templateUlid = '';
@@ -114,7 +114,7 @@ class TemplateBuilder extends Component
         }
 
         $key = $this->newKey();
-        $this->sections[] = ['key' => $key, 'type' => $type, 'variant' => $registry->resolveVariant($type, null), 'background' => 'default', 'height' => 'auto', 'heading_size' => 'default', 'heading_align' => 'default', 'text_size' => 'default', 'fonts' => [], 'colors' => [], 'animations' => [], 'ornaments' => [], 'desktop_ornaments' => []];
+        $this->sections[] = ['key' => $key, 'type' => $type, 'variant' => $registry->resolveVariant($type, null), 'background' => 'default', 'height' => 'auto', 'heading_size' => 'default', 'heading_align' => 'default', 'divider' => 'default', 'text_size' => 'default', 'fonts' => [], 'colors' => [], 'animations' => [], 'ornaments' => [], 'desktop_ornaments' => []];
         $this->selected = $key;
         $this->panel = 'section';
         $this->persistSections();
@@ -222,6 +222,24 @@ class TemplateBuilder extends Component
                 'owner' => 'preview-'.$index,
                 'prefix' => 'inv-heading-align--',
                 'value' => $align === 'default' ? null : $align,
+            ]);
+        }
+    }
+
+    /**
+     * Whether one section shows the theme's dividers ("default") or none of them ("none").
+     */
+    public function setSectionDivider(string $key, string $divider): void
+    {
+        $index = $this->sectionIndex($key);
+
+        if (in_array($divider, TemplateSchema::DIVIDERS, true)) {
+            $this->sections[$index]['divider'] = $divider;
+            $this->persistSections(fn (): array => [
+                'kind' => 'section-class',
+                'owner' => 'preview-'.$index,
+                'prefix' => 'inv-section-divider--',
+                'value' => $divider === 'default' ? null : $divider,
             ]);
         }
     }
@@ -532,15 +550,15 @@ class TemplateBuilder extends Component
     {
         $index = $this->selectedIndex();
         $ornaments = $this->sections[$index][$this->ornamentList()] ?? [];
-        $editable = ['x', 'y', 'width', 'anchor', 'flip', 'flip_y', 'rotate', 'layer', 'enter', 'duration', 'delay', 'motion', 'opacity'];
+        $editable = ['x', 'y', 'width', 'anchor', 'flip', 'flip_y', 'rotate', 'layer', 'enter', 'duration', 'delay', 'motion', 'opacity', 'depth'];
 
         if (! isset($ornaments[$ornament]) || ! in_array($key, $editable, true)) {
             return;
         }
 
         $ornaments[$ornament][$key] = in_array($key, ['flip', 'flip_y'], true) ? $value === '1' : $value;
-        // A new layer moves the ornament into another container, which needs a fresh render.
-        $this->setOrnaments($index, $ornaments, $key === 'layer' ? null : $ornament);
+        // A new layer or depth moves the ornament into another container, which needs a fresh render.
+        $this->setOrnaments($index, $ornaments, in_array($key, ['layer', 'depth'], true) ? null : $ornament);
     }
 
     /**
@@ -707,6 +725,19 @@ class TemplateBuilder extends Component
             ],
             'animationSpeeds' => ['slow' => 'Slow', 'normal' => 'Normal', 'fast' => 'Fast'],
             'scrollDirections' => ['vertical' => ['Up and down', 'fa-solid fa-arrows-up-down'], 'horizontal' => ['Sideways', 'fa-solid fa-arrows-left-right']],
+            'depthMotions' => [
+                'none' => ['Off', 'fa-solid fa-ban'],
+                'scroll' => ['On scroll', 'fa-solid fa-arrows-up-down'],
+                'tilt' => ['On tilt', 'fa-solid fa-mobile-screen'],
+                'both' => ['Scroll and tilt', 'fa-solid fa-layer-group'],
+            ],
+            'depthStrengths' => ['subtle' => 'Subtle', 'normal' => 'Normal', 'strong' => 'Strong'],
+            'openings' => [
+                'none' => ['None', 'fa-solid fa-ban'],
+                'doors' => ['Doors', 'fa-solid fa-door-open'],
+                'flip' => ['Card turn', 'fa-solid fa-book-open'],
+                'envelope' => ['Envelope', 'fa-regular fa-envelope-open'],
+            ],
             'ornamentIllustrations' => $this->ornamentPicker
                 ? Illustration::query()->active()->where('category', IllustrationCategory::Ornament)->ordered()->get()
                 : collect(),
@@ -783,6 +814,7 @@ class TemplateBuilder extends Component
                 'height' => $section['height'] ?? 'auto',
                 'heading_size' => $section['heading_size'] ?? 'default',
                 'heading_align' => $section['heading_align'] ?? 'default',
+                'divider' => in_array($section['divider'] ?? null, TemplateSchema::DIVIDERS, true) ? $section['divider'] : 'default',
                 'text_size' => $section['text_size'] ?? 'default',
                 'fonts' => app(SectionFonts::class)->clean($section['fonts']),
                 'colors' => app(SectionColors::class)->clean($section['colors']),
@@ -834,6 +866,7 @@ class TemplateBuilder extends Component
             'height' => $section['height'] ?? 'auto',
             'heading_size' => $section['heading_size'] ?? 'default',
             'heading_align' => $section['heading_align'] ?? 'default',
+            'divider' => $section['divider'] ?? 'default',
             'text_size' => $section['text_size'] ?? 'default',
             'fonts' => $section['fonts'] ?? [],
             'colors' => $section['colors'] ?? [],

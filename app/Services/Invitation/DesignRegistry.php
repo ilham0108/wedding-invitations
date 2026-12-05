@@ -174,6 +174,16 @@ class DesignRegistry
     }
 
     /**
+     * Sources a design's images must credit on the page (config "designs.*.credits"), shown whatever the plan.
+     *
+     * @return array<int, array{label: string, url: string}>
+     */
+    public function credits(?string $design): array
+    {
+        return config('invitation.designs.'.$this->resolve($design).'.credits', []);
+    }
+
+    /**
      * @return array<int, string>
      */
     public function assets(string $design): array

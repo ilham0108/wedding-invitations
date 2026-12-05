@@ -99,6 +99,8 @@ Aturan bersama semua template:
   - Gaya per desain: Classic dan desain HTML memakai warna tema (surface, item aktif primary). Mocha Glass tetap pil krem dengan ikon hitam, dan hanya item aktif yang menampilkan labelnya. Botanical Cream berupa pil krem berlabel, item aktif berwarna primary, tanpa blur.
 - Tata letak judul sampul (`title_layout`, `invitation.partials.cover-title`): bawaan desain, satu baris, tiga baris bertumpuk, atau tiga baris bertingkat ("Raka / & / Sinta", tiap baris bergeser ke kanan seperti kartu undangan cetak). Nama dipisah di tanda "&", dan "&" dibuat lebih kecil supaya nama tetap jadi fokus. Judul tanpa "&" tampil apa adanya.
 - Animasi "Singkap" (`reveal`, R-19): bagian tersingkap seperti tirai dibuka ke arah gerak tamu, dari bawah saat menggulir dan dari tepi kanan saat menggeser samping. Alasan: menandai pergantian bagian tanpa menggeser tata letak. Mati saat `prefers-reduced-motion`, sama seperti animasi lain.
+- Gerak kedalaman (`depth_motion`, `depth-motion.js`, R-19): ornamen yang diberi kedalaman (-5 jauh sampai 5 dekat) bergeser terhadap halaman saat digulir, saat ponsel dimiringkan, atau keduanya. Alasan: kesan berlapis seperti kartu undangan pop-up, dibangun dari ornamen yang sudah ada, bukan hiasan baru. Mati secara bawaan, hanya bergerak karena gulir atau kemiringan (bukan loop tanpa akhir), mati saat `prefers-reduced-motion`. Teks tidak pernah ikut bergeser supaya tetap terbaca. Di iPhone, izin giroskop diminta pada ketukan pertama (biasanya tombol buka undangan).
+- Pembuka (`opening`, `cover-opening.js`, R-19): saat tamu mengetuk tombol buka di sampul, salinan diam sampul terbuka dalam 3D di atas halaman: dua daun pintu (seperti pintu pelaminan), kartu dibalik, atau tutup amplop. Alasan: menandai momen membuka undangan seperti membuka undangan cetak, dan hanya sekali per ketukan (sekitar 1,5 detik, bukan loop). Halaman asli sudah berpindah di bawahnya, jadi sampul dan cara berpindah tiap desain tidak berubah. Mati secara bawaan dan saat `prefers-reduced-motion`; salinan memakai `inert` dan `aria-hidden`, jadi pembaca layar dan keyboard tidak menemuinya.
 - Galeri "Kolase" (`invitation.partials.gallery-collage`): foto sebagai cetakan polaroid berbingkai warna surface tema, pola berulang dua foto berdampingan lalu satu melintang di bawahnya, miring bergantian dan sedikit menumpuk. Alasan: meniru foto cetak yang ditata di meja, cocok dengan nuansa undangan. Bayangan menandai foto yang menumpuk di atas halaman dan foto lain (R-12). Kemiringan memakai properti `rotate` agar tidak bertabrakan dengan animasi masuk.
 - Sapaan tamu di sampul (`invitation.partials.cover-guest`): "Kepada Yth. Bapak/Ibu/Saudara/i" lalu nama tamu, tepat di atas tombol buka undangan, mengikuti sisi tombol. Tanpa tautan pribadi, nama diganti "Tamu undangan". Di pengaturan sampul, sapaan bisa dimatikan, dan teks sapaan serta nama pengganti bisa diganti (kosong = teks bawaan).
 - Mode geser samping tidak memakai teks petunjuk geser (dihapus atas permintaan user): teks statis itu menutupi ornamen bawah dan menu. Tombol sampul, menu, dan keyboard/roda mouse sudah cukup untuk berpindah halaman. Nama tamu dibuat lebih besar karena itu yang dicari tamu. Desain HTML tanpa `<inv-guest-name>` mendapat blok ini otomatis di atas elemen `data-inv-effect="next"`.
@@ -131,6 +133,43 @@ Dial: ENERGY 3 / RHYTHM 2 / MOTION 2
   - Ken Burns pada foto hero dan kilau partikel (R-19): memberi kesan sinematik saat undangan dibuka; mati saat `prefers-reduced-motion`.
   - Bayangan tebal pada kartu dan potret (R-12): pemisah kedalaman di atas latar gelap.
 - Risiko yang perlu dicek: kontras teks putih di atas kaca yang menumpuk pada foto terang (R-25).
+
+### Palace (Istana)
+
+Dial: ENERGY 3 / RHYTHM 1 / MOTION 3
+
+- Mood: istana saat senja dilihat dari balik gerbang marmer; tamu seolah berdiri di depan gerbang yang lalu terbuka.
+- Tema bawaan: primary ungu senja `#3d2f52` (tombol, teks putih 11:1), secondary emas `#b58e4c` (garis pemisah, bukan teks), latar krem `#f7f1e6`, surface `#fffaf2`, teks `#2f2639`.
+- Tipografi: judul Cinzel (huruf kapital seperti prasasti di gerbang istana, R-06), isi Lora. Kutipan panjang memakai Lora, karena paragraf kapital sulit dibaca.
+- Ciri khas dan alasannya (Purpose-Gate):
+  - Adegan berlapis dari ornamen (R-22, R-19): istana (kedalaman -3, lebar 200% supaya tepinya tidak tampak saat bergeser), gerbang (-1), dua pilar (2), tirai (4). Gerak kedalaman "Gulir dan miring" dan pembuka "Pintu" adalah inti template ini, jadi MOTION 3. Semuanya ornamen biasa, jadi admin bisa memindah atau mengganti tiap lapisan di builder.
+  - Kotak lengkung sampul (`frame_shape` arch, R-10): satu-satunya elemen kaca; dibuat 88% krem karena latar istana gelap dan ramai. Kontras terukur di piksel latar tergelap: judul 11,3:1, teks pudar 5,3:1.
+  - Di penutup, pilar dan gerbang pindah ke lapisan belakang dengan transparansi (40% dan 35%), karena teks penutup selebar layar. Kontras terukur: judul 3,97:1 (teks besar), pesan 5,65:1.
+  - Ritme seragam (RHYTHM 1): bagian lain memakai tampilan klasik; adegan hanya di sampul dan penutup supaya tidak berebut fokus dengan isi.
+- Aset dan atribusi (R-36, R-38): gambar stok gratis dari Freepik/Magnific, lisensi gratis wajib atribusi. Baris "Gambar: Freepik" tampil di kaki setiap halaman desain ini, di semua paket (tidak ikut disembunyikan bersama "Dibuat dengan"), lewat `designs.palace.credits`.
+  - `ornament-palace-dusk.webp`: "Fairytale castle at dusk" oleh magnific
+  - `ornament-palace-gate.webp`: "Elegant Marble Archway with Ornate Iron Gates" oleh xadartstudio
+  - `ornament-ionic-column.webp`: "Ionic Column A Symbol of Classical Architecture" oleh tohamina
+  - `ornament-cream-curtain.webp`: "Elegant Cream Curtains with Tie-Backs and Decorative Valance" oleh muhammad.abdullah
+
+### Rose Garden (Taman Mawar)
+
+Dial: ENERGY 2 / RHYTHM 1 / MOTION 3
+
+- Mood: rumah kaca penuh mawar, dilihat dari balik lengkung mawar peach; lembut dan terang, dekat dengan identitas botani Invitefully.
+- Tema bawaan: primary hijau sage `#56664a` (tombol pil, teks putih), secondary blush `#c99a8f` (garis, bukan teks), latar `#fbf6f1`, surface `#fffdfa`, teks `#3b3732`.
+- Tipografi: judul Cormorant Garamond (serif tipis, motif identitas), isi Lora.
+- Ciri khas dan alasannya (Purpose-Gate):
+  - Adegan berlapis dari ornamen (R-22, R-19): rumah kaca (kedalaman -3, lebar 200%), lengkung mawar (-1), semak mawar (3), juntaian bunga (4). Pembuka "Amplop" karena undangan cetak datang dalam amplop. MOTION 3 karena gerak adalah inti template ini.
+  - Semak mawar di lapisan belakang walau kedalamannya 3 (R-03): di ponsel pendek (360×640) semak naik sampai kotak teks, dan kotak serta tombol "Buka Undangan" harus tetap di atas. Hanya juntaian bunga di pojok atas yang di lapisan depan.
+  - Kotak lengkung sampul 88% krem (R-10, satu-satunya kaca). Kontras terukur di piksel tergelap: judul 9,9:1, teks 9,2:1 ke atas.
+  - Sulur mawar penutup 36% lebar dan 30% opacity: pada 45% opacity pesan hanya 3,6:1 di titik tergelap, kini 11:1, judul 5,7:1.
+- Aset dan atribusi (R-36, R-38): stok gratis Freepik/Magnific, kredit "Gambar: Freepik" di kaki halaman lewat `designs.rose-garden.credits`.
+  - `ornament-rose-greenhouse.webp`: "Lush greenhouse filled with roses" oleh magnific
+  - `ornament-rose-arch.webp`: "Elegant Floral Wedding Archway Pink and Peach Roses" oleh tohamina
+  - `ornament-rose-bush.webp`: "Pink Rose Bush Border Blooming Roses Delicate Petals" oleh tohamina
+  - `ornament-hanging-blossom.webp`: "Cascading Pink Floral Arrangement" oleh muhammad.abdullah
+  - `ornament-rose-vine-corner.webp`: "Elegant Pink Rose Vine Corner Design" oleh tohamina
 
 ---
 

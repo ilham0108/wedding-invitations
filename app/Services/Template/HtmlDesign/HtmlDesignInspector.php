@@ -24,6 +24,9 @@ class HtmlDesignInspector
 
     public const EFFECTS = ['animate', 'next'];
 
+    /** The data-inv-* marks a designer may write; any other one would pose as one of the app's own hooks. */
+    private const MARKS = ['data-inv-field', 'data-inv-value', 'data-inv-repeat', 'data-inv-effect', 'data-inv-depth'];
+
     private const FORBIDDEN = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'base', 'svg', 'math', 'template', 'link', 'meta'];
 
     private const VOID = ['img', 'br', 'hr'];
@@ -402,6 +405,25 @@ class HtmlDesignInspector
                 } else {
                     $data[] = ' data-inv-next';
                 }
+
+                continue;
+            }
+
+            // Depth for the template's depth motion (resources/js/depth-motion.js); 0 stays with the page.
+            if ($name === 'data-inv-depth') {
+                $max = config('invitation.ornament_options.max_depth');
+
+                if (preg_match('/^-?\d+$/', trim($value)) !== 1 || abs((int) $value) > $max) {
+                    $this->errors[] = __('Line :line: data-inv-depth must be a whole number from -:max to :max.', ['line' => $element->getLineNo(), 'max' => $max]);
+                } elseif ((int) $value !== 0) {
+                    $data[] = ' data-inv-depth="'.(int) $value.'"';
+                }
+
+                continue;
+            }
+
+            if (str_starts_with($name, 'data-inv-') && ! in_array($name, self::MARKS, true)) {
+                $this->errors[] = __('Line :line: attribute ":name" does not exist. Available: :marks.', ['line' => $element->getLineNo(), 'name' => $name, 'marks' => implode(', ', self::MARKS)]);
 
                 continue;
             }

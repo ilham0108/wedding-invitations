@@ -15,6 +15,8 @@ export default defineConfig({
                 'resources/js/designs/mocha-glass.js',
                 'resources/css/designs/botanical-cream.css',
                 'resources/js/designs/botanical-cream.js',
+                'resources/css/designs/palace.css',
+                'resources/css/designs/rose-garden.css',
             ],
             refresh: true,
         }),

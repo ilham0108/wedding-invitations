@@ -26,7 +26,7 @@
     @endif
 
     {{-- Swapped in place after a preview wish is sent (invitation.js, setupPreviewWishes). --}}
-    <div data-inv-wishes-list>
+    <div data-inv-wishes-list @if (in_array($config['card_style'] ?? null, ['solid', 'glass', 'outline', 'plain'], true)) data-inv-card-style="{{ $config['card_style'] }}" @endif>
         @if ($pages)
             <div class="bc-wishes inv-animate" x-data="{ page: 0, pages: {{ count($pages) }} }">
                 @foreach ($pages as $messages)

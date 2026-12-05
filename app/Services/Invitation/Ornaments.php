@@ -6,7 +6,7 @@ use App\Support\SafeUrl;
 
 /**
  * Cleans a section's ornament list (config "ornament_options"): a safe image URL, a position
- * in percent of the section, an anchor point, a layer, and an entrance and motion with their timing.
+ * in percent of the section, an anchor point, a layer, an entrance and motion with their timing, and a depth.
  * Everything that reaches the ornaments partial has been through clean().
  */
 class Ornaments
@@ -84,7 +84,7 @@ class Ornaments
     }
 
     /**
-     * @return array<int, array{image: string, x: float, y: float, width: float, anchor: string, flip: bool, flip_y: bool, rotate: float, layer: string, enter: string, duration: float, delay: float, motion: string, opacity: float}>
+     * @return array<int, array{image: string, x: float, y: float, width: float, anchor: string, flip: bool, flip_y: bool, rotate: float, layer: string, enter: string, duration: float, delay: float, motion: string, opacity: float, depth: int}>
      */
     public function clean(mixed $ornaments): array
     {
@@ -97,7 +97,7 @@ class Ornaments
                 'image' => SafeUrl::filter($ornament['image']),
                 'x' => $this->number($ornament['x'] ?? null, $defaults['x'], -50, 150),
                 'y' => $this->number($ornament['y'] ?? null, $defaults['y'], -50, 150),
-                'width' => $this->number($ornament['width'] ?? null, $defaults['width'], 2, 150),
+                'width' => $this->number($ornament['width'] ?? null, $defaults['width'], 2, $options['max_width']),
                 'anchor' => $this->choice($ornament['anchor'] ?? null, $options['anchors'], $defaults['anchor']),
                 'flip' => (bool) ($ornament['flip'] ?? false),
                 'flip_y' => (bool) ($ornament['flip_y'] ?? false),
@@ -108,6 +108,7 @@ class Ornaments
                 'delay' => $this->number($ornament['delay'] ?? null, $defaults['delay'], 0, 8),
                 'motion' => $this->choice($ornament['motion'] ?? null, $options['motions'], $defaults['motion']),
                 'opacity' => $this->number($ornament['opacity'] ?? null, $defaults['opacity'], 5, 100),
+                'depth' => (int) round($this->number($ornament['depth'] ?? null, $defaults['depth'], -$options['max_depth'], $options['max_depth'])),
             ])
             ->take($options['max_per_section'])
             ->values()

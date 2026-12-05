@@ -10,27 +10,71 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Arr;
 
 /**
- * Five demo templates. Each is pure configuration: sections, variants, theme, decoration, defaults,
+ * Demo templates. Each is pure configuration: sections, variants, theme, decoration, defaults,
  * and sample content, validated by TemplateSchema. Copy is in Indonesian, the app's default locale.
  */
 class InvitationTemplateSeeder extends Seeder
 {
     public function run(TemplateSchema $schema): void
     {
-        $categoryIds = TemplateCategory::query()->pluck('id', 'slug');
-
-        foreach ($this->templates() as $sortOrder => $template) {
-            InvitationTemplate::query()->updateOrCreate(
-                ['slug' => $template['slug']],
-                [
-                    ...Arr::only($template, ['name', 'description', 'is_premium']),
-                    ...$schema->validate($template),
-                    'template_category_id' => $categoryIds[$template['category']],
-                    'status' => TemplateStatus::Published,
-                    'sort_order' => $sortOrder,
-                ],
-            );
+        foreach (array_keys($this->templates()) as $sortOrder) {
+            $this->install($schema, $sortOrder);
         }
+    }
+
+    /**
+     * Slugs of the demo templates, in their catalog order.
+     *
+     * @return array<int, string>
+     */
+    public function slugs(): array
+    {
+        return array_column($this->templates(), 'slug');
+    }
+
+    /**
+     * Create or overwrite one demo template (the templates:install command installs a single one this way).
+     */
+    public function installSlug(TemplateSchema $schema, string $slug): InvitationTemplate
+    {
+        $sortOrder = array_search($slug, $this->slugs(), true);
+
+        if ($sortOrder === false) {
+            throw new \InvalidArgumentException("Unknown demo template [{$slug}].");
+        }
+
+        return $this->install($schema, $sortOrder);
+    }
+
+    /**
+     * The category slug a demo template belongs to.
+     */
+    public function categoryOf(string $slug): ?string
+    {
+        return collect($this->templates())->firstWhere('slug', $slug)['category'] ?? null;
+    }
+
+    private function install(TemplateSchema $schema, int $sortOrder): InvitationTemplate
+    {
+        $template = $this->templates()[$sortOrder];
+
+        // A deleted demo template still holds its slug: bring it back instead of colliding with it.
+        $installed = InvitationTemplate::withTrashed()->updateOrCreate(
+            ['slug' => $template['slug']],
+            [
+                ...Arr::only($template, ['name', 'description', 'is_premium']),
+                ...$schema->validate($template),
+                'template_category_id' => TemplateCategory::query()->where('slug', $template['category'])->value('id'),
+                'status' => TemplateStatus::Published,
+                'sort_order' => $sortOrder,
+            ],
+        );
+
+        if ($installed->trashed()) {
+            $installed->restore();
+        }
+
+        return $installed;
     }
 
     /**
@@ -194,6 +238,143 @@ class InvitationTemplateSeeder extends Seeder
             ],
             $this->mochaGlass(),
             $this->botanicalCream(),
+            $this->palace(),
+            $this->roseGarden(),
+        ];
+    }
+
+    /**
+     * Fourth design pack: a rose greenhouse in layers (greenhouse and rose arch behind, rose bushes and hanging
+     * blossoms in front), with depth motion and the envelope opening. The layers are ornaments, like Palace.
+     *
+     * @return array<string, mixed>
+     */
+    private function roseGarden(): array
+    {
+        $layer = fn (string $file, array $place): array => ['image' => '/illustrations/'.$file, 'motion' => 'none', ...$place];
+        // The bush image is cut straight on its left edge, so it sits against the screen edge (mirrored on the right).
+        // Behind the content: on short phones the bushes reach the card, and the card and its button must stay on top.
+        $bushes = [
+            $layer('ornament-rose-bush.webp', ['x' => 0, 'y' => 100, 'width' => 52, 'anchor' => 'bottom-left', 'layer' => 'back', 'depth' => 3, 'enter' => 'fade-right', 'duration' => 1.4]),
+            $layer('ornament-rose-bush.webp', ['x' => 100, 'y' => 100, 'width' => 52, 'anchor' => 'bottom-right', 'flip' => true, 'layer' => 'back', 'depth' => 3, 'enter' => 'fade-left', 'duration' => 1.4]),
+        ];
+        $sample = $this->weddingSample();
+        $sample['cover'] = ['title' => 'Romeo & Juliet', 'subtitle' => 'The Wedding of', 'date_text' => 'Sabtu, 12 Juni 2027'];
+
+        return [
+            'slug' => 'rose-garden',
+            'name' => 'Rose Garden',
+            'category' => 'wedding',
+            'description' => 'Rumah kaca penuh mawar dilihat dari balik lengkung mawar peach, dengan semak mawar dan juntaian bunga di depan. Lapisannya bergeser saat digulir atau ponsel dimiringkan, dan sampul terbuka seperti amplop.',
+            'is_premium' => true,
+            'design' => 'rose-garden',
+            'decoration' => ['animation' => 'fade-up', 'depth_motion' => 'both', 'depth_strength' => 'normal', 'opening' => 'envelope'],
+            'theme' => [
+                'primary_color' => '#56664a', 'secondary_color' => '#c99a8f', 'background_color' => '#fbf6f1',
+                'surface_color' => '#fffdfa', 'text_color' => '#3b3732',
+                'font_heading' => 'Cormorant Garamond', 'font_body' => 'Lora',
+                'button_style' => 'pill', 'border_radius' => 'large', 'section_spacing' => 'normal',
+            ],
+            'schema' => ['sections' => [
+                ['type' => 'cover', 'variant' => 'framed', 'ornaments' => [
+                    // Far to near: the greenhouse (largest, so its shift never shows an edge), the rose arch, the bushes, the blossoms.
+                    $layer('ornament-rose-greenhouse.webp', ['x' => 50, 'y' => 50, 'width' => 200, 'anchor' => 'center', 'layer' => 'back', 'depth' => -3, 'enter' => 'fade', 'duration' => 1.2]),
+                    $layer('ornament-rose-arch.webp', ['x' => 50, 'y' => 102, 'width' => 150, 'anchor' => 'bottom', 'layer' => 'back', 'depth' => -1, 'enter' => 'fade-up', 'duration' => 1.4]),
+                    ...$bushes,
+                    $layer('ornament-hanging-blossom.webp', ['x' => 8, 'y' => -4, 'width' => 26, 'anchor' => 'top', 'layer' => 'front', 'depth' => 4, 'enter' => 'fade-down', 'duration' => 1.6]),
+                    $layer('ornament-hanging-blossom.webp', ['x' => 92, 'y' => -8, 'width' => 22, 'anchor' => 'top', 'flip' => true, 'layer' => 'front', 'depth' => 4, 'enter' => 'fade-down', 'duration' => 1.6, 'delay' => 0.2]),
+                ]],
+                'quote',
+                ['type' => 'couple', 'variant' => 'side-by-side'],
+                ['type' => 'countdown', 'background' => 'primary'],
+                ['type' => 'event', 'variant' => 'cards', 'background' => 'muted'],
+                ['type' => 'gallery', 'variant' => 'grid'],
+                'rsvp',
+                'wishes',
+                ['type' => 'closing', 'ornaments' => [
+                    $layer('ornament-rose-vine-corner.webp', ['x' => 0, 'y' => 0, 'width' => 36, 'anchor' => 'top-left', 'layer' => 'back', 'opacity' => 30, 'depth' => 2, 'enter' => 'fade-down']),
+                    $layer('ornament-rose-vine-corner.webp', ['x' => 100, 'y' => 100, 'width' => 36, 'anchor' => 'bottom-right', 'flip' => true, 'flip_y' => true, 'layer' => 'back', 'opacity' => 30, 'depth' => 2, 'enter' => 'fade-up']),
+                ]],
+            ]],
+            'default_configuration' => [
+                'cover' => ['frame_shape' => 'arch', 'frame_style' => 'blur', 'button_label' => 'Buka Undangan'],
+                'couple' => ['heading' => 'Kedua Mempelai'],
+                'countdown' => ['heading' => 'Menuju Hari Bahagia'],
+                'event' => ['heading' => 'Waktu & Tempat'],
+                'gallery' => ['heading' => 'Galeri'],
+                'rsvp' => ['heading' => 'Konfirmasi Kehadiran'],
+                'wishes' => ['heading' => 'Ucapan & Doa'],
+                'closing' => ['heading' => 'Terima Kasih', 'message' => 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.'],
+            ],
+            'sample_content' => $sample,
+        ];
+    }
+
+    /**
+     * Third design pack: a palace at dusk in layers (backdrop and gate behind, pillars and curtain in front), made
+     * to show depth motion and the door opening. The layers are ornaments, so the builder can move every one.
+     *
+     * @return array<string, mixed>
+     */
+    private function palace(): array
+    {
+        $layer = fn (string $file, array $place): array => ['image' => '/illustrations/'.$file, 'motion' => 'none', ...$place];
+        // In front on the cover, where they stand beside the arch card; behind the text and faded on the closing,
+        // whose text runs the full width.
+        $pillars = fn (string $where, int $opacity): array => [
+            $layer('ornament-ionic-column.webp', ['x' => -8, 'y' => 100, 'width' => 22, 'anchor' => 'bottom-left', 'layer' => $where, 'opacity' => $opacity, 'depth' => 2, 'enter' => 'fade-right', 'duration' => 1.4]),
+            $layer('ornament-ionic-column.webp', ['x' => 108, 'y' => 100, 'width' => 22, 'anchor' => 'bottom-right', 'flip' => true, 'layer' => $where, 'opacity' => $opacity, 'depth' => 2, 'enter' => 'fade-left', 'duration' => 1.4]),
+        ];
+        $sample = $this->weddingSample();
+        $sample['cover'] = ['title' => 'Romeo & Juliet', 'subtitle' => 'The Wedding of', 'date_text' => 'Sabtu, 12 Juni 2027'];
+
+        return [
+            'slug' => 'palace',
+            'name' => 'Palace',
+            'category' => 'wedding',
+            'description' => 'Istana senja dilihat dari balik gerbang marmer, dengan pilar dan tirai di depan. Lapisannya bergeser saat digulir atau ponsel dimiringkan, dan sampul terbuka seperti pintu.',
+            'is_premium' => true,
+            'design' => 'palace',
+            'decoration' => ['animation' => 'fade-up', 'depth_motion' => 'both', 'depth_strength' => 'normal', 'opening' => 'doors'],
+            'theme' => [
+                'primary_color' => '#3d2f52', 'secondary_color' => '#b58e4c', 'background_color' => '#f7f1e6',
+                'surface_color' => '#fffaf2', 'text_color' => '#2f2639',
+                'font_heading' => 'Cinzel', 'font_body' => 'Lora',
+                'button_style' => 'solid', 'border_radius' => 'small', 'section_spacing' => 'normal',
+            ],
+            'schema' => ['sections' => [
+                ['type' => 'cover', 'variant' => 'framed', 'ornaments' => [
+                    // Far to near: the palace (largest, so its shift never shows an edge), the gate, the pillars, the curtain.
+                    $layer('ornament-palace-dusk.webp', ['x' => 50, 'y' => 50, 'width' => 200, 'anchor' => 'center', 'layer' => 'back', 'depth' => -3, 'enter' => 'fade', 'duration' => 1.2]),
+                    // Wide enough that its arch frames the card; its own pillars run off the sides.
+                    $layer('ornament-palace-gate.webp', ['x' => 50, 'y' => 102, 'width' => 200, 'anchor' => 'bottom', 'layer' => 'back', 'depth' => -1, 'enter' => 'fade-up', 'duration' => 1.4]),
+                    ...$pillars('front', 100),
+                    // Raised so only the swags show above the card.
+                    $layer('ornament-cream-curtain.webp', ['x' => 50, 'y' => -30, 'width' => 125, 'anchor' => 'top', 'layer' => 'front', 'depth' => 4, 'enter' => 'fade-down', 'duration' => 1.6]),
+                ]],
+                'quote',
+                ['type' => 'couple', 'variant' => 'side-by-side'],
+                ['type' => 'countdown', 'background' => 'primary'],
+                ['type' => 'event', 'variant' => 'cards', 'background' => 'muted'],
+                ['type' => 'gallery', 'variant' => 'grid'],
+                'rsvp',
+                'wishes',
+                ['type' => 'closing', 'ornaments' => [
+                    $layer('ornament-palace-gate.webp', ['x' => 50, 'y' => 102, 'width' => 110, 'anchor' => 'bottom', 'layer' => 'back', 'depth' => -1, 'opacity' => 35, 'enter' => 'fade-up']),
+                    ...$pillars('back', 40),
+                ]],
+            ]],
+            'default_configuration' => [
+                'cover' => ['frame_shape' => 'arch', 'frame_style' => 'blur', 'button_label' => 'Buka Undangan'],
+                'couple' => ['heading' => 'Kedua Mempelai'],
+                'countdown' => ['heading' => 'Menuju Hari Bahagia'],
+                'event' => ['heading' => 'Waktu & Tempat'],
+                'gallery' => ['heading' => 'Galeri'],
+                'rsvp' => ['heading' => 'Konfirmasi Kehadiran'],
+                'wishes' => ['heading' => 'Ucapan & Doa'],
+                'closing' => ['heading' => 'Terima Kasih', 'message' => 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.'],
+            ],
+            'sample_content' => $sample,
         ];
     }
 

@@ -196,6 +196,9 @@ return [
             $heading,
             ['key' => 'description', 'label' => 'Description', 'type' => 'textarea'],
             ['key' => 'show_messages', 'label' => 'Show approved wishes on the invitation', 'type' => 'toggle'],
+            // Look of the form card and of each wish (invitation.css "Wishes card style"); "design" keeps the design's own.
+            ['key' => 'card_style', 'group' => 'layout', 'label' => 'Card style (form and wishes)', 'type' => 'select', 'options' => ['design' => 'Design default', 'solid' => 'Solid', 'glass' => 'Translucent', 'outline' => 'Outline only', 'plain' => 'No card']],
+            ['key' => 'button_icon', 'group' => 'layout', 'label' => 'Paper plane icon on the send button', 'type' => 'toggle'],
         ],
         'gift' => [
             $heading,
@@ -392,7 +395,7 @@ return [
             'label' => 'Wishes',
             'icon' => 'fa-regular fa-comment-dots',
             'variants' => ['default'],
-            'defaults' => ['heading' => 'Wishes', 'description' => 'Leave a kind note for the hosts.', 'show_messages' => true],
+            'defaults' => ['heading' => 'Wishes', 'description' => 'Leave a kind note for the hosts.', 'show_messages' => true, 'card_style' => 'design', 'button_icon' => false],
         ],
         'gift' => [
             'label' => 'Digital Gift',
@@ -586,6 +589,26 @@ return [
             'features' => ['desktop_panel'],
             'nav' => ['show' => true, 'auto' => ['cover', 'couple', 'event', 'gallery', 'wishes']],
         ],
+        'palace' => [
+            'label' => 'Palace',
+            'description' => 'A palace at dusk seen through a marble gate, with pillars and curtains in front. Made for depth motion and the door opening: the layers are ornaments on the classic sections.',
+            'fonts' => ['Cinzel', 'Cormorant Garamond', 'Amiri'],
+            'assets' => ['resources/css/designs/palace.css'],
+            'features' => [],
+            'nav' => ['show' => false, 'auto' => ['cover', 'couple', 'event', 'gallery', 'wishes']],
+            // Free stock images used by the design's ornaments: the license asks for a visible credit on every page.
+            'credits' => [['label' => 'Freepik', 'url' => 'https://www.freepik.com']],
+        ],
+        'rose-garden' => [
+            'label' => 'Rose Garden',
+            'description' => 'A rose greenhouse seen through a peach rose arch, with rose bushes and hanging blossoms in front. Made for depth motion and the envelope opening: the layers are ornaments on the classic sections.',
+            'fonts' => ['Cormorant Garamond', 'Amiri'],
+            'assets' => ['resources/css/designs/rose-garden.css'],
+            'features' => [],
+            'nav' => ['show' => false, 'auto' => ['cover', 'couple', 'event', 'gallery', 'wishes']],
+            // Free stock images used by the design's ornaments: the license asks for a visible credit on every page.
+            'credits' => [['label' => 'Freepik', 'url' => 'https://www.freepik.com']],
+        ],
     ],
 
     /*
@@ -603,6 +626,13 @@ return [
         'animation_speed' => ['slow', 'normal', 'fast'],
         // How guests move between sections: scrolling down, or swiping sideways page by page (resources/js/page-swipe.js).
         'scroll_direction' => ['vertical', 'horizontal'],
+        // Depth motion (resources/js/depth-motion.js): elements with a depth (ornaments, see ornament_options) shift
+        // with the scroll, with the tilt of the phone or the mouse, or both; "depth_strength" scales the shift.
+        'depth_motion' => ['none', 'scroll', 'tilt', 'both'],
+        'depth_strength' => ['subtle', 'normal', 'strong'],
+        // Opening (resources/js/cover-opening.js): when the guest taps the cover's open button, a still copy of the
+        // cover opens in 3D over the page (two doors, a card turned over, or an envelope flap) while the page moves on.
+        'opening' => ['none', 'doors', 'flip', 'envelope'],
         // Wide screens, for designs without their own page frame: a phone-width column on a blurred
         // cover photo, the column beside a cover panel (unlocks the "desktop_panel" feature), or full width.
         'desktop_layout' => ['column', 'split', 'full'],
@@ -632,6 +662,9 @@ return [
         'animation' => 'none',
         'animation_speed' => 'normal',
         'scroll_direction' => 'vertical',
+        'depth_motion' => 'none',
+        'depth_strength' => 'normal',
+        'opening' => 'none',
         'desktop_layout' => 'column',
         'nav_display' => 'design',
         'nav_items' => [],
@@ -706,7 +739,13 @@ return [
         'enters' => ['none', 'fade', 'fade-up', 'fade-down', 'fade-left', 'fade-right', 'zoom-in', 'zoom-in-up', 'zoom-in-left', 'zoom-in-right', 'zoom-out'],
         'motions' => ['none', 'sway', 'float'],
         // rotate: degrees, -180 to 180, turned around the ornament's centre. opacity: percent, 5 to 100.
-        'defaults' => ['x' => 0, 'y' => 100, 'width' => 35, 'anchor' => 'bottom-left', 'flip' => false, 'flip_y' => false, 'rotate' => 0, 'layer' => 'front', 'enter' => 'fade-up', 'duration' => 1.6, 'delay' => 0, 'motion' => 'sway', 'opacity' => 100],
+        // depth: -max_depth (far, lags behind) to max_depth (near, moves ahead); 0 stays with the page. Used only
+        // when the template's decoration "depth_motion" is on.
+        'max_depth' => 5,
+        // Widest ornament, percent of the section: a backdrop layer must overhang the section so its depth shift
+        // never shows an edge.
+        'max_width' => 300,
+        'defaults' => ['x' => 0, 'y' => 100, 'width' => 35, 'anchor' => 'bottom-left', 'flip' => false, 'flip_y' => false, 'rotate' => 0, 'layer' => 'front', 'enter' => 'fade-up', 'duration' => 1.6, 'delay' => 0, 'motion' => 'sway', 'opacity' => 100, 'depth' => 0],
     ],
 
 ];

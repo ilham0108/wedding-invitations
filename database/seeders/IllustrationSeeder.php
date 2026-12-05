@@ -7,7 +7,9 @@ use App\Models\Illustration;
 use Illuminate\Database\Seeder;
 
 /**
- * Built-in starter illustrations shipped in public/illustrations (trusted, hand-written SVG).
+ * Built-in starter illustrations shipped in public/illustrations: hand-written SVG, and WebP layers cut from
+ * Freepik stock for the Palace and Rose Garden designs (free license: credited on the page, see config
+ * "designs.*.credits").
  * Idempotent: existing rows are left as the admin configured them.
  */
 class IllustrationSeeder extends Seeder
@@ -32,6 +34,15 @@ class IllustrationSeeder extends Seeder
         ['ornament', 'ornament-hanging-branch.svg', 'Ranting Menjuntai (pojok atas)', 400, 400],
         ['ornament', 'ornament-side-vine.svg', 'Sulur (tepi)', 160, 600],
         ['ornament', 'ornament-cream-blossom-corner.svg', 'Bunga Krem (pojok)', 400, 400],
+        ['ornament', 'ornament-palace-dusk.webp', 'Istana Senja (lapisan latar)', 1080, 1578],
+        ['ornament', 'ornament-palace-gate.webp', 'Gerbang Istana', 1100, 1082],
+        ['ornament', 'ornament-ionic-column.webp', 'Pilar Ionik', 360, 1431],
+        ['ornament', 'ornament-cream-curtain.webp', 'Tirai Krem', 1300, 1300],
+        ['ornament', 'ornament-rose-greenhouse.webp', 'Rumah Kaca Mawar (lapisan latar)', 1080, 1578],
+        ['ornament', 'ornament-rose-arch.webp', 'Lengkung Mawar Peach', 1100, 1280],
+        ['ornament', 'ornament-rose-bush.webp', 'Semak Mawar (tepi kiri)', 900, 937],
+        ['ornament', 'ornament-hanging-blossom.webp', 'Juntaian Bunga Merah Muda', 600, 1410],
+        ['ornament', 'ornament-rose-vine-corner.webp', 'Sulur Mawar (pojok)', 900, 909],
         ['frame', 'frame-oval-gold.svg', 'Bingkai Oval Emas', 400, 500],
         ['frame', 'frame-oval-floral.svg', 'Bingkai Oval Bunga Melati', 400, 500],
         ['frame', 'frame-arch-gold.svg', 'Bingkai Lengkung Emas (bentuk foto: Lengkung)', 400, 500],

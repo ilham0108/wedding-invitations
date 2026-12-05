@@ -1,0 +1,36 @@
+/*
+| Palace design: the classic sections, dressed as a palace at dusk. The scene itself is ornaments placed by the
+| template (palace backdrop and gate behind the content, pillars and curtain in front, each at its own depth), so
+| admins can move or swap every layer in the builder. Colors and fonts come from the theme (--inv-*).
+*/
+
+/*
+| The classic cover paints a solid gradient when it has no photo. Here the backdrop is the palace layer behind the
+| content, so the cover stays clear. A cover photo set by the couple still covers the layers, as in every design.
+*/
+.inv-design-palace .inv-cover {
+    background: none !important;
+}
+
+/*
+| The arch card sits in the gate's opening. The palace behind it is dark and busy, so the card is nearly solid
+| cream (text keeps WCAG AA on it) and the blur only softens what shows through its edge.
+*/
+.inv-design-palace .inv-frame--blur {
+    background: color-mix(in srgb, var(--inv-surface) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--inv-secondary) 55%, transparent);
+    box-shadow: 0 18px 40px -24px rgb(20 12 30 / 0.55);
+}
+
+/* Cinzel is all capitals: wide spacing keeps the inscription-like headings legible, not decorative. */
+.inv-design-palace .inv-heading {
+    letter-spacing: 0.04em;
+}
+
+/* A verse in capitals is hard to read, so long quotes keep the heading color in the body font. */
+.inv-design-palace blockquote.inv-heading {
+    font-family: var(--inv-font-body);
+    font-size: 1.35rem;
+    line-height: 1.6;
+    letter-spacing: 0;
+}

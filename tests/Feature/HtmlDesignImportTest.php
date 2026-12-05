@@ -111,6 +111,9 @@ class HtmlDesignImportTest extends TestCase
             'unknown field' => ['<section id="cover"><p data-inv-field="judul">a</p></section>', 'judul'],
             'unknown effect' => ['<section id="cover"><p data-inv-effect="meledak">a</p></section>', 'meledak'],
             'style url' => ['<section id="cover"><p style="background:url(https://x.test/a)">a</p></section>', 'style'],
+            'depth out of range' => ['<section id="cover"><p data-inv-depth="9">a</p></section>', 'data-inv-depth'],
+            'depth not a whole number' => ['<section id="cover"><p data-inv-depth="1.5">a</p></section>', 'data-inv-depth'],
+            'app hook' => ['<section id="cover"><p data-inv-open>a</p></section>', 'data-inv-open'],
         ];
     }
 
@@ -165,6 +168,22 @@ class HtmlDesignImportTest extends TestCase
         $this->assertStringNotContainsString('<img src=x onerror', $html);
         $this->assertStringContainsString('Gedung B', $html);
         $this->assertStringContainsString('data-inv-next', $html);
+    }
+
+    public function test_marked_elements_get_a_depth_for_depth_motion(): void
+    {
+        $this->zip(['index.html' => str_replace(
+            '<img data-inv-field="background_image" src="assets/bg.png" alt="">',
+            '<img data-inv-field="background_image" src="assets/bg.png" alt="" data-inv-depth="-3"><div class="leaf" data-inv-depth="4"></div><div data-inv-depth="0"></div>',
+            self::HTML,
+        )]);
+        $template = app(HtmlDesignImporter::class)->import($this->path, 'Melati', TemplateCategory::factory()->create()->id, User::factory()->superAdmin()->create());
+
+        $html = $this->get(route('templates.preview', $this->publish($template)))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<img[^>]*data-inv-depth="-3"/', $html);
+        $this->assertStringContainsString('<div class="leaf" data-inv-depth="4"></div>', $html);
+        $this->assertStringNotContainsString('data-inv-depth="0"', $html);
     }
 
     public function test_the_cover_greets_the_guest_once(): void
