@@ -215,3 +215,5 @@ Saat impor:
   ukuran file dibatasi (tanpa *zip bomb*), gambar dicek dari isinya (PNG/JPG/WebP saja), dan
   konfigurasi divalidasi ulang dengan `TemplateSchema`.
 - Ukuran arsip maksimal 12 MB (batas upload sementara Livewire).
+
+Aturan membuat paket seperti ini dengan tangan (template 3D Motion) ada di [`template-3d-motion.md`](template-3d-motion.md).

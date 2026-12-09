@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ringBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F7ECE0"/>
+              <stop offset="100%" stop-color="#E7D4BF"/>
+            </linearGradient>
+            <linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFF0B5"/>
+              <stop offset="50%" stop-color="#C99736"/>
+              <stop offset="100%" stop-color="#8B6318"/>
+            </linearGradient>
+          </defs>
+          <rect width="260" height="220" fill="url(#ringBg)"/>
+          <ellipse cx="130" cy="148" rx="74" ry="18" fill="rgba(94,11,21,0.12)"/>
+          <circle cx="108" cy="112" r="36" fill="none" stroke="url(#goldRing)" stroke-width="11"/>
+          <circle cx="152" cy="116" r="36" fill="none" stroke="url(#goldRing)" stroke-width="11"/>
+          <!-- Berlian -->
+          <polygon points="108,62 118,74 108,82 98,74" fill="#FFFFFF" stroke="#D4AF37" stroke-width="1.5"/>
+          <!-- Kelopak mawar kecil -->
+          <ellipse cx="48" cy="175" rx="18" ry="10" transform="rotate(-20 48 175)" fill="#7A1220"/>
+          <ellipse cx="212" cy="52" rx="16" ry="9" transform="rotate(28 212 52)" fill="#D89E9A"/>
+        </svg>

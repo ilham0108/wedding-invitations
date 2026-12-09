@@ -159,9 +159,10 @@ Opsional, sesuai fitur yang dipakai:
 
 | Variabel | Catatan |
 | --- | --- |
-| `PAYMENT_GATEWAY` | `manual` (default), `xendit`, atau `tripay` |
+| `PAYMENT_GATEWAY` | `manual` (default), `xendit`, `tripay`, atau `doit` |
 | `XENDIT_SECRET_KEY`, `XENDIT_CALLBACK_TOKEN` | Webhook: `https://undangan.example.com/webhooks/payments/xendit` |
 | `TRIPAY_API_KEY`, `TRIPAY_PRIVATE_KEY`, `TRIPAY_MERCHANT_CODE`, `TRIPAY_SANDBOX=false` | Callback: `https://undangan.example.com/webhooks/payments/tripay` |
+| `DOIT_API_KEY` (`pb_live_…`), `DOIT_WEBHOOK_SECRET` | Webhook: `https://undangan.example.com/webhooks/payments/doit` |
 | `PAYMENT_MANUAL_INSTRUCTIONS` | Teks rekening untuk transfer manual |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Redirect URI: `https://undangan.example.com/auth/google/callback` |
 | `WHATSAPP_FONNTE_TUTORIAL_URL` | Video tutorial di halaman "Nomor WhatsApp saya" |
@@ -333,7 +334,7 @@ Cron ini menjalankan `whatsapp:dispatch-scheduled` (tiap menit) dan `subscriptio
 4. Di `/admin/content`, sesuaikan konten landing page dan publikasikan halaman hukum.
 5. Di `/admin/plans`, periksa harga paket.
 6. Di `/admin/whatsapp`, tambahkan provider WhatsApp platform, lalu kirim pesan uji.
-7. Daftarkan URL webhook di dashboard Xendit/Tripay dan provider WhatsApp (lihat langkah 4).
+7. Daftarkan URL webhook di dashboard Xendit/Tripay/doit dan provider WhatsApp (lihat langkah 4).
 8. Uji alur penting:
    - daftar akun baru dan cek email verifikasi masuk;
    - buat undangan dan publikasikan;
@@ -408,6 +409,7 @@ Simpan salinan backup di luar VPS juga, misalnya object storage atau komputer la
 - [ ] `SEED_ADMIN_PASSWORD` dikosongkan dan kata sandi admin sudah diganti
 - [ ] Data demo tidak di-seed
 - [ ] `TRIPAY_SANDBOX=false` saat sudah memakai pembayaran sungguhan
+- [ ] `DOIT_API_KEY` memakai kunci `pb_live_…` saat sudah memakai pembayaran sungguhan
 - [ ] Firewall hanya membuka SSH, 80, dan 443; MySQL tidak terbuka ke internet
 - [ ] Login SSH memakai key, login root dimatikan
 - [ ] Backup harian berjalan dan pernah diuji restore

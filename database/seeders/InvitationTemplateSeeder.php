@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\TemplateStatus;
+use App\Models\Illustration;
 use App\Models\InvitationTemplate;
 use App\Models\TemplateCategory;
 use App\Services\Template\TemplateSchema;
@@ -240,6 +241,144 @@ class InvitationTemplateSeeder extends Seeder
             $this->botanicalCream(),
             $this->palace(),
             $this->roseGarden(),
+            $this->royalBurgundy(),
+        ];
+    }
+
+    /**
+     * Fifth template, from the "Royal Burgundy & Gold" 3D motion design: no design pack of its own, only builder
+     * settings and the design's separate components. Cream cards in a gold arch with burgundy flowers in the corners;
+     * the cover, the verse and the countdown on burgundy (background "primary") with a lattice and hanging lanterns.
+     * Doors opening, cards that turn with the tilt, falling petals.
+     *
+     * @return array<string, mixed>
+     */
+    private function royalBurgundy(): array
+    {
+        // Library images are referenced by ULID; IllustrationSeeder runs first (DatabaseSeeder, templates:install).
+        $library = fn (string $file): ?string => Illustration::query()->whereNull('disk')->where('path', 'illustrations/'.$file)->value('ulid');
+        $frame = $library('card-royal-arch.webp');
+        $divider = $library('ornament-royal-divider.webp');
+        $photos = '/images/demo/royal-burgundy/';
+
+        // Built from the template's separate components, each its own layer as in its markup (arch frame, florals,
+        // lattice, lanterns, glow, light sweep). The arch is the card frame: its top fifth curves and keeps its shape,
+        // its straight sides lengthen. Its opening starts 5% in; the corner flowers (38% of the card, about as tall)
+        // set the safe area: 24% of the frame's height above, 23% below, 14% at the sides.
+        $ornament = fn (string $file, array $place): array => ['image' => '/illustrations/'.$file, 'enter' => 'fade', 'duration' => 0.9, ...$place];
+        $florals = [
+            $ornament('ornament-royal-floral-tl.webp', ['x' => 0, 'y' => 0, 'width' => 38, 'anchor' => 'top-left', 'layer' => 'front', 'depth' => 2, 'motion' => 'sway', 'enter' => 'fade-down']),
+            $ornament('ornament-royal-floral-tr.webp', ['x' => 100, 'y' => 0, 'width' => 38, 'anchor' => 'top-right', 'layer' => 'front', 'depth' => 2, 'motion' => 'sway', 'enter' => 'fade-down', 'delay' => 0.15]),
+            $ornament('ornament-royal-floral-bl.webp', ['x' => 0, 'y' => 100, 'width' => 38, 'anchor' => 'bottom-left', 'layer' => 'front', 'depth' => 2, 'motion' => 'sway', 'enter' => 'fade-up', 'delay' => 0.3]),
+            $ornament('ornament-royal-floral-br.webp', ['x' => 100, 'y' => 100, 'width' => 38, 'anchor' => 'bottom-right', 'layer' => 'front', 'depth' => 2, 'motion' => 'sway', 'enter' => 'fade-up', 'delay' => 0.45]),
+        ];
+        $shimmer = $ornament('ornament-royal-shimmer.webp', ['x' => 50, 'y' => 50, 'width' => 170, 'anchor' => 'center', 'layer' => 'back', 'motion' => 'shimmer', 'enter' => 'none']);
+        $cream = [$shimmer, ...$florals];
+        // The burgundy cards: the lattice behind everything, two lanterns hanging from the top edge and swinging from
+        // their chain, a glow breathing on each lantern's body, the florals over all.
+        $lanterns = [
+            $ornament('ornament-royal-lattice.webp', ['x' => 50, 'y' => 50, 'width' => 150, 'anchor' => 'center', 'layer' => 'back', 'opacity' => 70, 'enter' => 'none']),
+            $shimmer,
+            $ornament('ornament-royal-glow.webp', ['x' => 33, 'y' => 10, 'width' => 30, 'anchor' => 'center', 'layer' => 'back', 'motion' => 'glow']),
+            $ornament('ornament-royal-glow.webp', ['x' => 67, 'y' => 10, 'width' => 30, 'anchor' => 'center', 'layer' => 'back', 'motion' => 'glow', 'delay' => 0.2]),
+            $ornament('ornament-royal-hanging-lantern.webp', ['x' => 33, 'y' => 0, 'width' => 20, 'anchor' => 'top', 'layer' => 'back', 'depth' => 1, 'motion' => 'sway', 'enter' => 'fade-down', 'duration' => 1.2]),
+            $ornament('ornament-royal-hanging-lantern.webp', ['x' => 67, 'y' => 0, 'width' => 20, 'anchor' => 'top', 'layer' => 'back', 'depth' => 1, 'motion' => 'sway', 'enter' => 'fade-down', 'duration' => 1.2, 'delay' => 0.2]),
+            ...$florals,
+        ];
+        // Text on the burgundy cards starts below the lanterns.
+        $burgundy = ['card_safe_top' => 28];
+
+        return [
+            'slug' => 'royal-burgundy',
+            'name' => 'Royal Burgundy',
+            'category' => 'wedding',
+            'description' => 'Kartu-kartu berbingkai lengkung emas dengan bunga burgundy di setiap sudut, dan kartu burgundy berlentera gantung untuk sampul, ayat, dan hitung mundur. Gerbang terbuka seperti pintu, bunga bergoyang, lentera berayun, dan kartu ikut miring mengikuti ponsel.',
+            'is_premium' => true,
+            'design' => 'classic',
+            'decoration' => [
+                'section_layout' => 'cards', 'card_frame' => $frame ? 'image' : 'none', 'card_frame_image' => (string) $frame,
+                'card_safe_top' => '24', 'card_safe_side' => '14', 'card_safe_bottom' => '23', 'card_frame_band' => '60', 'card_page' => 'primary',
+                'animation' => 'card3d', 'animation_speed' => 'normal', 'opening' => 'doors', 'particles' => 'both',
+                'depth_motion' => 'tilt', 'depth_strength' => 'normal', 'card_tilt' => 'on',
+                'divider' => $divider ? 'image' : 'flourish', 'divider_image' => (string) $divider, 'divider_size' => 'medium',
+                'nav_display' => 'show',
+            ],
+            'theme' => [
+                // The background is the cream of the frame, so the accent text is darkened against what it really sits on.
+                'primary_color' => '#6b0e1b', 'secondary_color' => '#b88a34', 'background_color' => '#f7f0e5',
+                'surface_color' => '#f7efe5', 'text_color' => '#4a0d15',
+                'font_heading' => 'Cormorant Garamond', 'font_body' => 'DM Sans',
+                'button_style' => 'pill', 'border_radius' => 'large', 'section_spacing' => 'normal',
+            ],
+            'schema' => ['sections' => [
+                ['type' => 'cover', 'variant' => 'centered', 'background' => 'primary', 'ornaments' => $lanterns],
+                // The frames leave a narrow column: long names and the verse a size smaller, portraits above the names.
+                ['type' => 'greeting', 'heading_size' => 'smaller', 'ornaments' => $cream],
+                ['type' => 'couple', 'variant' => 'stacked', 'ornaments' => $cream],
+                ['type' => 'quote', 'background' => 'primary', 'text_size' => 'smaller', 'ornaments' => $lanterns],
+                ['type' => 'event', 'variant' => 'cards', 'ornaments' => $cream],
+                ['type' => 'countdown', 'background' => 'primary', 'ornaments' => $lanterns],
+                ['type' => 'maps', 'ornaments' => $cream],
+                ['type' => 'gallery', 'variant' => 'collage', 'ornaments' => $cream],
+                ['type' => 'story', 'ornaments' => $cream],
+                ['type' => 'wishes', 'ornaments' => $cream],
+                ['type' => 'gift', 'ornaments' => $cream],
+                ['type' => 'rsvp', 'ornaments' => $cream],
+                ['type' => 'health_protocol', 'ornaments' => $cream],
+                ['type' => 'closing', 'ornaments' => $cream],
+            ]],
+            'default_configuration' => [
+                'cover' => [...$burgundy, 'title_layout' => 'stacked', 'button_label' => 'Buka Undangan'],
+                'greeting' => ['opening' => "Assalamu'alaikum Warahmatullahi Wabarakatuh", 'message' => "Dengan memohon rahmat dan ridha Allah Subhanahu wa Ta'ala, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir pada pernikahan kami."],
+                'couple' => ['heading' => 'Mempelai', 'photo_shape' => 'arch'],
+                'quote' => $burgundy,
+                'event' => ['heading' => 'Waktu & Tempat'],
+                'countdown' => [...$burgundy, 'heading' => 'Menuju Hari Bahagia'],
+                'maps' => ['heading' => 'Lokasi Acara'],
+                'gallery' => ['heading' => 'Galeri'],
+                'story' => ['heading' => 'Love Story'],
+                'wishes' => ['heading' => 'Doa & Ucapan', 'description' => 'Doa dan ucapan terbaik dari Bapak/Ibu/Saudara/i sangat berarti bagi kami.'],
+                'gift' => ['heading' => 'Hadiah Pernikahan', 'description' => 'Doa restu merupakan hadiah terbaik bagi kami. Namun, jika Bapak/Ibu/Saudara/i berkenan memberikan tanda kasih, dapat melalui:'],
+                'rsvp' => ['heading' => 'Konfirmasi Kehadiran', 'description' => 'Mohon kesediaannya untuk mengisi konfirmasi kehadiran.'],
+                'health_protocol' => ['heading' => 'Protokol Acara', 'items' => [
+                    ['icon' => 'respect', 'text' => 'Menjaga adab'],
+                    ['icon' => 'attire', 'text' => 'Berpakaian sopan'],
+                    ['icon' => 'clean', 'text' => 'Menjaga kebersihan'],
+                    ['icon' => 'no_smoking', 'text' => 'Tidak merokok'],
+                ]],
+                'closing' => ['heading' => 'Terima Kasih', 'message' => 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.', 'sign_off' => "Wassalamu'alaikum Warahmatullahi Wabarakatuh"],
+            ],
+            'sample_content' => [
+                'cover' => ['title' => 'Aisyah & Rizal', 'subtitle' => 'The Wedding of', 'date_text' => 'Sabtu, 11 Desember 2027'],
+                'greeting' => ['names' => 'Aisyah Putri & Rizal Maulana'],
+                'couple' => ['people' => [
+                    ['name' => 'Aisyah Putri, S.Psi.', 'role' => 'Mempelai Wanita', 'parents' => 'Putri dari Bapak Ahmad Pranoto & Ibu Siti Rahmah', 'photo' => $photos.'bride.webp', 'instagram' => 'https://instagram.com/'],
+                    ['name' => 'Rizal Maulana, S.T.', 'role' => 'Mempelai Pria', 'parents' => 'Putra dari Bapak Dedi Santoso & Ibu Nurhayati', 'photo' => $photos.'groom.webp', 'instagram' => 'https://instagram.com/'],
+                ]],
+                'quote' => [
+                    'arabic_text' => 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً',
+                    'text' => 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.',
+                    'author' => 'QS. Ar-Rum: 21',
+                ],
+                'event' => ['events' => [
+                    ['title' => 'Akad Nikah', 'icon' => 'ring', 'date' => '2027-12-11', 'start_time' => '08:00', 'venue' => 'Masjid Al-Hikmah', 'address' => 'Jl. Melati No. 10, Yogyakarta', 'maps_url' => 'https://maps.google.com/?q=Yogyakarta', 'add_to_calendar' => true],
+                    ['title' => 'Resepsi', 'icon' => 'glasses', 'date' => '2027-12-11', 'start_time' => '10:00', 'end_time' => '14:00', 'venue' => 'Graha Pesona', 'address' => 'Jl. Kenanga No. 15, Yogyakarta', 'maps_url' => 'https://maps.google.com/?q=Graha+Pesona+Yogyakarta', 'add_to_calendar' => true],
+                ]],
+                'maps' => ['venue' => 'Graha Pesona', 'address' => 'Jl. Kenanga No. 15, Yogyakarta', 'maps_url' => 'https://maps.google.com/?q=Graha+Pesona+Yogyakarta', 'latitude' => -7.7956, 'longitude' => 110.3695],
+                'gallery' => ['images' => [$photos.'gallery-bouquet.webp', $photos.'gallery-rings.webp', $photos.'gallery-tablepiece.webp', $photos.'gallery-lanterns.webp']],
+                'story' => ['entries' => [
+                    ['icon' => 'chat', 'title' => 'Awal Bertemu', 'date' => 'Januari 2024', 'description' => 'Kami pertama kali saling mengenal.'],
+                    ['icon' => 'heart', 'title' => 'Menjalin Komitmen', 'date' => 'Juni 2024', 'description' => 'Mulai berkomitmen untuk masa depan bersama.'],
+                    ['icon' => 'ring', 'title' => 'Lamaran', 'date' => 'Agustus 2025', 'description' => 'Keluarga besar dipertemukan dalam momen lamaran.'],
+                    ['icon' => 'home', 'title' => 'Pernikahan', 'date' => 'Desember 2027', 'description' => 'InsyaAllah, kami akan memulai perjalanan baru sebagai suami dan istri.'],
+                ]],
+                'gift' => ['accounts' => [
+                    ['type' => 'bank', 'provider' => 'BCA', 'account_number' => '1234567890', 'account_name' => 'Aisyah Putri'],
+                    ['type' => 'bank', 'provider' => 'Mandiri', 'account_number' => '0987654321', 'account_name' => 'Rizal Maulana'],
+                ]],
+                'rsvp' => ['deadline' => '2027-12-01', 'max_guests' => 4],
+                'closing' => ['signature' => 'Aisyah & Rizal'],
+            ],
         ];
     }
 

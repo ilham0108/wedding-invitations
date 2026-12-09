@@ -141,10 +141,15 @@ class PaymentService
 
     /**
      * Re-read the payment from the gateway and apply it. Used by webhooks and the order status page.
+     * With $late, an expired or cancelled payment is re-read too: some gateways (doit) still accept
+     * money on a bill after it expired, and a payment the gateway confirms must not be lost.
      */
-    public function sync(Payment $payment): Payment
+    public function sync(Payment $payment, bool $late = false): Payment
     {
-        if ($payment->status !== PaymentStatus::Pending) {
+        $checkable = $payment->status === PaymentStatus::Pending
+            || ($late && in_array($payment->status, [PaymentStatus::Expired, PaymentStatus::Failed], true));
+
+        if (! $checkable) {
             return $payment;
         }
 
@@ -168,7 +173,14 @@ class PaymentService
             $payment = Payment::query()->whereKey($payment->getKey())->lockForUpdate()->firstOrFail();
             $order = Order::query()->whereKey($payment->order_id)->lockForUpdate()->firstOrFail();
 
-            if ($payment->status !== PaymentStatus::Pending || $notification->status === PaymentStatus::Pending) {
+            if ($payment->status === PaymentStatus::Paid || $notification->status === PaymentStatus::Pending) {
+                return [$payment, null];
+            }
+
+            // An expired or cancelled payment can only move to paid, never to another closed state.
+            $late = $payment->status !== PaymentStatus::Pending;
+
+            if ($late && $notification->status !== PaymentStatus::Paid) {
                 return [$payment, null];
             }
 
@@ -191,9 +203,17 @@ class PaymentService
 
                 if ($order->status !== OrderStatus::Paid) {
                     $order->forceFill(['status' => OrderStatus::Paid, 'paid_at' => now()])->save();
+
+                    // Activating a lower plan would end the higher one the customer bought since; staff decide instead.
+                    $current = $order->user->subscriptions()->current()->with('plan:id,rank')->orderByDesc('ends_at')->first();
+
+                    if ($current !== null && $current->plan->rank > $order->plan->rank) {
+                        return [$payment, 'review'];
+                    }
+
                     $this->subscriptions->activateFromOrder($order);
 
-                    return [$payment, 'paid'];
+                    return [$payment, $late ? 'paid_late' : 'paid'];
                 }
 
                 return [$payment, null];
@@ -213,10 +233,15 @@ class PaymentService
         [$payment, $outcome] = $result;
         $order = $payment->order()->with('user', 'plan', 'subscription')->first();
 
-        if ($outcome === 'paid') {
+        if ($outcome === 'paid' || $outcome === 'paid_late') {
             PaymentCompleted::dispatch($order, $payment);
             $order->user->notify(new PaymentSucceeded($order));
-            $this->auditLogger->record('payment.paid', $order->user, $order, ['amount' => $payment->paid_amount, 'method' => $payment->method]);
+            $this->auditLogger->record('payment.paid', $order->user, $order, array_filter([
+                'amount' => $payment->paid_amount, 'method' => $payment->method, 'late' => $outcome === 'paid_late',
+            ]));
+        } elseif ($outcome === 'review') {
+            Log::warning('Paid order not activated: the customer already has a higher plan', ['order' => $order->number]);
+            $this->auditLogger->record('payment.paid_needs_review', $order->user, $order, ['amount' => $payment->paid_amount, 'method' => $payment->method]);
         } elseif ($outcome === 'failed') {
             $order->user->notify(new PaymentFailed($order));
             $this->auditLogger->record('payment.'.$payment->status->value, $order->user, $order);

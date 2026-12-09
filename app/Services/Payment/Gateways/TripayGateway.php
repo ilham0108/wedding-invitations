@@ -94,7 +94,9 @@ class TripayGateway implements PaymentGatewayInterface, RequiresPaymentMethod
     {
         $signature = (string) $request->header('X-Callback-Signature');
 
-        return $signature !== ''
+        // With no key, anyone could sign with the empty string; refuse instead.
+        return $this->privateKey() !== ''
+            && $signature !== ''
             && $request->header('X-Callback-Event') === 'payment_status'
             && hash_equals(hash_hmac('sha256', $request->getContent(), $this->privateKey()), $signature);
     }

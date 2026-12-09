@@ -157,6 +157,19 @@ class TripayGatewayTest extends TestCase
         Queue::assertNothingPushed();
     }
 
+    public function test_callbacks_are_rejected_when_no_private_key_is_configured(): void
+    {
+        Queue::fake();
+        $this->fakeTripay();
+        $this->checkout('QRIS');
+        $body = ['reference' => 'DEV-T1234-0001', 'merchant_ref' => $this->user->orders()->sole()->latestPayment()->value('external_id'), 'status' => 'PAID'];
+        config(['payment.gateways.tripay.private_key' => '']);
+
+        $this->sendCallback($body, signature: hash_hmac('sha256', (string) json_encode($body), ''))->assertForbidden();
+
+        Queue::assertNothingPushed();
+    }
+
     public function test_a_paid_callback_is_not_trusted_when_the_api_says_unpaid(): void
     {
         Queue::fake();

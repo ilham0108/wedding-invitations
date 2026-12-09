@@ -258,6 +258,7 @@ return [
                 ['key' => 'icon', 'label' => 'Icon', 'type' => 'select', 'options' => [
                     'healthy' => 'Healthy', 'clean' => 'Hand washing', 'cough' => 'Cough etiquette', 'respect' => 'Respect',
                     'mask' => 'Mask', 'distance' => 'Distance', 'temperature' => 'Temperature check', 'sanitizer' => 'Hand sanitizer',
+                    'attire' => 'Modest dress', 'no_smoking' => 'No smoking',
                 ]],
                 ['key' => 'text', 'label' => 'Text', 'type' => 'text'],
             ]],
@@ -290,6 +291,14 @@ return [
         ['key' => 'background_photo', 'group' => 'background', 'label' => 'Background photo (changes while scrolling)', 'type' => 'image', 'illustrations' => 'cover', 'focus' => true, 'except' => ['cover']],
         // How much of the theme color covers that photo; see invitation.partials.backdrop-attributes.
         ['key' => 'background_overlay', 'group' => 'background', 'label' => 'Background photo: overlay', 'type' => 'select', 'admin_only' => true, 'except' => ['cover'], 'options' => ['strong' => 'Strong (78%)', 'medium' => 'Medium (55%)', 'light' => 'Light (30%)', 'none' => 'None (photo only)']],
+        // Card layout only (decoration "section_layout" = cards): this section's own frame, the space above its content
+        // in percent of the card height and beside it in percent of the width (0 = the theme's), for a frame whose
+        // opening differs from the theme's. Read by InvitationRenderer::cardStyle().
+        ['key' => 'card_frame_style', 'group' => 'background', 'label' => 'Card frame', 'type' => 'select', 'admin_only' => true, 'feature' => 'cards', 'options' => ['theme' => 'Follow the theme', 'image' => 'Its own frame', 'none' => 'No frame']],
+        ['key' => 'card_frame', 'group' => 'background', 'label' => 'Card frame image', 'type' => 'image', 'illustrations' => 'card', 'admin_only' => true, 'feature' => 'cards', 'shown_when' => ['card_frame_style', 'image']],
+        ['key' => 'card_safe_top', 'group' => 'background', 'label' => 'Space above the content (% of the card height, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 60, 'step' => 1, 'admin_only' => true, 'feature' => 'cards'],
+        ['key' => 'card_frame_band', 'group' => 'background', 'label' => 'Frame lengthened at (% of its height, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 90, 'step' => 1, 'admin_only' => true, 'feature' => 'cards'],
+        ['key' => 'card_safe_side', 'group' => 'background', 'label' => 'Space beside the content (% of the card width, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 40, 'step' => 1, 'admin_only' => true, 'feature' => 'cards'],
     ],
 
     /*
@@ -477,6 +486,8 @@ return [
         'distance' => 'fa-solid fa-people-arrows',
         'temperature' => 'fa-solid fa-temperature-half',
         'sanitizer' => 'fa-solid fa-pump-soap',
+        'attire' => 'fa-solid fa-shirt',
+        'no_smoking' => 'fa-solid fa-ban-smoking',
     ],
 
     /*
@@ -622,7 +633,7 @@ return [
         'divider_size' => ['small', 'medium', 'large'],
         'texture' => ['none', 'paper', 'linen', 'grain'],
         // Entrance animation of sections and design blocks (.inv-animate), see resources/css/invitation.css.
-        'animation' => ['none', 'fade', 'fade-up', 'zoom', 'slide', 'reveal'],
+        'animation' => ['none', 'fade', 'fade-up', 'zoom', 'slide', 'reveal', 'card3d'],
         'animation_speed' => ['slow', 'normal', 'fast'],
         // How guests move between sections: scrolling down, or swiping sideways page by page (resources/js/page-swipe.js).
         'scroll_direction' => ['vertical', 'horizontal'],
@@ -633,6 +644,26 @@ return [
         // Opening (resources/js/cover-opening.js): when the guest taps the cover's open button, a still copy of the
         // cover opens in 3D over the page (two doors, a card turned over, or an envelope flap) while the page moves on.
         'opening' => ['none', 'doors', 'flip', 'envelope'],
+        // Card layout (invitation.css "Card layout", designs without their own page frame): every section is a card,
+        // one screen tall, on a frame image ("card_frame" = image: the library illustration ULID in "card_frame_image",
+        // resolved like divider_image), with its content inside the frame's safe area. The frame is stretched over the
+        // card, so its carved top and bottom are a share of the card height: top and bottom in percent of the height,
+        // the sides in percent of the width.
+        // A section can take its own frame (section fields "card_frame_style", "card_frame", "card_safe_top").
+        'section_layout' => ['flow', 'cards'],
+        'card_frame' => ['none', 'image'],
+        'card_safe_top' => array_map('strval', range(0, 60)),
+        'card_safe_side' => array_map('strval', range(0, 40)),
+        'card_safe_bottom' => array_map('strval', range(0, 60)),
+        // Where a card taller than its frame lengthens the frame: a thin band at this height (percent of the frame),
+        // which should cross only plain carving (not a lantern or a flower). See card-layout.js.
+        'card_frame_band' => array_map('strval', range(10, 90)),
+        // Color around the cards: the theme background or the primary color.
+        'card_page' => ['background', 'primary'],
+        // Cards turn a little with the tilt of the phone or the mouse (depth-motion.js, needs depth_motion tilt/both).
+        'card_tilt' => ['off', 'on'],
+        // Petals and sparkles that fall once when the invitation opens (resources/js/particles.js).
+        'particles' => ['none', 'petals', 'sparkles', 'both'],
         // Wide screens, for designs without their own page frame: a phone-width column on a blurred
         // cover photo, the column beside a cover panel (unlocks the "desktop_panel" feature), or full width.
         'desktop_layout' => ['column', 'split', 'full'],
@@ -665,6 +696,16 @@ return [
         'depth_motion' => 'none',
         'depth_strength' => 'normal',
         'opening' => 'none',
+        'section_layout' => 'flow',
+        'card_frame' => 'none',
+        'card_frame_image' => '',
+        'card_safe_top' => '24',
+        'card_safe_side' => '16',
+        'card_safe_bottom' => '24',
+        'card_frame_band' => '50',
+        'card_page' => 'background',
+        'card_tilt' => 'off',
+        'particles' => 'none',
         'desktop_layout' => 'column',
         'nav_display' => 'design',
         'nav_items' => [],
@@ -737,7 +778,8 @@ return [
         'anchors' => ['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'],
         'layers' => ['front', 'back'],
         'enters' => ['none', 'fade', 'fade-up', 'fade-down', 'fade-left', 'fade-right', 'zoom-in', 'zoom-in-up', 'zoom-in-left', 'zoom-in-right', 'zoom-out'],
-        'motions' => ['none', 'sway', 'float'],
+        // glow: breathes like a lantern's light; shimmer: a band of light that sweeps across (for a light streak image).
+        'motions' => ['none', 'sway', 'float', 'glow', 'shimmer'],
         // rotate: degrees, -180 to 180, turned around the ornament's centre. opacity: percent, 5 to 100.
         // depth: -max_depth (far, lags behind) to max_depth (near, moves ahead); 0 stays with the page. Used only
         // when the template's decoration "depth_motion" is on.

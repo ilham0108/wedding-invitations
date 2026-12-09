@@ -35,6 +35,13 @@ return [
             'sandbox' => (bool) env('TRIPAY_SANDBOX', true),
         ],
 
+        'doit' => [
+            // doit portal → Developer → the application: API key (pb_test_… sandbox, pb_live_… live)
+            // and the webhook signing secret, which is a separate value.
+            'api_key' => env('DOIT_API_KEY'),
+            'webhook_secret' => env('DOIT_WEBHOOK_SECRET'),
+        ],
+
         'manual' => [
             'instructions' => env('PAYMENT_MANUAL_INSTRUCTIONS', 'Transfer the exact amount and send the proof to our admin. Your plan is activated after we confirm the payment.'),
         ],

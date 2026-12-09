@@ -11,6 +11,9 @@ use Illuminate\Support\Str;
  */
 class DecorationResolver
 {
+    /** Decoration keys holding a library illustration ULID; the builder sets them only through its pickers. */
+    public const IMAGE_KEYS = ['heading_ornament_image', 'divider_image', 'card_frame_image'];
+
     /**
      * Every value is a string, except "nav_items" (see navItems()).
      *
@@ -63,8 +66,8 @@ class DecorationResolver
 
     public function isValid(string $key, mixed $value): bool
     {
-        // Ornament images (under headings, as divider) are illustration ULIDs (never a URL), or empty.
-        if (in_array($key, ['heading_ornament_image', 'divider_image'], true)) {
+        // Library images (under headings, as divider, the card frame) are illustration ULIDs (never a URL), or empty.
+        if (in_array($key, self::IMAGE_KEYS, true)) {
             return $value === '' || (is_string($value) && Str::isUlid($value));
         }
 
@@ -72,8 +75,8 @@ class DecorationResolver
     }
 
     /**
-     * The decoration of a rendered page: resolve() plus "heading_ornament_url" and "divider_url". A library
-     * image that is gone turns the heading ornament / divider back into the design's own.
+     * The decoration of a rendered page: resolve() plus "heading_ornament_url", "divider_url" and "card_frame_url".
+     * A library image that is gone turns the heading ornament / divider back into the design's own, the card frame off.
      *
      * @param  array<string, mixed>  ...$layers
      * @return array<string, string>
@@ -92,7 +95,15 @@ class DecorationResolver
             $decoration['divider'] = 'line';
         }
 
-        return [...$decoration, 'heading_ornament_url' => (string) $url, 'divider_url' => (string) $dividerUrl];
+        $cardFrameUrl = $decoration['card_frame'] === 'image' && $decoration['card_frame_image'] !== ''
+            ? Illustration::query()->active()->where('ulid', Str::lower($decoration['card_frame_image']))->first()?->url()
+            : null;
+
+        if ($cardFrameUrl === null) {
+            $decoration['card_frame'] = 'none';
+        }
+
+        return [...$decoration, 'heading_ornament_url' => (string) $url, 'divider_url' => (string) $dividerUrl, 'card_frame_url' => (string) $cardFrameUrl];
     }
 
     /**

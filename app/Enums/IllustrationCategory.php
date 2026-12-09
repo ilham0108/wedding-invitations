@@ -16,6 +16,8 @@ enum IllustrationCategory: string
     case Ornament = 'ornament';
     // Transparent frames with an opening, laid over portraits (couple "photo_frame").
     case Frame = 'frame';
+    // Whole-card backgrounds with a framed safe area for the content (card layout, decoration "card_frame").
+    case Card = 'card';
 
     public function label(): string
     {
@@ -26,6 +28,7 @@ enum IllustrationCategory: string
             self::Gallery => 'Gallery art',
             self::Ornament => 'Ornaments',
             self::Frame => 'Photo frames',
+            self::Card => 'Card frames',
         });
     }
 }

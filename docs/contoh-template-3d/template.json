@@ -1,0 +1,97 @@
+{
+    "format": "invitefully-template",
+    "version": 1,
+    "template": {
+        "name": "Contoh 3D Motion",
+        "slug": "contoh-3d-motion",
+        "description": "Contoh paket: kartu berbingkai lengkung, bunga sudut bergoyang, lentera berayun, pintu pembuka.",
+        "is_premium": false,
+        "category": { "slug": "wedding", "name": "Wedding", "event_type": "wedding" },
+        "definition": {
+            "schema_version": 1,
+            "design": "classic",
+            "theme": {
+                "primary_color": "#6b0e1b",
+                "secondary_color": "#b88a34",
+                "background_color": "#f7f0e5",
+                "surface_color": "#f7efe5",
+                "text_color": "#4a0d15",
+                "font_heading": "Cormorant Garamond",
+                "font_body": "DM Sans",
+                "button_style": "pill",
+                "border_radius": "large",
+                "section_spacing": "normal"
+            },
+            "decoration": {
+                "section_layout": "cards",
+                "card_frame": "image",
+                "card_safe_top": "24",
+                "card_safe_side": "14",
+                "card_safe_bottom": "23",
+                "card_frame_band": "60",
+                "card_page": "primary",
+                "card_tilt": "on",
+                "animation": "card3d",
+                "animation_speed": "normal",
+                "opening": "doors",
+                "particles": "both",
+                "depth_motion": "tilt",
+                "depth_strength": "normal",
+                "divider": "image",
+                "divider_size": "medium",
+                "nav_display": "show"
+            },
+            "schema": {
+                "sections": [
+                    {
+                        "type": "cover",
+                        "variant": "centered",
+                        "background": "primary",
+                        "ornaments": [
+                            { "image": "/storage/contoh-3d/lentera.webp", "x": 33, "y": 0, "width": 20, "anchor": "top", "layer": "back", "depth": 1, "enter": "fade-down", "duration": 1.2, "motion": "sway" },
+                            { "image": "/storage/contoh-3d/lentera.webp", "x": 67, "y": 0, "width": 20, "anchor": "top", "layer": "back", "depth": 1, "enter": "fade-down", "duration": 1.2, "delay": 0.2, "motion": "sway" },
+                            { "image": "/storage/contoh-3d/bunga-kiri-atas.webp", "x": 0, "y": 0, "width": 38, "anchor": "top-left", "layer": "front", "depth": 2, "enter": "fade-down", "duration": 0.9, "motion": "sway" },
+                            { "image": "/storage/contoh-3d/bunga-kiri-atas.webp", "x": 100, "y": 0, "width": 38, "anchor": "top-right", "flip": true, "layer": "front", "depth": 2, "enter": "fade-down", "duration": 0.9, "delay": 0.15, "motion": "sway" },
+                            { "image": "/storage/contoh-3d/bunga-kanan-bawah.webp", "x": 0, "y": 100, "width": 38, "anchor": "bottom-left", "flip": true, "layer": "front", "depth": 2, "enter": "fade-up", "duration": 0.9, "delay": 0.3, "motion": "sway" },
+                            { "image": "/storage/contoh-3d/bunga-kanan-bawah.webp", "x": 100, "y": 100, "width": 38, "anchor": "bottom-right", "layer": "front", "depth": 2, "enter": "fade-up", "duration": 0.9, "delay": 0.45, "motion": "sway" }
+                        ]
+                    },
+                    {
+                        "type": "greeting",
+                        "heading_size": "smaller",
+                        "ornaments": [
+                            { "image": "/storage/contoh-3d/bunga-kiri-atas.webp", "x": 0, "y": 0, "width": 38, "anchor": "top-left", "layer": "front", "depth": 2, "enter": "fade-down", "duration": 0.9, "motion": "sway" },
+                            { "image": "/storage/contoh-3d/bunga-kanan-bawah.webp", "x": 100, "y": 100, "width": 38, "anchor": "bottom-right", "layer": "front", "depth": 2, "enter": "fade-up", "duration": 0.9, "delay": 0.3, "motion": "sway" }
+                        ]
+                    },
+                    { "type": "event", "variant": "cards" },
+                    { "type": "closing" }
+                ]
+            },
+            "default_configuration": {
+                "cover": { "card_safe_top": 28, "title_layout": "stacked", "button_label": "Buka Undangan" },
+                "greeting": { "opening": "Assalamu'alaikum Warahmatullahi Wabarakatuh" },
+                "event": { "heading": "Waktu & Tempat" },
+                "closing": { "heading": "Terima Kasih" }
+            },
+            "sample_content": {
+                "cover": { "title": "Aisyah & Rizal", "subtitle": "The Wedding of", "date_text": "Sabtu, 11 Desember 2027" },
+                "greeting": { "names": "Aisyah & Rizal" },
+                "event": { "events": [
+                    { "title": "Akad Nikah", "date": "2027-12-11", "start_time": "08:00", "venue": "Masjid Al-Hikmah", "address": "Jl. Melati No. 10, Yogyakarta" }
+                ] },
+                "closing": { "signature": "Aisyah & Rizal" }
+            }
+        }
+    },
+    "assets": {
+        "/storage/contoh-3d/lentera.webp": "assets/lentera.webp",
+        "/storage/contoh-3d/bunga-kiri-atas.webp": "assets/bunga-kiri-atas.webp",
+        "/storage/contoh-3d/bunga-kanan-bawah.webp": "assets/bunga-kanan-bawah.webp"
+    },
+    "library": {
+        "card_frame": { "entry": "library/bingkai-kartu.webp", "name": "Lengkung Emas (contoh 3D)" },
+        "divider": { "entry": "library/pembatas.webp", "name": "Pembatas Wajik (contoh 3D)" }
+    },
+    "thumbnail": null
+}

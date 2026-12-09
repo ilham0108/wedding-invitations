@@ -3,6 +3,7 @@
 namespace App\Services\Payment;
 
 use App\Contracts\Payment\PaymentGatewayInterface;
+use App\Services\Payment\Gateways\DoitGateway;
 use App\Services\Payment\Gateways\ManualGateway;
 use App\Services\Payment\Gateways\TripayGateway;
 use App\Services\Payment\Gateways\XenditGateway;
@@ -16,6 +17,7 @@ class PaymentManager
     private const GATEWAYS = [
         'xendit' => XenditGateway::class,
         'tripay' => TripayGateway::class,
+        'doit' => DoitGateway::class,
         'manual' => ManualGateway::class,
     ];
 

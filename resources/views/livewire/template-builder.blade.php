@@ -369,6 +369,100 @@
                             @endunless
                         </div>
                     </x-builder.group>
+                    @if ($hasCardLayout)
+                        <x-builder.group id="theme-cards" :title="__('Cards')" icon="fa-regular fa-id-card">
+                            <div>
+                                <p class="mb-2 text-sm font-medium text-ink">{{ __('Section layout') }}</p>
+                                <p class="mb-2 text-xs text-muted">{{ __('Cards: every section is a card about one screen tall, on a frame image, with space between the cards.') }}</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    @foreach (['flow' => [__('Flowing'), 'fa-solid fa-bars'], 'cards' => [__('Cards'), 'fa-regular fa-id-card']] as $key => [$layoutLabel, $layoutIcon])
+                                        <button type="button" wire:click="setDecoration('section_layout', '{{ $key }}')" aria-pressed="{{ $decoration['section_layout'] === $key ? 'true' : 'false' }}"
+                                            @class(['flex min-h-11 items-center justify-center gap-2 rounded-lg border px-2 py-2.5 text-xs', 'border-ink bg-paper font-medium text-ink' => $decoration['section_layout'] === $key, 'border-line text-ink-soft hover:border-ink/30' => $decoration['section_layout'] !== $key])>
+                                            <i class="{{ $layoutIcon }}" aria-hidden="true"></i>{{ $layoutLabel }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            @if ($decoration['section_layout'] === 'cards')
+                                <div>
+                                    <p class="mb-2 text-sm font-medium text-ink">{{ __('Card frame') }}</p>
+                                    <p class="mb-2 text-xs text-muted">{{ __('Stretched over every card. A section can take another frame, or none, in its Layout & background group.') }}</p>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" wire:click="$toggle('cardFramePicker')" aria-expanded="{{ $cardFramePicker ? 'true' : 'false' }}"
+                                            @class(['flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs', 'border-ink bg-paper font-medium text-ink' => $cardFrameImage, 'border-line text-ink-soft hover:border-ink/30' => ! $cardFrameImage])>
+                                            @if ($cardFrameImage)
+                                                <img src="{{ $cardFrameImage }}" alt="" class="h-12 w-8 rounded-sm object-cover">
+                                            @else
+                                                <i class="fa-regular fa-image" aria-hidden="true"></i>
+                                            @endif
+                                            {{ $cardFrameImage ? __('Change frame') : __('Choose a frame') }}
+                                        </button>
+                                        <button type="button" wire:click="setDecoration('card_frame', 'none')" aria-pressed="{{ $cardFrameImage ? 'false' : 'true' }}"
+                                            @class(['flex min-h-11 items-center justify-center gap-2 rounded-lg border px-2 py-2.5 text-xs', 'border-ink bg-paper font-medium text-ink' => ! $cardFrameImage, 'border-line text-ink-soft hover:border-ink/30' => $cardFrameImage])>
+                                            <i class="fa-solid fa-ban" aria-hidden="true"></i>{{ __('No frame') }}
+                                        </button>
+                                    </div>
+
+                                    @if ($cardFramePicker)
+                                        <div class="mt-3 rounded-lg border border-line p-2">
+                                            @if ($cardFrameIllustrations->isEmpty())
+                                                <p class="p-2 text-xs text-muted">{{ __('No card frames in the library yet. Upload one under Illustrations → Card frames.') }}</p>
+                                            @else
+                                                <div class="grid max-h-64 grid-cols-3 gap-2 overflow-y-auto">
+                                                    @foreach ($cardFrameIllustrations as $illustration)
+                                                        <button type="button" wire:key="card-frame-{{ $illustration->ulid }}" wire:click="chooseCardFrame('{{ $illustration->ulid }}')"
+                                                            class="flex aspect-[9/16] items-center justify-center overflow-hidden rounded-md border border-line bg-paper hover:border-ink/30" title="{{ $illustration->name }}">
+                                                            <img src="{{ $illustration->url() }}" alt="{{ $illustration->name }}" loading="lazy" class="h-full w-full object-fill">
+                                                        </button>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+
+                                {{-- Saved when the slider is released, like the ornament rotation. --}}
+                                <div>
+                                    <p class="mb-1 text-sm font-medium text-ink">{{ __('Space for the content') }}</p>
+                                    <p class="mb-2 text-xs text-muted">{{ __('Top and bottom in percent of the card height, sides of its width, so the text stays inside the frame. Check it in the preview.') }}</p>
+                                    @foreach (['top' => [__('Top'), 60], 'side' => [__('Sides'), 40], 'bottom' => [__('Bottom'), 60]] as $edge => [$edgeLabel, $edgeMax])
+                                        <div wire:key="card-safe-{{ $edge }}-{{ $decoration['card_safe_'.$edge] }}" x-data="{ value: {{ (int) $decoration['card_safe_'.$edge] }} }">
+                                            <div class="flex items-center justify-between text-xs">
+                                                <label for="card-safe-{{ $edge }}" class="text-ink-soft">{{ $edgeLabel }}</label>
+                                                <span class="tabular-nums text-ink" x-text="value + '%'">{{ (int) $decoration['card_safe_'.$edge] }}%</span>
+                                            </div>
+                                            <input id="card-safe-{{ $edge }}" type="range" min="0" max="{{ $edgeMax }}" step="1" x-model.number="value"
+                                                x-on:change="$wire.setDecoration('card_safe_{{ $edge }}', String(value))"
+                                                x-bind:aria-valuetext="value + '%'" class="h-11 w-full cursor-pointer accent-sage">
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                {{-- Where a long card lengthens its frame; saved when the slider is released. --}}
+                                <div wire:key="card-band-{{ $decoration['card_frame_band'] }}" x-data="{ value: {{ (int) $decoration['card_frame_band'] }} }">
+                                    <div class="flex items-center justify-between">
+                                        <label for="card-frame-band" class="text-sm font-medium text-ink">{{ __('Frame lengthened at') }}</label>
+                                        <span class="tabular-nums text-xs text-ink" x-text="value + '%'">{{ (int) $decoration['card_frame_band'] }}%</span>
+                                    </div>
+                                    <p class="mb-1 text-xs text-muted">{{ __('A card taller than its frame repeats a thin band of it at this height. Pick a height with plain carving, not a lantern or a flower.') }}</p>
+                                    <input id="card-frame-band" type="range" min="10" max="90" step="1" x-model.number="value"
+                                        x-on:change="$wire.setDecoration('card_frame_band', String(value))"
+                                        x-bind:aria-valuetext="value + '%'" class="h-11 w-full cursor-pointer accent-sage">
+                                </div>
+
+                                <div>
+                                    <p class="mb-2 text-sm font-medium text-ink">{{ __('Color around the cards') }}</p>
+                                    <div class="flex rounded-lg border border-line p-0.5">
+                                        @foreach (['background' => __('Theme background'), 'primary' => __('Primary color')] as $key => $pageLabel)
+                                            <button type="button" wire:click="setDecoration('card_page', '{{ $key }}')" aria-pressed="{{ $decoration['card_page'] === $key ? 'true' : 'false' }}"
+                                                @class(['flex-1 rounded-md px-2 py-1.5 text-xs', 'bg-ink text-white' => $decoration['card_page'] === $key, 'text-ink-soft hover:bg-paper' => $decoration['card_page'] !== $key])>{{ $pageLabel }}</button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        </x-builder.group>
+                    @endif
                     <x-builder.group id="theme-motion" :title="__('Motion & navigation')" icon="fa-solid fa-arrows-up-down-left-right">
                         <div>
                             <p class="mb-2 text-sm font-medium text-ink">{{ __('Animation') }}</p>
@@ -424,8 +518,24 @@
                                 </div>
                                 @if (in_array($decoration['depth_motion'], ['tilt', 'both'], true))
                                     <p class="mt-2 text-xs text-muted">{{ __('On phones the tilt follows the gyroscope; iPhones ask the guest for permission at the first tap. On computers it follows the mouse.') }}</p>
+                                    @if ($hasCardLayout && $decoration['section_layout'] === 'cards')
+                                        <label class="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-xs text-ink-soft" wire:key="card-tilt-{{ $decoration['card_tilt'] }}">
+                                            <input type="checkbox" @checked($decoration['card_tilt'] === 'on') wire:change="setDecoration('card_tilt', $event.target.checked ? 'on' : 'off')" class="rounded border-line text-sage focus:ring-sage">
+                                            {{ __('Cards turn with the tilt too') }}
+                                        </label>
+                                    @endif
                                 @endif
                             @endif
+                        </div>
+                        <div>
+                            <p class="mb-2 text-sm font-medium text-ink">{{ __('Falling petals') }}</p>
+                            <p class="mb-2 text-xs text-muted">{{ __('Fall once when guests open the invitation, in the theme colors, and stop within five seconds.') }}</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                @foreach (['none' => __('Off'), 'petals' => __('Petals'), 'sparkles' => __('Sparkles'), 'both' => __('Petals and sparkles')] as $key => $particlesLabel)
+                                    <button type="button" wire:click="setDecoration('particles', '{{ $key }}')" aria-pressed="{{ $decoration['particles'] === $key ? 'true' : 'false' }}"
+                                        @class(['flex min-h-11 items-center justify-center rounded-lg border px-2 py-2.5 text-xs', 'border-ink bg-paper font-medium text-ink' => $decoration['particles'] === $key, 'border-line text-ink-soft hover:border-ink/30' => $decoration['particles'] !== $key])>{{ $particlesLabel }}</button>
+                                @endforeach
+                            </div>
                         </div>
                         <div>
                             <p class="mb-2 text-sm font-medium text-ink">{{ __('How guests move between sections') }}</p>

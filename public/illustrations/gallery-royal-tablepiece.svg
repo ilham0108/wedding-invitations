@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="260" height="220" fill="#F2E4D5"/>
+          <rect x="0" y="162" width="260" height="58" fill="#E4CEB8"/>
+          <ellipse cx="130" cy="166" rx="68" ry="12" fill="rgba(74,9,17,0.16)"/>
+          <!-- Vas Emas -->
+          <path d="M104 128 H156 L146 164 H114 Z" fill="#C89B3C"/>
+          <!-- Buket Rangkaian -->
+          <circle cx="130" cy="96" r="32" fill="#6B0E1B"/>
+          <circle cx="98" cy="108" r="22" fill="#8E1C2D"/>
+          <circle cx="162" cy="108" r="22" fill="#E3B3AE"/>
+          <circle cx="115" cy="76" r="19" fill="#FAF0E4"/>
+          <circle cx="148" cy="78" r="19" fill="#FAF0E4"/>
+          <circle cx="130" cy="96" r="11" fill="#460610"/>
+          <path d="M74 114 Q86 86 105 90 M186 114 Q174 86 155 90" stroke="#5A6947" stroke-width="5" stroke-linecap="round"/>
+        </svg>

@@ -39,12 +39,16 @@ class TemplatePackage
     public const FORMAT = 'invitefully-template';
 
     /**
-     * Ornament images in the decoration: library kind => [mode key, image key, fallback mode when the image is missing].
+     * Library images in the decoration: library kind => [mode key, image key, fallback mode when the image is missing].
      */
     private const ORNAMENTS = [
         'heading_ornament' => ['heading_ornament', 'heading_ornament_image', 'design'],
         'divider' => ['divider', 'divider_image', 'line'],
+        'card_frame' => ['card_frame', 'card_frame_image', 'none'],
     ];
+
+    /** The library category an imported image of each kind joins (and is matched against). */
+    private const CATEGORIES = ['card_frame' => IllustrationCategory::Card];
 
     public const VERSION = 1;
 
@@ -418,16 +422,16 @@ class TemplatePackage
      *
      * @param  array<string, array<string, mixed>>  $library
      * @param  array<int, string>  $stored  paths written, for the cleanup when the import fails
-     * @return array{heading_ornament: ?string, divider: ?string, music: ?string}
+     * @return array{heading_ornament: ?string, divider: ?string, card_frame: ?string, music: ?string}
      */
     private function importLibrary(array $library, array &$stored): array
     {
         $disk = Storage::disk(MediaService::DISK);
-        $ulids = ['heading_ornament' => null, 'divider' => null, 'music' => null];
+        $ulids = ['heading_ornament' => null, 'divider' => null, 'card_frame' => null, 'music' => null];
 
         foreach (array_keys(self::ORNAMENTS) as $kind) {
             if ($item = $library[$kind] ?? null) {
-                $ulids[$kind] = $this->importOrnament($item, $stored)?->ulid;
+                $ulids[$kind] = $this->importOrnament($item, $stored, self::CATEGORIES[$kind] ?? IllustrationCategory::Ornament)?->ulid;
             }
         }
 
@@ -463,30 +467,30 @@ class TemplatePackage
      * @param  array<string, mixed>  $item
      * @param  array<int, string>  $stored
      */
-    private function importOrnament(array $item, array &$stored): ?Illustration
+    private function importOrnament(array $item, array &$stored, IllustrationCategory $category = IllustrationCategory::Ornament): ?Illustration
     {
         if ($item['contents'] === null) {
             return Illustration::query()->whereNull('disk')->where('path', $item['bundled'])->first();
         }
 
         // Imported again on this installation: reuse the copy instead of filling the library with duplicates.
-        if ($existing = $this->sameFile(Illustration::query()->where('category', IllustrationCategory::Ornament)->whereNotNull('disk')->get(), $item['contents'])) {
+        if ($existing = $this->sameFile(Illustration::query()->where('category', $category)->whereNotNull('disk')->get(), $item['contents'])) {
             return $existing;
         }
 
-        $stored[] = $path = 'illustrations/'.IllustrationCategory::Ornament->value.'/'.Str::lower((string) Str::ulid()).'.'.$item['extension'];
+        $stored[] = $path = 'illustrations/'.$category->value.'/'.Str::lower((string) Str::ulid()).'.'.$item['extension'];
         Storage::disk(MediaService::DISK)->put($path, $item['contents'], 'public');
         [$width, $height] = getimagesizefromstring($item['contents']) ?: [0, 0];
 
         return Illustration::query()->create([
-            'category' => IllustrationCategory::Ornament,
+            'category' => $category,
             'name' => Str::limit(trim((string) ($item['name'] ?? '')) ?: __('Imported ornament'), 80, ''),
             'disk' => MediaService::DISK,
             'path' => $path,
             'width' => $width,
             'height' => $height,
             'is_premium' => false,
-            'sort_order' => (int) Illustration::query()->where('category', IllustrationCategory::Ornament)->max('sort_order') + 1,
+            'sort_order' => (int) Illustration::query()->where('category', $category)->max('sort_order') + 1,
         ]);
     }
 
@@ -496,7 +500,7 @@ class TemplatePackage
      *
      * @param  array<string, mixed>  $definition  validated definition
      * @param  array<string, mixed>  $exported  definition as exported (keeps the music settings)
-     * @param  array{heading_ornament: ?string, divider: ?string, music: ?string}  $ulids
+     * @param  array{heading_ornament: ?string, divider: ?string, card_frame: ?string, music: ?string}  $ulids
      * @return array<string, mixed>
      */
     private function withLibrary(array $definition, array $exported, array $ulids): array

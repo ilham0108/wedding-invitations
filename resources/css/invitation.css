@@ -273,6 +273,13 @@
     transform: translateX(48px);
 }
 
+/* "card3d": the block stands up from lying slightly back, like a card set upright on a table. */
+.inv-js [data-inv-animation='card3d'] .inv-animate:not(.is-shown) {
+    opacity: 0;
+    transform: perspective(1400px) translateY(36px) rotateX(9deg) scale(0.975);
+    transform-origin: 50% 100%;
+}
+
 /*
 | "reveal": the block is uncovered like a curtain drawn back, in the direction the guest moves. Scrolling down, it
 | opens upward from its bottom edge while rising a little; swiping sideways, each page opens from the right edge,
@@ -308,6 +315,7 @@
 .inv-js [data-inv-animation='zoom'][data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-animate:not(.is-shown) > * { transform: scale(0.92); }
 .inv-js [data-inv-animation='slide'][data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-animate:not(.is-shown) > * { transform: translateX(-48px); }
 .inv-js [data-inv-animation='slide'][data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-animate[data-inv-side='right']:not(.is-shown) > * { transform: translateX(48px); }
+.inv-js [data-inv-animation='card3d'][data-inv-scroll='horizontal'] [data-inv-pages] > section.inv-animate:not(.is-shown) > * { transform: perspective(1400px) translateY(36px) rotateX(9deg); }
 
 /* Blocks waiting to slide in from the right must not make the page scroll sideways. */
 body[data-inv-scroll='vertical'][data-inv-animation='slide'] [data-inv-pages] {
@@ -1104,6 +1112,27 @@ body [data-inv-heading-color] :is(
     animation-iteration-count: infinite;
 }
 
+/* "glow": a soft light that breathes, for a lantern or candle glow over a frame. */
+@keyframes inv-ornament-glow {
+    0%, 100% { transform: translateY(0) scale(0.95) rotate(-2deg); opacity: 0.65; }
+    50% { transform: translateY(-4px) scale(1.12) rotate(2deg); opacity: 1; }
+}
+
+.inv-ornament--glow .inv-ornament__img {
+    animation: inv-ornament-glow 3.6s ease-in-out infinite;
+    animation-delay: var(--inv-ornament-phase, 0s);
+}
+
+/* "shimmer": a band of light that sweeps across and back, like light moving over gilding. */
+@keyframes inv-ornament-shimmer {
+    0%, 100% { transform: translateX(-65%); opacity: 0.25; }
+    50% { transform: translateX(65%); opacity: 0.85; }
+}
+
+.inv-ornament--shimmer .inv-ornament__img {
+    animation: inv-ornament-shimmer 7.5s ease-in-out infinite;
+}
+
 /* Entrance: plays once the section scrolls into view (invitation.js adds .is-shown). */
 .inv-ornament--enter .inv-ornament__enter {
     transition:
@@ -1129,10 +1158,132 @@ body [data-inv-heading-color] :is(
 .inv-depth.is-moving { will-change: translate; }
 
 /*
+| Card layout (decoration "section_layout" = cards, classic page only): every section is a card at least one phone
+| screen tall, separated by the page color, standing on a frame image (like a printed card with a carved border).
+| The frame keeps its proportions (.is-sliced, card-layout.js): its top and bottom halves are drawn at their own
+| aspect and only a thin band across its middle grows, so a long section gets longer side carving, never a stretched
+| arch. The space above and below the content is a percent of the frame's own height, the sides a percent of the
+| width. Without JavaScript, or for a frame without an intrinsic size (an SVG made to stretch), the frame is
+| stretched over the card and that space is a percent of the card height (--inv-card-unit, one screen by default).
+| A section can bring its own frame or none, and its own space (InvitationRenderer::cardStyle()).
+| The section's background color (Latar) stays under the frame and shows when it has none.
+*/
+[data-inv-layout='cards'] {
+    --inv-card-gap: 10px;
+    --inv-card-radius: 20px;
+}
+
+[data-inv-layout='cards'][data-inv-card-page='primary'],
+[data-inv-layout='cards'][data-inv-card-page='primary'] .inv-page__column {
+    background: var(--inv-primary);
+}
+
+[data-inv-layout='cards'][data-inv-card-page='primary'] [data-inv-branding] { color: var(--inv-on-primary); }
+
+/* On wide screens the backdrop beside the column takes the same color, unless it shows a cover photo. */
+[data-inv-layout='cards'][data-inv-card-page='primary'] .inv-aside:not(.inv-aside--photo) {
+    background: radial-gradient(ellipse at top, color-mix(in srgb, var(--inv-primary) 80%, #fff), var(--inv-primary) 70%);
+}
+
+[data-inv-layout='cards'] [data-inv-pages] > section[data-section] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(var(--inv-screen-height, 100svh) - 2 * var(--inv-card-gap));
+    margin: var(--inv-card-gap) 6px;
+    padding:
+        calc(var(--inv-card-safe-top, 24) * var(--inv-card-unit, 1svh))
+        calc(var(--inv-card-safe-side, 16) * 1%)
+        calc(var(--inv-card-safe-bottom, 24) * var(--inv-card-unit, 1svh));
+    overflow: clip;
+    border-radius: var(--inv-card-radius);
+    background-color: var(--inv-bg);
+    background-image: var(--inv-card-frame, none);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    box-shadow: 0 24px 60px -18px rgb(0 0 0 / 0.5), 0 6px 16px -8px rgb(0 0 0 / 0.3);
+}
+
+[data-inv-layout='cards'] [data-inv-pages] > section.inv-section--muted { background-color: var(--inv-surface); }
+
+/*
+| A frame at its own proportions: drawn by ::before as a three-part border image, the part above the band, a 2%
+| band (--inv-card-band, a plain run of carving) stretched to the remaining height, the part below. The slices and
+| their heights come from card-layout.js. The card is never shorter than the frame at its width.
+*/
+[data-inv-layout='cards'] [data-inv-pages] > section.is-sliced {
+    min-height: max(calc(var(--inv-screen-height, 100svh) - 2 * var(--inv-card-gap)), var(--inv-card-natural, 0px));
+    padding-top: var(--inv-card-pad-top);
+    padding-bottom: var(--inv-card-pad-bottom);
+    background-image: none;
+}
+
+[data-inv-layout='cards'] [data-inv-pages] > section.is-sliced::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-style: solid;
+    border-width: 0;
+    border-image-source: var(--inv-card-frame);
+    border-image-slice: var(--inv-card-slice-top) 0 var(--inv-card-slice-bottom) 0 fill;
+    border-image-width: var(--inv-card-cap-top) 0 var(--inv-card-cap-bottom) 0;
+    border-image-repeat: stretch;
+}
+
+/*
+| Light text on a dark card (Latar "primary"): a frame image may have bright spots right behind it (a lantern's glow,
+| gilded carving), so the text carries a dark halo in the primary color and stays readable on them (R-25).
+*/
+[data-inv-layout='cards'] [data-inv-pages] > section.inv-section--primary .inv-section-body {
+    text-shadow:
+        0 0 2px color-mix(in srgb, var(--inv-primary) 70%, #000),
+        0 0 4px color-mix(in srgb, var(--inv-primary) 80%, #000),
+        0 0 8px color-mix(in srgb, var(--inv-primary) 80%, #000),
+        0 0 16px color-mix(in srgb, var(--inv-primary) 70%, #000);
+}
+[data-inv-layout='cards'] [data-inv-pages] > section.inv-section--primary { background-color: var(--inv-primary); }
+
+/* The safe area already keeps the content off the frame; the container adds no side padding of its own. */
+[data-inv-layout='cards'] [data-inv-pages] > section[data-section] .inv-container { padding-inline: 0; }
+
+/*
+| The classic cover is a screen-tall block with its own padding and, without a photo, its own gradient: inside a
+| card the card sets the height, padding and background. A cover photo still fills the whole card.
+*/
+[data-inv-layout='cards'] [data-inv-pages] > section[data-section='cover'] .inv-cover {
+    position: static;
+    min-height: 0;
+    padding: 0;
+    background: none !important;
+}
+
+[data-inv-layout='cards'] [data-inv-pages] > section[data-section='cover'] .inv-cover > img { border-radius: inherit; }
+
+/* In the sideways strip a page is exactly one strip wide, so the cards fill it edge to edge. */
+[data-inv-layout='cards'][data-inv-scroll='horizontal'] [data-inv-pages] > section[data-section] {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/*
 | Cover opening (decoration "opening", cover-opening.js): still copies of the cover laid over it, cut into parts.
 | A short pause, then the parts swing toward the guest with "transform" only. The shade darkens a part as it turns
 | away from the light, and the fade at the end hides its edge before it is removed.
 */
+/* Falling petals and sparkles (decoration "particles", particles.js): over the page, under the opening's copies. */
+.inv-particles {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
 .inv-opening {
     pointer-events: none;
     backface-visibility: hidden;
@@ -1197,8 +1348,11 @@ body [data-inv-heading-color] :is(
     .inv-bg-motion--zoom-out,
     .inv-bg-motion--drift { animation: none !important; }
     .inv-ornament__enter { transition: none !important; opacity: 1 !important; transform: none !important; }
+    /* A sweep that cannot move is only a stripe. */
+    .inv-ornament--shimmer { display: none !important; }
     [data-inv-depth] { translate: none !important; }
-    .inv-opening { display: none !important; }
+    .inv-opening,
+    .inv-particles { display: none !important; }
 }
 
 /*

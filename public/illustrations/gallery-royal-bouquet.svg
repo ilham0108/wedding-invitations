@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="260" height="220" fill="#EEE2D6"/>
+        <ellipse cx="130" cy="186" rx="52" ry="12" fill="rgba(74,9,17,0.14)"/>
+        <!-- Pita & Pegangan -->
+        <path d="M116 124 L144 124 L138 184 L122 184 Z" fill="#C9A88A"/>
+        <path d="M116 138 Q130 148 144 138" stroke="#6B0E1B" stroke-width="6" fill="none"/>
+        <!-- Dedaunan -->
+        <ellipse cx="76" cy="96" rx="26" ry="12" transform="rotate(-30 76 96)" fill="#586646"/>
+        <ellipse cx="184" cy="96" rx="26" ry="12" transform="rotate(30 184 96)" fill="#586646"/>
+        <!-- Bunga-bunga Buket -->
+        <circle cx="130" cy="84" r="34" fill="#6D0F1C"/>
+        <circle cx="96" cy="94" r="24" fill="#921D2E"/>
+        <circle cx="164" cy="94" r="24" fill="#E6B6B0"/>
+        <circle cx="112" cy="64" r="20" fill="#FAF0E4"/>
+        <circle cx="148" cy="64" r="20" fill="#FAF0E4"/>
+        <circle cx="130" cy="112" r="22" fill="#821524"/>
+        <circle cx="130" cy="84" r="11" fill="#46050E"/>
+      </svg>

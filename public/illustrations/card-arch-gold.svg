@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 400 640" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="archGoldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#E7C97A"/>
+            <stop offset="45%" stop-color="#B98D3B"/>
+            <stop offset="100%" stop-color="#F2D98D"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer Gold Arch -->
+        <path d="M22 618 V128 C22 72, 66 54, 118 54 C146 54, 174 22, 200 12 C226 22, 254 54, 282 54 C334 54, 378 72, 378 128 V618 H22 Z"
+              stroke="url(#archGoldGrad)" stroke-width="2.4"/>
+        <!-- Inner Delicate Trim -->
+        <path d="M30 610 V132 C30 82, 70 62, 120 62 C148 62, 175 31, 200 21 C225 31, 252 62, 280 62 C330 62, 370 82, 370 132 V610 H30 Z"
+              stroke="url(#archGoldGrad)" stroke-width="1" stroke-opacity="0.72"/>
+      </svg>

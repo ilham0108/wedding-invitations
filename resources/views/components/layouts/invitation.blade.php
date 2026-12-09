@@ -70,11 +70,22 @@
     data-inv-depth-strength="{{ $invitation->decoration['depth_strength'] ?? 'normal' }}"
     data-inv-opening="{{ $static ? 'none' : ($invitation->decoration['opening'] ?? 'none') }}"
     data-inv-divider-size="{{ $invitation->decoration['divider_size'] ?? 'medium' }}"
+    {{-- Card layout (invitation.css "Card layout"): only on the classic page, designs with a page frame lay out their own. --}}
+    @php($cards = ! $invitation->pageView && ($invitation->decoration['section_layout'] ?? 'flow') === 'cards')
+    data-inv-layout="{{ $cards ? 'cards' : 'flow' }}"
+    @if ($cards)
+        data-inv-card-page="{{ $invitation->decoration['card_page'] ?? 'background' }}"
+        data-inv-card-tilt="{{ $static ? 'off' : ($invitation->decoration['card_tilt'] ?? 'off') }}"
+    @endif
+    data-inv-particles="{{ $static ? 'none' : ($invitation->decoration['particles'] ?? 'none') }}"
     @php($ornamentImages = array_filter([
         '--inv-heading-ornament' => $invitation->decoration['heading_ornament_url'] ?? null,
         '--inv-divider-image' => $invitation->decoration['divider_url'] ?? null,
+        '--inv-card-frame' => $cards ? ($invitation->decoration['card_frame_url'] ?? null) : null,
     ], 'filled'))
-    @if ($ornamentImages !== []) style="{{ collect($ornamentImages)->map(fn (string $url, string $name): string => $name.': '.\App\Support\CssUrl::wrap($url))->implode('; ') }}" @endif>
+    {{-- Safe area of the card frame as bare numbers: top and bottom in percent of the card height, sides of its width (whitelisted, see decoration_options). --}}
+    @php($cardSafe = $cards ? collect(['top', 'side', 'bottom'])->map(fn (string $edge): string => "--inv-card-safe-{$edge}: ".(int) ($invitation->decoration["card_safe_{$edge}"] ?? 0))->push('--inv-card-band: '.(int) ($invitation->decoration['card_frame_band'] ?? 50))->implode('; ') : '')
+    @if ($ornamentImages !== [] || $cardSafe !== '') style="{{ collect($ornamentImages)->map(fn (string $url, string $name): string => $name.': '.\App\Support\CssUrl::wrap($url))->push($cardSafe)->filter()->implode('; ') }}" @endif>
     {{ $slot }}
 </body>
 

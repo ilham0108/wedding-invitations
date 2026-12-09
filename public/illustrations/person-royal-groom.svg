@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="140" height="160" fill="#F5E6D6"/>
+        <circle cx="70" cy="80" r="62" fill="#EFE0CF"/>
+        <!-- Jas / Beskap Burgundy -->
+        <path d="M28 160 C32 118, 50 106, 70 106 C90 106, 108 118, 112 160 Z" fill="#5E0B15"/>
+        <path d="M56 107 L70 135 L84 107 Z" fill="#FAF3EA"/>
+        <path d="M70 110 L66 136 L70 142 L74 136 Z" fill="#D4AF37"/>
+        <!-- Leher & Wajah -->
+        <rect x="62" y="88" width="16" height="20" rx="6" fill="#F4D3BE"/>
+        <ellipse cx="70" cy="69" rx="18" ry="22" fill="#F7D8C4" stroke="#C29577" stroke-width="1.2"/>
+        <!-- Peci Hitam Elegan -->
+        <path d="M50 53 C52 37, 88 37, 90 53 L89 60 C76 57, 64 57, 51 60 Z" fill="#221719"/>
+        <path d="M51 58 Q70 55 89 58" stroke="#D4AF37" stroke-width="1.2"/>
+        <!-- Ekspresi -->
+        <path d="M64 78 Q70 82 76 78" stroke="#8F5A4F" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M60 66 Q63 64 66 66 M74 66 Q77 64 80 66" stroke="#4D2F2A" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>

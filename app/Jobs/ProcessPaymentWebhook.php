@@ -29,11 +29,12 @@ class ProcessPaymentWebhook implements ShouldQueue
     {
         $payment = Payment::query()->where('ulid', $this->paymentUlid)->first();
 
-        if ($payment === null || $payment->status !== PaymentStatus::Pending) {
+        if ($payment === null || $payment->status === PaymentStatus::Paid) {
             return;
         }
 
-        if ($payments->sync($payment)->status === PaymentStatus::Pending) {
+        // late: a webhook for an expired or cancelled payment may announce money paid after the window.
+        if ($payments->sync($payment, late: true)->status === PaymentStatus::Pending) {
             throw new RuntimeException("Payment {$payment->ulid} is still pending at the gateway.");
         }
     }

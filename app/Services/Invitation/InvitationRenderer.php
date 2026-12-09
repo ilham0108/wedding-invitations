@@ -13,6 +13,7 @@ use App\Services\Rsvp\PreviewGuestbook;
 use App\Services\Rsvp\RsvpService;
 use App\Services\Template\TemplateSchema;
 use App\Support\CoverButton;
+use App\Support\CssUrl;
 use App\Support\PhotoSide;
 use App\Support\SafeUrl;
 use App\Support\VideoEmbed;
@@ -287,7 +288,7 @@ class InvitationRenderer
             'colors' => $colors,
             // Entrance animations of single elements, read by the @animate directive in the section views.
             'animations' => $this->sectionAnimations->clean($type, $animations),
-            'section_style' => trim($this->sectionFonts->style($fonts).' '.$this->sectionColors->style($colors)),
+            'section_style' => trim($this->sectionFonts->style($fonts).' '.$this->sectionColors->style($colors).' '.$this->cardStyle($config)),
             'config' => $this->normalizeConfig($type, $config, $timezone),
             'ornaments' => $this->ornaments->clean($ornaments),
             // Only the cover uses these, on the desktop side panel of designs that have one.
@@ -301,6 +302,33 @@ class InvitationRenderer
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
+    /**
+     * A section's own card frame, space around its content and lengthened band (section fields "card_frame_style",
+     * "card_frame", "card_safe_top", "card_safe_side", "card_frame_band"), as CSS variables the card layout reads (invitation.css "Card layout"). Empty when it
+     * follows the theme. Written whatever the layout: outside the card layout nothing reads them.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    private function cardStyle(array $config): string
+    {
+        $frame = match ($config['card_frame_style'] ?? null) {
+            'none' => '--inv-card-frame: none;',
+            'image' => ($url = $this->safeUrl($config['card_frame'] ?? null)) !== null ? '--inv-card-frame: '.CssUrl::wrap($url).';' : '',
+            default => '',
+        };
+
+        $top = (int) $this->clampNumber($config['card_safe_top'] ?? null, 0, 0, 60);
+        $side = (int) $this->clampNumber($config['card_safe_side'] ?? null, 0, 0, 40);
+        $band = (int) $this->clampNumber($config['card_frame_band'] ?? null, 0, 0, 90);
+
+        // Bare numbers: percent of the frame height (top, band) and of the card width (side), as invitation.css and
+        // card-layout.js read them.
+        return trim($frame
+            .($top > 0 ? " --inv-card-safe-top: {$top};" : '')
+            .($side > 0 ? " --inv-card-safe-side: {$side};" : '')
+            .($band >= 10 ? " --inv-card-band: {$band};" : ''));
+    }
+
     private function normalizeConfig(string $type, array $config, string $timezone): array
     {
         if (array_key_exists('background_photo', $config)) {

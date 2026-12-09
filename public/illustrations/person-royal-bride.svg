@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="140" height="160" fill="#F5E6D6"/>
+        <circle cx="70" cy="80" r="62" fill="#EFE0CF"/>
+        <!-- Kebaya / Gaun -->
+        <path d="M32 160 C35 122, 52 108, 70 108 C88 108, 105 122, 108 160 Z" fill="#FBF5EE" stroke="#C49A6C" stroke-width="1.5"/>
+        <!-- Hijab -->
+        <path d="M40 112 C38 68, 46 38, 70 38 C94 38, 102 68, 100 112 C90 124, 50 124, 40 112 Z" fill="#EAD6C3" stroke="#B78A5C" stroke-width="1.5"/>
+        <!-- Wajah -->
+        <ellipse cx="70" cy="70" rx="17" ry="21" fill="#FBE5D6" stroke="#C99C7C" stroke-width="1.2"/>
+        <!-- Mahkota / Hiasan Emas -->
+        <path d="M55 46 Q70 34 85 46" stroke="#C99B3B" stroke-width="2.2" fill="none"/>
+        <circle cx="70" cy="40" r="3" fill="#D4AF37"/>
+        <!-- Senyum lembut -->
+        <path d="M64 78 Q70 82 76 78" stroke="#9B635B" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M60 66 Q63 64 66 66 M74 66 Q77 64 80 66" stroke="#6E443E" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>

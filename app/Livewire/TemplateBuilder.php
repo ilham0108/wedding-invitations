@@ -80,6 +80,8 @@ class TemplateBuilder extends Component
     /** Library picker for the divider image (decoration "divider" = image). */
     public bool $dividerPicker = false;
 
+    public bool $cardFramePicker = false;
+
     /** Which ornament list of the selected section is edited: "ornaments", or the cover's "desktop_ornaments". */
     public string $ornamentTarget = 'ornaments';
 
@@ -371,9 +373,9 @@ class TemplateBuilder extends Component
      */
     public function setDecoration(string $key, string $value, DecorationResolver $decorations): void
     {
-        // Ornament images are only picked from the library (chooseHeadingOrnamentImage, chooseDividerImage).
-        if (! $decorations->isValid($key, $value) || in_array($key, ['heading_ornament_image', 'divider_image'], true)
-            || (in_array($key, ['heading_ornament', 'divider'], true) && $value === 'image')) {
+        // Library images are only picked from the library (chooseHeadingOrnamentImage, chooseDividerImage, chooseCardFrame).
+        if (! $decorations->isValid($key, $value) || in_array($key, DecorationResolver::IMAGE_KEYS, true)
+            || (in_array($key, ['heading_ornament', 'divider', 'card_frame'], true) && $value === 'image')) {
             return;
         }
 
@@ -509,6 +511,22 @@ class TemplateBuilder extends Component
             ...($definition['decoration'] ?? []),
             'divider' => 'image',
             'divider_image' => $illustration->ulid,
+        ]]);
+    }
+
+    /**
+     * The frame every card stands on in the card layout. Only active "card" illustrations, stored by ULID.
+     */
+    public function chooseCardFrame(string $illustrationUlid): void
+    {
+        $illustration = Illustration::query()->active()->where('category', IllustrationCategory::Card)->where('ulid', $illustrationUlid)->firstOrFail();
+
+        $this->decoration = [...$this->decoration, 'card_frame' => 'image', 'card_frame_image' => $illustration->ulid];
+        $this->cardFramePicker = false;
+        $this->persist(fn (array $definition): array => [...$definition, 'decoration' => [
+            ...($definition['decoration'] ?? []),
+            'card_frame' => 'image',
+            'card_frame_image' => $illustration->ulid,
         ]]);
     }
 
@@ -722,6 +740,7 @@ class TemplateBuilder extends Component
                 'zoom' => ['Zoom', 'fa-solid fa-magnifying-glass-plus'],
                 'slide' => ['Slide in', 'fa-solid fa-right-left'],
                 'reveal' => ['Reveal', 'fa-solid fa-eye'],
+                'card3d' => ['3D card', 'fa-regular fa-id-card'],
             ],
             'animationSpeeds' => ['slow' => 'Slow', 'normal' => 'Normal', 'fast' => 'Fast'],
             'scrollDirections' => ['vertical' => ['Up and down', 'fa-solid fa-arrows-up-down'], 'horizontal' => ['Sideways', 'fa-solid fa-arrows-left-right']],
@@ -746,7 +765,7 @@ class TemplateBuilder extends Component
                 'none' => 'No entrance', 'fade' => 'Fade', 'fade-up' => 'Fade up', 'fade-down' => 'Fade down', 'fade-left' => 'Fade from the right', 'fade-right' => 'Fade from the left',
                 'zoom-in' => 'Zoom in', 'zoom-in-up' => 'Zoom in, rising', 'zoom-in-left' => 'Zoom in from the right', 'zoom-in-right' => 'Zoom in from the left', 'zoom-out' => 'Zoom out',
             ],
-            'ornamentMotions' => ['none' => 'Still', 'sway' => 'Sway', 'float' => 'Float'],
+            'ornamentMotions' => ['none' => 'Still', 'sway' => 'Sway', 'float' => 'Float', 'glow' => 'Pulse', 'shimmer' => 'Shimmer sweep'],
             'ornamentList' => $this->ornamentList(),
             // Preview anchor of the section whose ornaments can be dragged in the preview (Section panel only).
             'ornamentOwner' => $this->panel === 'section' && $this->selected !== null ? 'preview-'.$this->sectionIndex($this->selected) : '',
@@ -765,6 +784,11 @@ class TemplateBuilder extends Component
             'dividerIllustrations' => $this->dividerPicker
                 ? Illustration::query()->active()->where('category', IllustrationCategory::Ornament)->ordered()->get()
                 : collect(),
+            'cardFrameImage' => app(DecorationResolver::class)->forPage($this->decoration)['card_frame_url'] ?: null,
+            'cardFrameIllustrations' => $this->cardFramePicker
+                ? Illustration::query()->active()->where('category', IllustrationCategory::Card)->ordered()->get()
+                : collect(),
+            'hasCardLayout' => app(DesignRegistry::class)->hasDesktopLayouts($this->design),
             'textures' => ['none' => 'None', 'paper' => 'Paper', 'linen' => 'Linen', 'grain' => 'Grain'],
             'headingOrnaments' => ['design' => 'Design default', 'none' => 'None', 'sprig' => 'Sprig', 'heart' => 'Heart', 'diamond' => 'Diamond', 'flower' => 'Flower', 'dots' => 'Dots', 'line' => 'Line'],
             'headingOrnamentSizes' => ['small' => 'Small', 'medium' => 'Medium', 'large' => 'Large'],

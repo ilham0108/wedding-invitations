@@ -17,8 +17,9 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PlanSeeder::class,
             TemplateCategorySeeder::class,
-            InvitationTemplateSeeder::class,
+            // Before the templates: some reference library illustrations by ULID (card frames, divider images).
             IllustrationSeeder::class,
+            InvitationTemplateSeeder::class,
             DemoInvitationSeeder::class,
             WhatsAppProviderSeeder::class,
             PageSeeder::class,

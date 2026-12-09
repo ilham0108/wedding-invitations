@@ -2,6 +2,7 @@
 // invitation.partials.ornaments) shift against the page so the section reads as layers. A positive depth is near the
 // guest and moves ahead of the page, a negative one is far and lags behind. "scroll" follows the scroll position,
 // "tilt" the tilt of the phone (or the mouse on a computer), "both" adds them up.
+// In the card layout with decoration "card_tilt" on, the tilt also turns each card a little, like a card held in the hand.
 // Off under prefers-reduced-motion, and on still pages (the body says "none").
 
 // Shift in px of one depth step when its section is one screen away from the middle (or the phone fully tilted).
@@ -11,6 +12,8 @@ const TILT_RANGE = 25;
 const TILT_SHARE = 0.7;
 // Each frame closes this part of the gap to the target, which smooths out the jitter of the gyroscope.
 const EASE = 0.12;
+// How far a card turns at full tilt, in degrees.
+const CARD_TURN = 4;
 
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
 
@@ -27,13 +30,15 @@ export function setupDepthMotion() {
         .map((element) => ({ element, depth: Number(element.dataset.invDepth) || 0, scope: element.parentElement?.closest('section') ?? element.parentElement }))
         .filter((plane) => plane.depth !== 0 && plane.scope);
 
-    if (planes.length === 0) {
+    const useScroll = mode === 'scroll' || mode === 'both';
+    const useTilt = mode === 'tilt' || mode === 'both';
+    const cards = useTilt && body.dataset.invCardTilt === 'on' ? [...document.querySelectorAll('[data-inv-pages] > section[data-section]')] : [];
+
+    if (planes.length === 0 && cards.length === 0) {
         return;
     }
 
     const step = STEP[body.dataset.invDepthStrength] ?? STEP.normal;
-    const useScroll = mode === 'scroll' || mode === 'both';
-    const useTilt = mode === 'tilt' || mode === 'both';
     const pages = () => window.invPages?.pages ?? null;
 
     const visible = new Set();
@@ -46,7 +51,7 @@ export function setupDepthMotion() {
         queue();
     }, { rootMargin: '25% 25%' });
 
-    new Set(planes.map((plane) => plane.scope)).forEach((scope) => observer.observe(scope));
+    new Set([...planes.map((plane) => plane.scope), ...cards]).forEach((scope) => observer.observe(scope));
 
     // How far a section's middle is from the middle of the screen, in screens: 0 when centered.
     const scrollOffset = (scope) => {
@@ -93,11 +98,43 @@ export function setupDepthMotion() {
             plane.element.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
         });
 
+        cards.forEach((card) => {
+            if (! ready(card) || ! visible.has(card) || card.querySelector('.builder-ornament-target')) {
+                card.style.transform = '';
+
+                return;
+            }
+
+            card.style.transform = `perspective(1400px) rotateX(${(-tilt.y * CARD_TURN).toFixed(2)}deg) rotateY(${(tilt.x * CARD_TURN).toFixed(2)}deg)`;
+        });
+
         // Keep easing towards the tilt until it settles.
         if (Math.abs(tilt.targetX - tilt.x) > 0.002 || Math.abs(tilt.targetY - tilt.y) > 0.002) {
             queue();
         }
     };
+
+    // A card turns only once its entrance animation is over: until then the animation owns its transform. Then its
+    // transform stops transitioning, so the turn follows the tilt at once instead of lagging behind it.
+    function ready(card) {
+        if (card.dataset.invTiltReady) {
+            return true;
+        }
+
+        if (card.classList.contains('inv-animate') && ! card.classList.contains('is-shown')) {
+            return false;
+        }
+
+        if (! card.invTiltTimer) {
+            card.invTiltTimer = setTimeout(() => {
+                card.dataset.invTiltReady = '1';
+                card.style.transitionProperty = 'opacity, clip-path';
+                queue();
+            }, card.classList.contains('inv-animate') ? 1500 : 0);
+        }
+
+        return false;
+    }
 
     function queue() {
         if (! queued) {

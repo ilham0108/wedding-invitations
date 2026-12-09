@@ -162,6 +162,11 @@ class DesignRegistry
             $features[] = 'desktop_panel';
         }
 
+        // The card layout dresses the classic page, so only designs without their own page frame offer it.
+        if ($this->hasDesktopLayouts($design) && ($decoration['section_layout'] ?? null) === 'cards') {
+            $features[] = 'cards';
+        }
+
         return array_values(array_unique($features));
     }
 
