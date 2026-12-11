@@ -7,7 +7,15 @@
         <x-ui.card>
             <p class="text-sm text-muted">{{ __('You are buying') }}</p>
             <p class="mt-1 text-lg font-semibold text-ink">{{ $price->plan->name }}</p>
-            <p class="text-sm text-ink-soft">{{ \App\Support\Money::format($price->amount, $price->currency) }} · {{ $price->periodLabel() }}</p>
+            <p class="text-sm text-ink-soft">
+                @if ($quote['discount'] > 0)
+                    <span class="line-through text-muted"><span class="sr-only">{{ __('Normal price') }} </span>{{ \App\Support\Money::format($quote['subtotal'], $price->currency) }}</span>
+                @endif
+                {{ \App\Support\Money::format($quote['total'], $price->currency) }} · {{ $price->periodLabel() }}
+            </p>
+            @if ($voucher)
+                <p class="mt-1 text-xs font-medium text-emerald-700"><i class="fa-solid fa-tag mr-1" aria-hidden="true"></i>{{ __('Voucher :code: :amount off', ['code' => $voucher->code, 'amount' => \App\Support\Money::format($quote['discount'], $price->currency)]) }}</p>
+            @endif
         </x-ui.card>
 
         @error('method')
@@ -17,6 +25,9 @@
         <form method="POST" action="{{ route('dashboard.subscription.checkout') }}" class="space-y-6" x-data="{ method: '' }">
             @csrf
             <input type="hidden" name="price" value="{{ $price->ulid }}">
+            @if ($voucher)
+                <input type="hidden" name="voucher" value="{{ $voucher->code }}">
+            @endif
 
             @foreach ($methods as $group => $channels)
                 <fieldset>

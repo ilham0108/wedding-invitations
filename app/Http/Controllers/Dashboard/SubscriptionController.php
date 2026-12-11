@@ -6,22 +6,26 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Plan;
 use App\Models\PlanPrice;
+use App\Models\Voucher;
 use App\Services\Payment\PaymentService;
+use App\Services\Payment\VoucherService;
 use App\Services\Subscription\SubscriptionLimitService;
 use App\Services\WhatsApp\WhatsAppUsageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
 class SubscriptionController extends Controller
 {
-    public function index(Request $request, SubscriptionLimitService $limits, WhatsAppUsageService $whatsappUsage): View
+    public function index(Request $request, SubscriptionLimitService $limits, WhatsAppUsageService $whatsappUsage, VoucherService $vouchers): View
     {
         Gate::authorize('subscription.manage-own');
 
         $user = $request->user();
+        [$voucher, $voucherError] = $this->previewVoucher($request, $vouchers);
         $invitations = $user->invitations()->with('template:id,is_premium')->latest()->get(['id', 'ulid', 'user_id', 'invitation_template_id', 'title', 'created_at']);
         $currentPlan = $limits->plan($user);
         $subscription = $limits->currentSubscription($user);
@@ -31,6 +35,10 @@ class SubscriptionController extends Controller
             'is_current' => $currentPlan?->is($plan) ?? false,
             // Buying a lower plan while a higher one runs is blocked (PaymentService enforces it too).
             'is_lower' => $subscription !== null && $plan->rank < $subscription->plan->rank,
+            'voucher_applies' => $voucher !== null && $vouchers->appliesTo($voucher, $plan),
+            'quotes' => $plan->activePrices->mapWithKeys(fn (PlanPrice $price): array => [
+                $price->id => $vouchers->quote($price->setRelation('plan', $plan), $voucher),
+            ]),
         ]);
 
         return view('dashboard.subscription.index', [
@@ -45,7 +53,31 @@ class SubscriptionController extends Controller
             'plans' => $plans,
             'orders' => $user->orders()->with('plan:id,name')->latest()->paginate(10, pageName: 'ordersPage')->withQueryString(),
             'features' => config('plans.features'),
+            'voucher' => $voucher,
+            'voucherCode' => Voucher::normalize((string) $request->query('voucher')),
+            'voucherError' => $voucherError,
         ]);
+    }
+
+    /**
+     * The voucher from ?voucher= (typed in the form or opened from a promo link). General rules only;
+     * plan-specific ones are shown per plan and enforced at checkout.
+     *
+     * @return array{0: ?Voucher, 1: ?string}
+     */
+    private function previewVoucher(Request $request, VoucherService $vouchers): array
+    {
+        $code = $request->query('voucher');
+
+        if (! is_string($code) || mb_strlen($code) > 40) {
+            return [null, null];
+        }
+
+        try {
+            return [$vouchers->resolve($code, $request->user()), null];
+        } catch (ValidationException $exception) {
+            return [null, $exception->validator->errors()->first('voucher')];
+        }
     }
 
     /**
@@ -68,22 +100,26 @@ class SubscriptionController extends Controller
         ];
     }
 
-    public function checkout(Request $request, PaymentService $payments): RedirectResponse|Response
+    public function checkout(Request $request, PaymentService $payments, VoucherService $vouchers): RedirectResponse|Response
     {
         Gate::authorize('subscription.manage-own');
 
         $validated = $request->validate([
             'price' => ['required', 'string', 'size:26'],
             'method' => ['nullable', 'string', 'max:40'],
+            'voucher' => ['nullable', 'string', 'max:40'],
         ]);
-        $price = PlanPrice::query()->where('ulid', $validated['price'])->firstOrFail();
+        $price = PlanPrice::query()->where('ulid', $validated['price'])->with('plan')->firstOrFail();
+        $voucherCode = $validated['voucher'] ?? null;
 
         // Gateways such as Tripay need the channel first: show the picker, then come back here.
-        if (empty($validated['method']) && $payments->paymentMethods() !== null) {
-            return redirect()->route('dashboard.subscription.method', $price->ulid);
+        // A voucher covering the whole price needs no payment method.
+        if (empty($validated['method']) && $payments->paymentMethods() !== null
+            && $vouchers->quote($price, $vouchers->resolve($voucherCode, $request->user(), $price))['total'] > 0) {
+            return redirect()->route('dashboard.subscription.method', array_filter([$price->ulid, 'voucher' => $voucherCode]));
         }
 
-        $order = $payments->checkoutOrFail($request->user(), $price, $validated['method'] ?? null);
+        $order = $payments->checkoutOrFail($request->user(), $price, $validated['method'] ?? null, $voucherCode);
         $checkoutUrl = $order->latestPayment()->value('checkout_url');
 
         return $checkoutUrl
@@ -94,18 +130,31 @@ class SubscriptionController extends Controller
     /**
      * Payment channel picker for gateways that need it before creating a transaction.
      */
-    public function chooseMethod(string $price, PaymentService $payments): View|RedirectResponse
+    public function chooseMethod(Request $request, string $price, PaymentService $payments, VoucherService $vouchers): View|RedirectResponse
     {
         Gate::authorize('subscription.manage-own');
 
-        $planPrice = PlanPrice::query()->where('ulid', $price)->where('is_active', true)->with('plan:id,name')->firstOrFail();
+        $planPrice = PlanPrice::query()->where('ulid', $price)->where('is_active', true)->with('plan')->firstOrFail();
         $methods = $payments->paymentMethods();
 
         if ($methods === null) {
             return redirect()->route('dashboard.subscription.index');
         }
 
-        return view('dashboard.subscription.method', ['price' => $planPrice, 'methods' => $methods]);
+        $voucherCode = is_string($request->query('voucher')) ? mb_substr($request->query('voucher'), 0, 40) : null;
+
+        try {
+            $voucher = $vouchers->resolve($voucherCode, $request->user(), $planPrice);
+        } catch (ValidationException $exception) {
+            return redirect()->route('dashboard.subscription.index', ['voucher' => $voucherCode])->withErrors($exception->errors());
+        }
+
+        return view('dashboard.subscription.method', [
+            'price' => $planPrice,
+            'methods' => $methods,
+            'voucher' => $voucher,
+            'quote' => $vouchers->quote($planPrice, $voucher),
+        ]);
     }
 
     public function showOrder(Request $request, Order $order): View

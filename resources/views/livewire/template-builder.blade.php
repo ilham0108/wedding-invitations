@@ -250,6 +250,16 @@
                                 </div>
                             </div>
                         @endif
+                        <div>
+                            <p id="crayon-label" class="mb-2 text-sm font-medium text-ink">{{ __('Crayon strokes') }}</p>
+                            <p class="mb-2 text-xs text-muted">{{ __('Lines and ornaments look drawn in crayon. "Everything" also roughens headings and text; photos, buttons, and form fields stay clean.') }}</p>
+                            <div class="grid grid-cols-3 gap-2" role="group" aria-labelledby="crayon-label">
+                                @foreach (['none' => __('Off'), 'ornaments' => __('Ornaments & lines'), 'all' => __('Everything')] as $key => $crayonLabel)
+                                    <button type="button" wire:click="setDecoration('crayon', '{{ $key }}')" aria-pressed="{{ $decoration['crayon'] === $key ? 'true' : 'false' }}"
+                                        @class(['flex min-h-11 items-center justify-center rounded-lg border px-2 py-2.5 text-center text-xs', 'border-ink bg-paper font-medium text-ink' => $decoration['crayon'] === $key, 'border-line text-ink-soft hover:border-ink/30' => $decoration['crayon'] !== $key])>{{ $crayonLabel }}</button>
+                                @endforeach
+                            </div>
+                        </div>
                     </x-builder.group>
                     <x-builder.group id="theme-colors" :title="__('Colors & fonts')" icon="fa-solid fa-palette">
                         @include('livewire.partials.theme-panel')
@@ -566,6 +576,7 @@
                             'centered' => 'fa-solid fa-align-center', 'framed' => 'fa-regular fa-square', 'side-by-side' => 'fa-solid fa-table-columns',
                             'stacked' => 'fa-solid fa-grip-lines', 'photo-beside' => 'fa-regular fa-address-card', 'cards' => 'fa-regular fa-clone',
                             'list' => 'fa-solid fa-list', 'grid' => 'fa-solid fa-table-cells', 'masonry' => 'fa-solid fa-table-cells-large', 'slideshow' => 'fa-regular fa-images', 'collage' => 'fa-solid fa-layer-group',
+                            'default' => 'fa-regular fa-clock', 'calendar' => 'fa-regular fa-calendar-days',
                         ];
                         $selectClass = 'block min-h-11 w-full rounded-lg border-line text-sm focus:border-sage focus:ring-sage';
                         $segmentClass = 'flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-2 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage';

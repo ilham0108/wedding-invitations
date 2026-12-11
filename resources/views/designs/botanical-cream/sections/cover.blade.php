@@ -28,9 +28,9 @@
             <p class="inv-cover-arabic" lang="ar" dir="rtl" @animate('arabic_text')>{{ $config['arabic_text'] }}</p>
         @endif
         @if (filled($config['subtitle']))
-            <p class="bc-eyebrow" dir="auto" @animate('subtitle')>{{ $config['subtitle'] }}</p>
+            <p class="bc-eyebrow" dir="auto" @animate('subtitle')>{{ \App\Support\CurvedText::html($config['subtitle'], $config['subtitle_curve'] ?? 0) }}</p>
         @endif
-        <h1 class="bc-names" dir="auto" @animate('title')>@include('designs.botanical-cream.partials.names', ['names' => $config['title'] ?: $invitation->title, 'layout' => $config['title_layout'] ?? null])</h1>
+        <h1 class="bc-names" dir="auto" @animate('title')>@include('designs.botanical-cream.partials.names', ['names' => $config['title'] ?: $invitation->title, 'layout' => $config['title_layout'] ?? null, 'curve' => $config['title_curve'] ?? 0])</h1>
         @if (filled($config['date_text']))
             <p class="bc-pill" dir="auto" @animate('date_text')>{{ $config['date_text'] }}</p>
         @endif

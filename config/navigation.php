@@ -33,6 +33,7 @@ return [
         ['label' => 'Music', 'icon' => 'fa-solid fa-music', 'route' => 'admin.music.index'],
         ['label' => 'Fonts', 'icon' => 'fa-solid fa-font', 'route' => 'admin.fonts.index'],
         ['label' => 'Plans', 'icon' => 'fa-regular fa-gem', 'route' => 'admin.plans.index'],
+        ['label' => 'Vouchers', 'icon' => 'fa-solid fa-ticket', 'route' => 'admin.vouchers.index'],
         ['label' => 'Orders', 'icon' => 'fa-solid fa-receipt', 'route' => 'admin.orders.index'],
         ['label' => 'Payments', 'icon' => 'fa-regular fa-credit-card', 'route' => 'admin.payments.index'],
         ['label' => 'WhatsApp', 'icon' => 'fa-brands fa-whatsapp', 'route' => 'admin.whatsapp.index'],

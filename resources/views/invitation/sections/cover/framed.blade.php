@@ -29,10 +29,10 @@
         @endif
 
         @if (filled($config['subtitle']))
-            <p dir="auto" class="text-xs uppercase tracking-[0.35em] inv-muted" @animate('subtitle')>{{ $config['subtitle'] }}</p>
+            <p dir="auto" class="text-xs uppercase tracking-[0.35em] inv-muted" @animate('subtitle')>{{ \App\Support\CurvedText::html($config['subtitle'], $config['subtitle_curve'] ?? 0) }}</p>
         @endif
 
-        <h1 dir="auto" class="inv-heading mt-5 text-5xl sm:text-6xl" @animate('title')>@include('invitation.partials.cover-title', ['names' => $config['title'] ?: $invitation->title, 'layout' => \App\Support\CoverTitle::layout($config['title_layout'] ?? null) ?? 'line'])</h1>
+        <h1 dir="auto" class="inv-heading mt-5 text-5xl sm:text-6xl" @animate('title')>@include('invitation.partials.cover-title', ['names' => $config['title'] ?: $invitation->title, 'layout' => \App\Support\CoverTitle::layout($config['title_layout'] ?? null) ?? 'line', 'curve' => $config['title_curve'] ?? 0])</h1>
 
         @if (filled($config['date_text']))
             <div class="inv-divider"></div>

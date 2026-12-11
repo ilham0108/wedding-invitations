@@ -9,4 +9,5 @@
     @if (filled($config['author']))
         <cite @animate('author')>({{ $config['author'] }})</cite>
     @endif
+    @include('invitation.partials.music-player')
 </div>

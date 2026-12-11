@@ -14,6 +14,8 @@ use App\Services\Rsvp\RsvpService;
 use App\Services\Template\TemplateSchema;
 use App\Support\CoverButton;
 use App\Support\CssUrl;
+use App\Support\CurvedText;
+use App\Support\EventCalendar;
 use App\Support\PhotoSide;
 use App\Support\SafeUrl;
 use App\Support\VideoEmbed;
@@ -361,6 +363,8 @@ class InvitationRenderer
                 'photo_layer' => ($config['photo_layer'] ?? null) === 'front' ? 'front' : 'back',
                 'photo_width' => $this->clampNumber($config['photo_width'] ?? null, 50, 10, 90),
                 'photo_tilt' => $this->clampNumber($config['photo_tilt'] ?? null, 0, -180, 180),
+                'title_curve' => CurvedText::angle($config['title_curve'] ?? 0),
+                'subtitle_curve' => CurvedText::angle($config['subtitle_curve'] ?? 0),
                 'photo_border_width' => $this->clampNumber($config['photo_border_width'] ?? null, 0, 0, 12),
                 'photo_border_color' => is_string($config['photo_border_color'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $config['photo_border_color']) === 1 ? $config['photo_border_color'] : '#ffffff',
                 'photo_shadow' => in_array($config['photo_shadow'] ?? null, ['none', 'soft', 'strong'], true) ? $config['photo_shadow'] : 'none',
@@ -374,6 +378,21 @@ class InvitationRenderer
                 'button_align' => in_array($config['button_align'] ?? null, CoverButton::ALIGNS, true) ? $config['button_align'] : 'text',
             ],
             'greeting' => [...$config, 'emblem' => $this->safeUrl($config['emblem'] ?? null)],
+            'quote' => [
+                ...$config,
+                'music_player' => (bool) ($config['music_player'] ?? false),
+                'music_player_photo' => $this->safeUrl($config['music_player_photo'] ?? null),
+                'music_player_title' => (bool) ($config['music_player_title'] ?? true),
+            ],
+            'countdown' => [
+                ...$config,
+                'calendar_mark' => in_array($config['calendar_mark'] ?? null, EventCalendar::MARKS, true) ? $config['calendar_mark'] : 'heart',
+                'calendar_frame' => in_array($config['calendar_frame'] ?? null, EventCalendar::FRAMES, true) ? $config['calendar_frame'] : 'dashed',
+                'calendar_week_start' => in_array($config['calendar_week_start'] ?? null, EventCalendar::WEEK_STARTS, true) ? $config['calendar_week_start'] : 'sunday',
+                'calendar_day_names' => in_array($config['calendar_day_names'] ?? null, EventCalendar::DAY_NAMES, true) ? $config['calendar_day_names'] : 'id',
+                'calendar_sunday' => (bool) ($config['calendar_sunday'] ?? true),
+                'calendar_timer' => (bool) ($config['calendar_timer'] ?? false),
+            ],
             'couple' => [
                 ...$config,
                 ...$this->photoCorners($config),
@@ -391,7 +410,12 @@ class InvitationRenderer
                 'image' => $this->safeUrl($entry['image'] ?? null),
                 'icon_class' => ($entry['icon'] ?? '') === 'none' ? null : config('invitation.story_icons')[$entry['icon'] ?? ''] ?? config('invitation.story_icons.heart'),
             ])],
-            'gallery' => [...$config, 'images' => array_values(array_filter(array_map(fn (mixed $url): ?string => $this->safeUrl($url), Arr::wrap($config['images'] ?? []))))],
+            'gallery' => [
+                ...$config,
+                'images' => array_values(array_filter(array_map(fn (mixed $url): ?string => $this->safeUrl($url), Arr::wrap($config['images'] ?? [])))),
+                'collage_layout' => ($config['collage_layout'] ?? null) === 'grid' ? 'grid' : 'mixed',
+                'collage_tape' => (bool) ($config['collage_tape'] ?? false),
+            ],
             // The invitation video section only embeds YouTube and Vimeo players.
             'video' => [...$config, ...$this->streamingEmbed((string) ($config['url'] ?? ''))],
             'maps' => [...$config, 'maps_url' => $this->safeUrl($config['maps_url'] ?? null), 'embed_url' => $this->mapsEmbedUrl($config)],

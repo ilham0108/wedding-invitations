@@ -381,10 +381,18 @@ function setupMusic() {
     let started = false;
     let pausedByPage = false;
 
+    // Player cards under the quote (invitation.partials.music-player) drive this same audio.
+    const players = [...document.querySelectorAll('[data-inv-music-player]')];
+    const toggles = [toggle, ...players.map((player) => player.querySelector('[data-inv-player-toggle]'))];
+
     const render = () => {
         const playing = ! audio.paused;
-        toggle.setAttribute('aria-pressed', String(playing));
-        toggle.setAttribute('aria-label', playing ? toggle.dataset.labelPause : toggle.dataset.labelPlay);
+
+        toggles.forEach((button) => {
+            button.setAttribute('aria-pressed', String(playing));
+            button.setAttribute('aria-label', playing ? button.dataset.labelPause : button.dataset.labelPlay);
+        });
+        players.forEach((player) => player.classList.toggle('is-playing', playing));
     };
 
     const play = () => {
@@ -412,16 +420,25 @@ function setupMusic() {
     const firstInteraction = (event) => {
         stopAutoplay();
 
-        // A first press on the button itself is handled by its click handler.
-        if (! toggle.contains(event.target)) {
+        // A first press on the button itself, or on a player card, is handled by its own handler.
+        if (! toggle.contains(event.target) && ! event.target.closest?.('[data-inv-music-player]')) {
             play();
         }
     };
     const stopAutoplay = () => interactions.forEach((type) => document.removeEventListener(type, firstInteraction, true));
 
-    toggle.addEventListener('click', () => {
+    const togglePlayback = () => {
         stopAutoplay();
         audio.paused ? play() : audio.pause();
+    };
+
+    toggles.forEach((button) => button.addEventListener('click', togglePlayback));
+    setupMusicPlayers(players, audio, () => {
+        stopAutoplay();
+
+        if (! started) {
+            play();
+        }
     });
 
     if (root.dataset.autoplay === '1') {
@@ -444,3 +461,75 @@ setupMusic();
 
 window.Alpine = Alpine;
 Alpine.start();
+
+// Player cards under the quote (invitation.partials.music-player): progress, times, seeking and skipping on the
+// invitation's single song. Seeking or skipping before the song has played starts it, then moves to the spot.
+function setupMusicPlayers(players, audio, ensureStarted) {
+    if (players.length === 0) {
+        return;
+    }
+
+    const format = (seconds) => {
+        if (! Number.isFinite(seconds)) {
+            return '--:--';
+        }
+
+        const whole = Math.max(0, Math.floor(seconds));
+
+        return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+    };
+
+    const whenReady = (callback) => {
+        if (audio.readyState >= 1) {
+            callback();
+        } else {
+            audio.addEventListener('loadedmetadata', callback, { once: true });
+        }
+    };
+
+    const moveTo = (seconds) => {
+        ensureStarted();
+        whenReady(() => {
+            audio.currentTime = Math.min(Math.max(0, seconds), audio.duration || seconds);
+        });
+    };
+
+    const update = () => {
+        const duration = audio.duration;
+        const percent = Number.isFinite(duration) && duration > 0 ? (audio.currentTime / duration) * 100 : 0;
+
+        players.forEach((player) => {
+            const seek = player.querySelector('[data-inv-player-seek]');
+
+            // Leave the slider alone while the guest is dragging it.
+            if (document.activeElement !== seek || ! seek.matches(':active')) {
+                seek.value = String(percent);
+            }
+
+            seek.style.setProperty('--inv-player-progress', `${percent}%`);
+            seek.setAttribute('aria-valuetext', `${format(audio.currentTime)} / ${format(duration)}`);
+            player.querySelector('[data-inv-player-current]').textContent = format(audio.currentTime);
+            player.querySelector('[data-inv-player-duration]').textContent = format(duration);
+        });
+    };
+
+    ['timeupdate', 'loadedmetadata', 'durationchange', 'seeked'].forEach((type) => audio.addEventListener(type, update));
+
+    players.forEach((player) => {
+        const seek = player.querySelector('[data-inv-player-seek]');
+
+        seek.addEventListener('input', () => {
+            const ratio = Number(seek.value) / 100;
+            seek.style.setProperty('--inv-player-progress', `${ratio * 100}%`);
+
+            ensureStarted();
+            whenReady(() => {
+                audio.currentTime = ratio * audio.duration;
+            });
+        });
+
+        player.querySelectorAll('[data-inv-player-skip]').forEach((button) => {
+            button.addEventListener('click', () => moveTo(audio.currentTime + Number(button.dataset.invPlayerSkip)));
+        });
+    });
+}

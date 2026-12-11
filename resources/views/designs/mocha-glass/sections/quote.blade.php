@@ -8,4 +8,5 @@
         <cite @animate('author')>{{ $config['author'] }}</cite>
     @endif
     <div class="mg-quote__mark mg-quote__mark--end" aria-hidden="true" @animate('text')>&rdquo;</div>
+    @include('invitation.partials.music-player')
 </div>

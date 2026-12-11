@@ -995,6 +995,23 @@ body [data-inv-heading-color] :is(
 .inv-title-lines--cascade > :nth-child(2) { align-self: center; }
 .inv-title-lines--cascade > :nth-child(3) { align-self: flex-end; padding-inline-start: var(--inv-title-step); text-align: right; }
 
+/*
+| Curved text (cover fields "title_curve" / "subtitle_curve", App\Support\CurvedText::html). Each letter is
+| moved onto the arc by an inline transform; the padding CurvedText sets keeps the dropped ends clear of the
+| next line. The letters never wrap, so a long title on a narrow phone may need a smaller curve or font.
+*/
+.inv-curve { display: inline-block; max-width: 100%; white-space: nowrap; }
+.inv-curve__letters { display: inline-block; }
+.inv-curve__letter { display: inline-block; white-space: pre; transform-origin: 50% 60%; }
+.inv-curve__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .inv-cover-guest--left { text-align: left; }
 .inv-cover-guest--center { text-align: center; }
 .inv-cover-guest--right { text-align: right; }
@@ -1573,6 +1590,89 @@ button.inv-collage__item:focus-visible { outline: 2px solid var(--inv-secondary)
     .inv-collage__item { transition: none; }
 }
 
+/* "collage_tape": a strip of translucent tape across the top of each print, at a slightly different angle on each. */
+.inv-collage--tape .inv-collage__item::before {
+    content: '';
+    position: absolute;
+    top: -0.55rem;
+    left: 50%;
+    z-index: 1;
+    width: 42%;
+    height: 1.1rem;
+    translate: -50% 0;
+    rotate: 3deg;
+    background: rgb(214 190 150 / 0.78);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    pointer-events: none;
+}
+
+.inv-collage--tape .inv-collage__item:nth-child(even)::before { rotate: -4deg; }
+.inv-collage--tape .inv-collage__item:nth-child(3n)::before { rotate: 1deg; }
+.inv-collage--tape .inv-collage__item--2::before { width: 30%; }
+
+/*
+| "collage_layout" grid: square prints two by two, four to a page. More pages scroll sideways (scroll snap, so a
+| swipe lands on a whole page) and the dots below pick one; the current dot is filled. The prints keep a small
+| alternating tilt. Room above each page leaves space for the tape.
+*/
+.inv-polaroids { max-width: 22rem; margin-inline: auto; }
+
+.inv-polaroids__track {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.inv-polaroids__track::-webkit-scrollbar { display: none; }
+
+.inv-polaroids__page {
+    display: grid;
+    flex: 0 0 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem 0.9rem;
+    box-sizing: border-box;
+    /* Wide enough for the prints' shadows to fade out before the scrolling track clips them. */
+    padding: 1rem 1.5rem 2.25rem;
+    scroll-snap-align: start;
+}
+
+.inv-polaroids__item { padding: 0.4rem 0.4rem 1.2rem; rotate: -3deg; }
+.inv-polaroids__item:nth-child(2) { margin-top: 0.75rem; rotate: 2.5deg; }
+.inv-polaroids__item:nth-child(3) { rotate: 2deg; }
+.inv-polaroids__item:nth-child(4) { margin-top: 0.75rem; rotate: -2deg; }
+.inv-polaroids__item img { aspect-ratio: 1; }
+
+.inv-polaroids__dots { display: flex; justify-content: center; gap: 0.25rem; margin-top: 0.25rem; }
+
+.inv-polaroids__dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.inv-polaroids__dot span {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--inv-secondary) 55%, transparent);
+    transition: background-color 0.2s ease, scale 0.2s ease;
+}
+
+.inv-polaroids__dot[aria-current='true'] span { background: var(--inv-primary); scale: 1.15; }
+.inv-polaroids__dot:focus-visible { outline: 2px solid var(--inv-secondary); outline-offset: -4px; border-radius: 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+    .inv-polaroids__dot span { transition: none; }
+}
+
 /*
 | Floating section menu (invitation.partials.nav, resources/js/invitation-nav.js), in every design. It floats over
 | the page a little above the bottom edge, centred on the invitation column (--inv-nav-center, --inv-nav-width),
@@ -1796,6 +1896,176 @@ body[data-inv-scroll='horizontal']:has([data-inv-nav]) [data-inv-pages] > sectio
 
 /* Botanical Cream draws its sprig as an element; any choice other than the design's own replaces it. */
 [data-inv-heading-ornament]:not([data-inv-heading-ornament='design']) .bc-heading > .bc-sprig { display: none; }
+
+/*
+| Music player card under the quote (quote field "music_player", invitation.partials.music-player), in every design:
+| the theme's primary color with its on-primary text, like the card in the doodle design. The slider fills up to
+| --inv-player-progress (set by invitation.js); buttons are 44px touch targets.
+*/
+.inv-player {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: min(100%, 22rem);
+    margin: 2rem auto 0;
+    padding: 0.65rem;
+    border-radius: 0.75rem;
+    background: var(--inv-primary);
+    color: var(--inv-on-primary);
+    text-align: left;
+    font-family: var(--inv-font-body);
+    font-style: normal;
+}
+
+.inv-player__photo { flex-shrink: 0; width: 5.4rem; height: 5.4rem; border-radius: 0.4rem; object-fit: cover; }
+.inv-player__body { flex: 1; min-width: 0; }
+
+.inv-player__title {
+    margin: 0 0 0.25rem;
+    overflow: hidden;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inv-player__seek {
+    --inv-player-progress: 0%;
+    display: block;
+    width: 100%;
+    height: 1.25rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+}
+
+.inv-player__seek::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to right, currentColor var(--inv-player-progress), color-mix(in srgb, currentColor 35%, transparent) var(--inv-player-progress));
+}
+
+.inv-player__seek::-moz-range-track { height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 35%, transparent); }
+.inv-player__seek::-moz-range-progress { height: 3px; border-radius: 2px; background: currentColor; }
+
+.inv-player__seek::-webkit-slider-thumb {
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-top: calc(-0.4rem + 1.5px);
+    border: 0;
+    border-radius: 50%;
+    background: currentColor;
+    appearance: none;
+}
+
+.inv-player__seek::-moz-range-thumb { width: 0.8rem; height: 0.8rem; border: 0; border-radius: 50%; background: currentColor; }
+.inv-player__seek:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.inv-player__times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.inv-player__controls { display: flex; align-items: center; justify-content: space-around; margin-top: 0.1rem; }
+
+.inv-player__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.inv-player__button:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.inv-player__button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.inv-player__button svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+.inv-player__button--main svg { width: 1.6rem; height: 1.6rem; }
+.inv-player__pause, .inv-player.is-playing .inv-player__play { display: none; }
+.inv-player.is-playing .inv-player__pause { display: block; }
+
+/*
+| Countdown calendar (countdown layout "calendar", invitation.partials.countdown-calendar), in every design: the
+| month of the event with its date marked. Numbers keep the section's text color; the month, the border, the
+| mark and (option "calendar_sunday") Sundays take the theme's primary color.
+*/
+.inv-calendar {
+    --inv-calendar-accent: var(--inv-primary);
+    box-sizing: border-box;
+    width: min(100%, 20rem);
+    margin-inline: auto;
+    padding: 0.9rem 0.75rem 1rem;
+    border-radius: 1rem;
+    text-align: center;
+}
+
+.inv-calendar--frame-dashed { border: 2px dashed var(--inv-calendar-accent); }
+.inv-calendar--frame-solid { border: 2px solid var(--inv-calendar-accent); }
+
+.inv-calendar__month {
+    margin: 0 0 0.6rem;
+    font-family: var(--inv-font-heading);
+    font-size: 1.35em;
+    color: var(--inv-calendar-accent);
+}
+
+.inv-calendar__grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+}
+
+.inv-calendar__grid th { padding: 0 0 0.4rem; font-size: 0.85em; font-weight: 600; }
+.inv-calendar__grid td { position: relative; height: 2.1rem; padding: 0; font-size: 0.95em; }
+.inv-calendar--sunday .is-sunday { color: var(--inv-calendar-accent); }
+.inv-calendar .is-event .inv-calendar__day { position: relative; font-weight: 700; }
+
+.inv-calendar__mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2.3rem;
+    height: 2.3rem;
+    translate: -50% -52%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--inv-calendar-accent);
+    stroke-width: 2.5;
+    pointer-events: none;
+}
+
+.inv-calendar__mark--heart { height: 2.1rem; translate: -50% -44%; }
+
+/*
+| Decoration "crayon" (body data-inv-crayon, filters #inv-crayon / #inv-crayon-soft in layouts.invitation): lines
+| look drawn in crayon, rough edges with the paper showing through. "ornaments": ornaments, dividers, the ornament
+| under headings and the card frame. "all": those plus headings (whole, ornament included) and running text, more
+| softly so it stays readable. Photos, buttons, links and form fields are never filtered. Ornaments wider than their
+| section (.inv-ornament--wide: backdrop patterns, light sweeps) are left alone: browsers cap the filtered area and,
+| on 2x and 3x phone screens, drop such a large filtered layer entirely. Windows high contrast gets clean lines.
+*/
+:is([data-inv-crayon='ornaments'], [data-inv-crayon='all']) :is(.inv-ornament:not(.inv-ornament--wide) .inv-ornament__img, .inv-divider) { filter: url('#inv-crayon'); }
+:is([data-inv-crayon='ornaments'], [data-inv-crayon='all']) [data-inv-pages] > section.is-sliced::before { filter: url('#inv-crayon'); }
+[data-inv-crayon='ornaments'] :is(h1, h2, h3)::after { filter: url('#inv-crayon'); }
+[data-inv-crayon='all'] :is(h1, h2, h3, h4):not(:is(h1, h2, h3, h4, a, button, form) *) { filter: url('#inv-crayon'); }
+
+[data-inv-crayon='all'] :is(p, li, blockquote, dd, dt, figcaption):not(:is(p, li, blockquote, dd, dt, figcaption, h1, h2, h3, h4, a, button, label, form) *) {
+    filter: url('#inv-crayon-soft');
+}
+
+@media (forced-colors: active) {
+    [data-inv-crayon] :is(*, *::before, *::after) { filter: none !important; }
+}
 
 /*
 | Decoration "texture" (body data-inv-texture): a faint pattern on the page and section/card

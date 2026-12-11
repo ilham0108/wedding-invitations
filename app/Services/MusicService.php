@@ -90,14 +90,15 @@ class MusicService
     /**
      * What the template preview plays, or null when the template has no music.
      *
-     * @return array{url: string, start_at: int, loop: bool}|null
+     * @return array{url: string, start_at: int, loop: bool, title: ?string}|null
      */
     public function forTemplate(InvitationTemplate $template): ?array
     {
         $music = $template->music ?? [];
-        $url = isset($music['track']) ? MusicTrack::query()->where('ulid', $music['track'])->first()?->url() : null;
+        $track = isset($music['track']) ? MusicTrack::query()->where('ulid', $music['track'])->first() : null;
+        $url = $track?->url();
 
-        return $url === null ? null : ['url' => $url, 'start_at' => (int) ($music['start_at'] ?? 0), 'loop' => (bool) ($music['loop'] ?? true)];
+        return $url === null ? null : ['url' => $url, 'start_at' => (int) ($music['start_at'] ?? 0), 'loop' => (bool) ($music['loop'] ?? true), 'title' => $track->label()];
     }
 
     /**
@@ -202,7 +203,7 @@ class MusicService
      * What the public page plays, or null when music is off or the song is gone.
      * Hidden library tracks keep playing on invitations that already picked them.
      *
-     * @return array{url: string, start_at: int, loop: bool}|null
+     * @return array{url: string, start_at: int, loop: bool, title: ?string}|null
      */
     public function forPage(Invitation $invitation): ?array
     {
@@ -212,11 +213,11 @@ class MusicService
             return null;
         }
 
-        $url = $music['source'] === 'upload'
-            ? $this->upload($invitation, $music['upload'])?->url()
-            : MusicTrack::query()->where('ulid', $music['track'])->first()?->url();
+        // An uploaded song has no title to show; a library song shows "Title · Artist" (music player card).
+        $track = $music['source'] === 'upload' ? null : MusicTrack::query()->where('ulid', $music['track'])->first();
+        $url = $music['source'] === 'upload' ? $this->upload($invitation, $music['upload'])?->url() : $track?->url();
 
-        return $url === null ? null : ['url' => $url, 'start_at' => $music['start_at'], 'loop' => $music['loop']];
+        return $url === null ? null : ['url' => $url, 'start_at' => $music['start_at'], 'loop' => $music['loop'], 'title' => $track?->label()];
     }
 
     /**

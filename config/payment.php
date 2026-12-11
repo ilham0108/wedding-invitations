@@ -18,6 +18,10 @@ return [
     // How long a checkout stays payable.
     'payment_window_hours' => 24,
 
+    // Smallest bill a gateway accepts (doit QRIS: Rp1.000). A voucher may bring an order to
+    // Rp0 (activated without payment) but not to an amount between Rp0 and this.
+    'minimum_amount' => 1000,
+
     'gateways' => [
 
         'xendit' => [

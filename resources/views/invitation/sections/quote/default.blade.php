@@ -7,4 +7,5 @@
     @if (filled($config['author']))
         <p class="mt-6 text-sm tracking-wide inv-muted" @animate('author')>— {{ $config['author'] }}</p>
     @endif
+    @include('invitation.partials.music-player')
 </div>

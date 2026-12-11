@@ -89,6 +89,7 @@ class OrderManager extends Component
                 ->when($status, fn ($query) => $query->where('status', $status))
                 ->when($search !== '', fn ($query) => $query->where(fn (Builder $inner) => $inner
                     ->where('number', 'like', $like)
+                    ->orWhere('voucher_code', 'like', $like)
                     ->orWhereHas('user', fn (Builder $user) => $user->where('email', 'like', $like)->orWhere('name', 'like', $like))))
                 ->latest()
                 ->paginate(20);

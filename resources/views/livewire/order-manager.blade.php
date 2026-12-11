@@ -39,7 +39,7 @@
                     <li wire:key="order-{{ $order->ulid }}" class="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
                         <div class="min-w-0 basis-full sm:basis-0 sm:flex-1">
                             <p class="font-medium text-ink">{{ $order->number }} · {{ $order->plan->name }}</p>
-                            <p class="text-xs text-muted">{{ $order->user->name }} ({{ $order->user->email }}) · {{ $order->billing_period->label() }} · {{ $order->created_at->translatedFormat('d M Y, H:i') }}@if ($order->latestPayment) · {{ ucfirst($order->latestPayment->gateway) }}@endif</p>
+                            <p class="text-xs text-muted">{{ $order->user->name }} ({{ $order->user->email }}) · {{ $order->billing_period->label() }} · {{ $order->created_at->translatedFormat('d M Y, H:i') }}@if ($order->latestPayment) · {{ ucfirst($order->latestPayment->gateway) }}@endif @if ($order->voucher_code) · {{ __('voucher :code (−:amount)', ['code' => $order->voucher_code, 'amount' => \App\Support\Money::format($order->discount_amount, $order->currency)]) }}@endif</p>
                         </div>
                         <span class="tabular-nums text-ink">{{ \App\Support\Money::format($order->amount, $order->currency) }}</span>
                         <x-ui.badge :variant="$order->status->badgeVariant()">{{ $order->status->label() }}</x-ui.badge>

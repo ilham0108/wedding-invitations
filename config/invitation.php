@@ -69,6 +69,9 @@ return [
             ['key' => 'title_offset', 'group' => 'layout', 'label' => 'Move the title up or down (% of the screen height)', 'type' => 'number', 'slider' => true, 'min' => -30, 'max' => 30, 'step' => 1, 'admin_only' => true],
             // Lines of the cover title (App\Support\CoverTitle::parts, invitation.partials.cover-title). Three lines split it at the "&".
             ['key' => 'title_layout', 'group' => 'text', 'label' => 'Title layout (three lines split the names at the "&")', 'type' => 'select', 'admin_only' => true, 'options' => ['design' => 'Design default', 'line' => 'One line', 'stacked' => 'Three lines, stacked', 'cascade' => 'Three lines, staggered']],
+            // Text on an arc (App\Support\CurvedText::html): positive arches up, negative sags.
+            ['key' => 'title_curve', 'group' => 'text', 'label' => 'Curve the title (0 = straight)', 'type' => 'number', 'slider' => true, 'min' => -180, 'max' => 180, 'step' => 5, 'unit' => '°', 'admin_only' => true],
+            ['key' => 'subtitle_curve', 'group' => 'text', 'label' => 'Curve the subtitle (0 = straight)', 'type' => 'number', 'slider' => true, 'min' => -180, 'max' => 180, 'step' => 5, 'unit' => '°', 'admin_only' => true],
             // "Kepada Yth." and the guest's name above the cover button (invitation.partials.cover-guest). Empty texts use the placeholders.
             ['key' => 'guest_greeting', 'group' => 'guest', 'label' => 'Greet the guest above the button', 'type' => 'toggle'],
             ['key' => 'guest_salutation', 'group' => 'guest', 'label' => 'Greeting line', 'type' => 'text', 'placeholder' => 'Dear Sir/Madam', 'shown_when' => ['guest_greeting', true]],
@@ -124,10 +127,22 @@ return [
             ['key' => 'arabic_text', 'label' => 'Arabic text (optional)', 'type' => 'textarea'],
             ['key' => 'text', 'label' => 'Quote', 'type' => 'textarea'],
             ['key' => 'author', 'label' => 'Author / source', 'type' => 'text'],
+            // A player card for the invitation's song under the quote (invitation.partials.music-player); hidden without music.
+            ['key' => 'music_player', 'group' => 'music_player', 'label' => 'Music player under the quote', 'type' => 'toggle'],
+            ['key' => 'music_player_photo', 'group' => 'music_player', 'label' => 'Photo on the player', 'type' => 'image', 'illustrations' => 'person', 'focus' => true, 'shown_when' => ['music_player', true]],
+            ['key' => 'music_player_title', 'group' => 'music_player', 'label' => 'Show the song title (library songs)', 'type' => 'toggle', 'shown_when' => ['music_player', true]],
         ],
         'countdown' => [
             $heading,
             ['key' => 'expired_message', 'label' => 'Message after the event starts', 'type' => 'textarea'],
+            // Layout "calendar": the month of the event with its date marked (App\Support\EventCalendar,
+            // invitation.partials.countdown-calendar). Colors follow the theme.
+            ['key' => 'calendar_mark', 'group' => 'calendar', 'label' => 'Mark on the event date', 'type' => 'select', 'variants' => ['calendar'], 'admin_only' => true, 'options' => ['heart' => 'Heart', 'circle' => 'Circle', 'square' => 'Square']],
+            ['key' => 'calendar_frame', 'group' => 'calendar', 'label' => 'Calendar border', 'type' => 'select', 'variants' => ['calendar'], 'admin_only' => true, 'options' => ['dashed' => 'Dashed line', 'solid' => 'Solid line', 'none' => 'No border']],
+            ['key' => 'calendar_week_start', 'group' => 'calendar', 'label' => 'Week starts on', 'type' => 'select', 'variants' => ['calendar'], 'admin_only' => true, 'options' => ['sunday' => 'Sunday', 'monday' => 'Monday']],
+            ['key' => 'calendar_day_names', 'group' => 'calendar', 'label' => 'Day and month names', 'type' => 'select', 'variants' => ['calendar'], 'admin_only' => true, 'options' => ['id' => 'Indonesian (Min, Sen)', 'en' => 'English (Su, Mo)']],
+            ['key' => 'calendar_sunday', 'group' => 'calendar', 'label' => 'Sundays in the accent color', 'type' => 'toggle', 'variants' => ['calendar'], 'admin_only' => true],
+            ['key' => 'calendar_timer', 'group' => 'calendar', 'label' => 'Running countdown under the calendar', 'type' => 'toggle', 'variants' => ['calendar']],
         ],
         'event' => [
             $heading,
@@ -178,6 +193,9 @@ return [
         'gallery' => [
             $heading,
             ['key' => 'images', 'label' => 'Photos', 'type' => 'images', 'max' => 30, 'illustrations' => 'gallery'],
+            // Layout "collage" (invitation.partials.gallery-collage): mixed 2 + 1 prints, or a 2 × 2 grid paged with dots; optional tape.
+            ['key' => 'collage_layout', 'label' => 'Arrangement of the prints', 'type' => 'select', 'variants' => ['collage'], 'options' => ['mixed' => 'Mixed: two side by side, one across', 'grid' => 'Grid of four, swipe for more']],
+            ['key' => 'collage_tape', 'label' => 'Tape on each print', 'type' => 'toggle', 'variants' => ['collage']],
         ],
         'video' => [
             $heading,
@@ -284,6 +302,8 @@ return [
         'guest' => ['label' => 'Guest greeting', 'icon' => 'fa-regular fa-address-card'],
         'button' => ['label' => 'Open button', 'icon' => 'fa-regular fa-hand-pointer'],
         'desktop' => ['label' => 'Desktop side panel', 'icon' => 'fa-solid fa-display'],
+        'calendar' => ['label' => 'Calendar', 'icon' => 'fa-regular fa-calendar-days'],
+        'music_player' => ['label' => 'Music player', 'icon' => 'fa-solid fa-music'],
     ],
 
     'common_fields' => [
@@ -310,7 +330,7 @@ return [
         'cover' => ['photo' => 'Photo', 'arabic_text' => 'Arabic text', 'subtitle' => 'Subtitle', 'title' => 'Title', 'date_text' => 'Date text', 'button_label' => 'Button'],
         'greeting' => ['emblem' => 'Ornament', 'opening' => 'Opening line', 'message' => 'Greeting', 'names' => 'Names'],
         'couple' => ['heading' => 'Heading', 'opening' => 'Opening line', 'intro' => 'Introduction', 'people' => 'People (each person)'],
-        'quote' => ['arabic_text' => 'Arabic text', 'text' => 'Quote', 'author' => 'Author'],
+        'quote' => ['arabic_text' => 'Arabic text', 'text' => 'Quote', 'author' => 'Author', 'music_player' => 'Music player'],
         'countdown' => ['heading' => 'Heading', 'timer' => 'Countdown', 'expired_message' => 'Message after the date'],
         'event' => ['heading' => 'Heading', 'events' => 'Events (each event)'],
         'story' => ['heading' => 'Heading', 'entries' => 'Story (each entry)', 'closing_quote' => 'Closing quote'],
@@ -338,7 +358,7 @@ return [
             'label' => 'Cover',
             'icon' => 'fa-regular fa-image',
             'variants' => ['centered', 'framed'],
-            'defaults' => ['arabic_text' => '', 'title' => '', 'subtitle' => '', 'date_text' => '', 'photo' => null, 'photo_placement' => 'above', 'photo_x' => 50, 'photo_y' => 30, 'photo_layer' => 'back', 'photo_width' => 50, 'photo_shape' => 'circle', 'photo_tilt' => 0, 'photo_border_width' => 0, 'photo_border_color' => '#ffffff', 'photo_shadow' => 'none', 'photo_fade_top' => false, 'photo_fade_bottom' => false, 'photo_fade_left' => false, 'photo_fade_right' => false, 'photo_fade_size' => 35, 'photo_opacity' => 100, 'photo_frame' => null, 'photo_frame_inset' => 12, 'background_image' => null, 'background_motion' => 'none', 'overlay' => true, 'frame_style' => 'blur', 'frame_shape' => 'rectangle', 'alignment' => 'center', 'title_position' => 'design', 'title_offset' => 0, 'title_layout' => 'design', 'guest_greeting' => true, 'guest_salutation' => '', 'guest_fallback' => '', 'button_label' => 'Open Invitation', 'button_display' => 'label', 'button_position' => 'design', 'button_align' => 'text', 'desktop_image' => null, 'desktop_subtitle' => '', 'desktop_title' => '', 'desktop_text' => '', 'desktop_text_position' => 'center'],
+            'defaults' => ['arabic_text' => '', 'title' => '', 'subtitle' => '', 'date_text' => '', 'photo' => null, 'photo_placement' => 'above', 'photo_x' => 50, 'photo_y' => 30, 'photo_layer' => 'back', 'photo_width' => 50, 'photo_shape' => 'circle', 'photo_tilt' => 0, 'photo_border_width' => 0, 'photo_border_color' => '#ffffff', 'photo_shadow' => 'none', 'photo_fade_top' => false, 'photo_fade_bottom' => false, 'photo_fade_left' => false, 'photo_fade_right' => false, 'photo_fade_size' => 35, 'photo_opacity' => 100, 'photo_frame' => null, 'photo_frame_inset' => 12, 'background_image' => null, 'background_motion' => 'none', 'overlay' => true, 'frame_style' => 'blur', 'frame_shape' => 'rectangle', 'alignment' => 'center', 'title_position' => 'design', 'title_offset' => 0, 'title_layout' => 'design', 'title_curve' => 0, 'subtitle_curve' => 0, 'guest_greeting' => true, 'guest_salutation' => '', 'guest_fallback' => '', 'button_label' => 'Open Invitation', 'button_display' => 'label', 'button_position' => 'design', 'button_align' => 'text', 'desktop_image' => null, 'desktop_subtitle' => '', 'desktop_title' => '', 'desktop_text' => '', 'desktop_text_position' => 'center'],
         ],
         'greeting' => [
             'label' => 'Greeting',
@@ -356,13 +376,13 @@ return [
             'label' => 'Quote',
             'icon' => 'fa-solid fa-quote-left',
             'variants' => ['default'],
-            'defaults' => ['arabic_text' => '', 'text' => '', 'author' => ''],
+            'defaults' => ['arabic_text' => '', 'text' => '', 'author' => '', 'music_player' => false, 'music_player_photo' => null, 'music_player_title' => true],
         ],
         'countdown' => [
             'label' => 'Countdown',
             'icon' => 'fa-regular fa-clock',
-            'variants' => ['default'],
-            'defaults' => ['heading' => 'Counting Down', 'expired_message' => 'The celebration has begun. Thank you for being part of it.'],
+            'variants' => ['default', 'calendar'],
+            'defaults' => ['heading' => 'Counting Down', 'expired_message' => 'The celebration has begun. Thank you for being part of it.', 'calendar_mark' => 'heart', 'calendar_frame' => 'dashed', 'calendar_week_start' => 'sunday', 'calendar_day_names' => 'id', 'calendar_sunday' => true, 'calendar_timer' => false],
         ],
         'event' => [
             'label' => 'Event',
@@ -386,7 +406,7 @@ return [
             'label' => 'Gallery',
             'icon' => 'fa-regular fa-images',
             'variants' => ['grid', 'masonry', 'slideshow', 'collage'],
-            'defaults' => ['heading' => 'Gallery', 'images' => []],
+            'defaults' => ['heading' => 'Gallery', 'images' => [], 'collage_layout' => 'mixed', 'collage_tape' => false],
         ],
         'video' => [
             'label' => 'Video',
@@ -511,6 +531,9 @@ return [
         'Great Vibes' => ['category' => 'handwritten', 'bunny' => 'great-vibes:400', 'fallback' => 'cursive'],
         'Dancing Script' => ['category' => 'handwritten', 'bunny' => 'dancing-script:400,500,600,700', 'fallback' => 'cursive'],
         'Parisienne' => ['category' => 'handwritten', 'bunny' => 'parisienne:400', 'fallback' => 'cursive'],
+        // Rounded marker and print handwriting, for playful doodle designs.
+        'Gochi Hand' => ['category' => 'handwritten', 'bunny' => 'gochi-hand:400', 'fallback' => 'cursive'],
+        'Patrick Hand' => ['category' => 'handwritten', 'bunny' => 'patrick-hand:400', 'fallback' => 'cursive'],
     ],
 
     'theme_options' => [
@@ -662,6 +685,9 @@ return [
         'card_page' => ['background', 'primary'],
         // Cards turn a little with the tilt of the phone or the mouse (depth-motion.js, needs depth_motion tilt/both).
         'card_tilt' => ['off', 'on'],
+        // Lines drawn as if in crayon (invitation.css "Crayon strokes", SVG filters in layouts.invitation): "ornaments"
+        // roughens ornaments, dividers, heading ornaments and card frames; "all" also headings and text (more softly).
+        'crayon' => ['none', 'ornaments', 'all'],
         // Petals and sparkles that fall once when the invitation opens (resources/js/particles.js).
         'particles' => ['none', 'petals', 'sparkles', 'both'],
         // Wide screens, for designs without their own page frame: a phone-width column on a blurred
@@ -706,6 +732,7 @@ return [
         'card_page' => 'background',
         'card_tilt' => 'off',
         'particles' => 'none',
+        'crayon' => 'none',
         'desktop_layout' => 'column',
         'nav_display' => 'design',
         'nav_items' => [],

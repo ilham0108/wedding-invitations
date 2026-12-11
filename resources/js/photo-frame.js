@@ -1,5 +1,6 @@
 // Fits framed portraits (invitation.partials.framed-photo) to the frame's opening: the transparent area
-// connected to the frame's center. The photo is sized to that area and masked by it, so its corners never
+// connected to the frame's center. A frame whose center is covered (two hearts or rings joined in the middle)
+// is read from points left and right of it instead, and its openings are joined: one photo shows through both. The photo is sized to that area and masked by it, so its corners never
 // show past a curved frame. Frames whose opening cannot be read keep the inset from invitation.css.
 
 const WIDTH = 360;
@@ -32,10 +33,8 @@ function grow(mask, width, height, passes) {
     return current;
 }
 
-// The area connected to the center, or null when the center is covered or the fill escapes past the edge.
-function fill(walls, width, height) {
-    const start = Math.floor(height / 2) * width + Math.floor(width / 2);
-
+// The area connected to $start, or null when that point is covered or the fill escapes past the edge.
+function fill(walls, width, height, start) {
     if (walls[start]) {
         return null;
     }
@@ -65,9 +64,9 @@ function fill(walls, width, height) {
     return region;
 }
 
-function opening(walls, width, height) {
+function openingAt(walls, width, height, start) {
     for (const gap of GAPS) {
-        const region = fill(grow(walls, width, height, gap), width, height);
+        const region = fill(grow(walls, width, height, gap), width, height, start);
 
         if (region) {
             return grow(region, width, height, gap + BLEED);
@@ -75,6 +74,25 @@ function opening(walls, width, height) {
     }
 
     return null;
+}
+
+function opening(walls, width, height) {
+    const middle = Math.floor(height / 2) * width;
+    const center = openingAt(walls, width, height, middle + Math.floor(width / 2));
+
+    if (center) {
+        return center;
+    }
+
+    const sides = [0.25, 0.75]
+        .map((share) => openingAt(walls, width, height, middle + Math.floor(width * share)))
+        .filter(Boolean);
+
+    if (sides.length === 0) {
+        return null;
+    }
+
+    return sides.reduce((joined, region) => joined.map((value, i) => value | region[i]));
 }
 
 function maskOf(region, width, left, top, right, bottom) {

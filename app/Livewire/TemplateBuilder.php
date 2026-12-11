@@ -40,7 +40,7 @@ class TemplateBuilder extends Component
     use Notifies;
 
     /** Decoration keys the preview applies in place (body data-inv-* attributes); the rest reload it. */
-    private const LIVE_DECORATIONS = ['divider', 'divider_size', 'texture', 'heading_ornament_size', 'heading_scale', 'text_scale', 'opening'];
+    private const LIVE_DECORATIONS = ['divider', 'divider_size', 'texture', 'heading_ornament_size', 'heading_scale', 'text_scale', 'opening', 'crayon'];
 
     #[Locked]
     public string $templateUlid = '';

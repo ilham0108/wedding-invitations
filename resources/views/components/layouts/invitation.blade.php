@@ -78,6 +78,7 @@
         data-inv-card-tilt="{{ $static ? 'off' : ($invitation->decoration['card_tilt'] ?? 'off') }}"
     @endif
     data-inv-particles="{{ $static ? 'none' : ($invitation->decoration['particles'] ?? 'none') }}"
+    data-inv-crayon="{{ $invitation->decoration['crayon'] ?? 'none' }}"
     @php($ornamentImages = array_filter([
         '--inv-heading-ornament' => $invitation->decoration['heading_ornament_url'] ?? null,
         '--inv-divider-image' => $invitation->decoration['divider_url'] ?? null,
@@ -86,6 +87,24 @@
     {{-- Safe area of the card frame as bare numbers: top and bottom in percent of the card height, sides of its width (whitelisted, see decoration_options). --}}
     @php($cardSafe = $cards ? collect(['top', 'side', 'bottom'])->map(fn (string $edge): string => "--inv-card-safe-{$edge}: ".(int) ($invitation->decoration["card_safe_{$edge}"] ?? 0))->push('--inv-card-band: '.(int) ($invitation->decoration['card_frame_band'] ?? 50))->implode('; ') : '')
     @if ($ornamentImages !== [] || $cardSafe !== '') style="{{ collect($ornamentImages)->map(fn (string $url, string $name): string => $name.': '.\App\Support\CssUrl::wrap($url))->push($cardSafe)->filter()->implode('; ') }}" @endif>
+    {{-- Crayon strokes (decoration "crayon", invitation.css): rough edges plus paper showing through the stroke. Always
+         present so the builder can switch the decoration in place; unused until data-inv-crayon asks for it. --}}
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
+        <filter id="inv-crayon" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="rough-noise" />
+            <feDisplacementMap in="SourceGraphic" in2="rough-noise" scale="2" xChannelSelector="R" yChannelSelector="G" result="rough" />
+            <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="8" result="grain" />
+            <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2 1.9" result="grain-mask" />
+            <feComposite in="rough" in2="grain-mask" operator="in" />
+        </filter>
+        <filter id="inv-crayon-soft" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="1" numOctaves="2" seed="3" result="rough-noise" />
+            <feDisplacementMap in="SourceGraphic" in2="rough-noise" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="rough" />
+            <feTurbulence type="fractalNoise" baseFrequency="2.5" numOctaves="1" seed="8" result="grain" />
+            <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.7" result="grain-mask" />
+            <feComposite in="rough" in2="grain-mask" operator="in" />
+        </filter>
+    </svg>
     {{ $slot }}
 </body>
 

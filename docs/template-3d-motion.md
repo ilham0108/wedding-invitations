@@ -141,6 +141,7 @@ Semua nilai ditulis sebagai teks (`"24"`, bukan `24`).
 | `animation` | `none`, `fade`, `fade-up`, `zoom`, `slide`, `reveal`, `card3d` | Animasi masuk tiap bagian |
 | `animation_speed` | `slow`, `normal`, `fast` | |
 | `particles` | `none`, `petals`, `sparkles`, `both` | Partikel saat undangan dibuka |
+| `crayon` | `none`, `ornaments`, `all` | Coretan krayon: `ornaments` untuk ornamen, pembatas, ornamen judul, dan bingkai kartu; `all` juga judul dan teks |
 | `section_layout` | `flow`, `cards` | `cards` = setiap bagian jadi kartu |
 | `card_frame` | `none`, `image` | `image` + `library.card_frame` |
 | `card_safe_top`, `card_safe_bottom` | `"0"` sampai `"60"` | Persen tinggi bingkai |
@@ -163,7 +164,7 @@ Setiap bagian adalah objek:
 
 | Key | Nilai |
 |---|---|
-| `type` dan `variant` | `cover` (`centered`, `framed`), `greeting`, `couple` (`side-by-side`, `stacked`, `photo-beside`), `quote`, `countdown`, `event` (`cards`, `list`, `centered`), `story`, `timeline`, `gallery` (`grid`, `masonry`, `slideshow`, `collage`), `video`, `rsvp`, `wishes`, `gift`, `maps`, `dress_code`, `contact`, `closing`, `health_protocol` |
+| `type` dan `variant` | `cover` (`centered`, `framed`), `greeting`, `couple` (`side-by-side`, `stacked`, `photo-beside`), `quote`, `countdown` (`default`, `calendar`), `event` (`cards`, `list`, `centered`), `story`, `timeline`, `gallery` (`grid`, `masonry`, `slideshow`, `collage`), `video`, `rsvp`, `wishes`, `gift`, `maps`, `dress_code`, `contact`, `closing`, `health_protocol` |
 | `background` | `default`, `plain`, `muted`, `primary` (teks otomatis terang di atas warna utama) |
 | `height` | `auto`, `screen-top`, `screen-center`, `screen-bottom` |
 | `heading_size`, `text_size` | `default`, `smaller`, `larger`, `largest` |
@@ -210,6 +211,26 @@ Tulis `"motion": "none"` secara eksplisit untuk ornamen diam, karena bawaannya `
 - `sample_content`: isi contoh yang hanya tampil di pratinjau template (nama, tanggal, foto contoh).
 
 Nama field setiap bagian paling mudah dilihat dari template yang sudah ada: buka template mana pun di builder, **Ekspor (.zip)**, lalu baca `template.json`-nya. Key yang tidak dikenal dibuang saat impor.
+
+Contoh: `countdown` dengan varian `calendar` menampilkan kalender bulan acara dengan tanggalnya ditandai. Pengaturannya:
+
+```json
+"countdown": {
+  "heading": "Save The Date",
+  "calendar_mark": "heart",
+  "calendar_frame": "dashed",
+  "calendar_week_start": "sunday",
+  "calendar_day_names": "id",
+  "calendar_sunday": true,
+  "calendar_timer": false
+}
+```
+
+Galeri varian `collage` bergaya polaroid: `"gallery": { "collage_layout": "grid", "collage_tape": true }`. `collage_layout`: `mixed` (dua berdampingan dan satu melebar, bawaan) atau `grid` (2 × 2 persegi, empat per halaman, digeser dengan titik di bawahnya). `collage_tape` menambah selotip di atas setiap foto.
+
+Kartu pemutar musik di bawah kutipan: `"quote": { "music_player": true, "music_player_photo": "/storage/…", "music_player_title": true }`. Kartu hanya tampil kalau undangan punya lagu. Warnanya `primary` dengan teks `on_primary`.
+
+`calendar_mark`: `heart`, `circle`, `square`. `calendar_frame`: `dashed`, `solid`, `none`. `calendar_week_start`: `sunday`, `monday`. `calendar_day_names`: `id` (Min, Sen) atau `en` (Su, Mo). Warnanya mengikuti tema: bulan, bingkai, penanda, dan hari Minggu memakai warna `primary`.
 
 ## 6. Aturan tata letak dan keterbacaan
 

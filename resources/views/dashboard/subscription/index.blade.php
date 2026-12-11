@@ -49,9 +49,30 @@
 
         {{-- Plans --}}
         <section aria-labelledby="plans-heading">
-            <h2 id="plans-heading" class="mb-4 font-display text-2xl text-ink">{{ __('Plans') }}</h2>
+            <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
+                <h2 id="plans-heading" class="font-display text-2xl text-ink">{{ __('Plans') }}</h2>
+
+                @php($voucherMessage = $errors->first('voucher') ?: $voucherError)
+                <form method="GET" action="{{ route('dashboard.subscription.index') }}" class="w-full sm:w-auto">
+                    <label for="voucher" class="mb-1 block text-sm font-medium text-ink">{{ __('Voucher code') }}</label>
+                    <div class="flex gap-2">
+                        <input id="voucher" name="voucher" type="text" value="{{ $voucherCode }}" maxlength="40" autocomplete="off" autocapitalize="characters"
+                            @if ($voucherMessage) aria-invalid="true" aria-describedby="voucher-status" @elseif ($voucher) aria-describedby="voucher-status" @endif
+                            class="h-10 min-w-0 flex-1 rounded-lg border-line font-mono text-sm uppercase focus:border-sage focus:ring-sage sm:w-48">
+                        <x-ui.button type="submit" variant="secondary">{{ __('Apply') }}</x-ui.button>
+                    </div>
+                    @if ($voucherMessage)
+                        <p id="voucher-status" class="mt-1 text-xs font-medium text-red-600" role="alert">{{ $voucherMessage }}</p>
+                    @elseif ($voucher)
+                        <p id="voucher-status" class="mt-1 text-xs font-medium text-emerald-700" role="status">
+                            <i class="fa-solid fa-tag mr-1" aria-hidden="true"></i>{{ __('Voucher :code applied: :discount off.', ['code' => $voucher->code, 'discount' => $voucher->summary()]) }}
+                            <a href="{{ route('dashboard.subscription.index') }}" class="ml-1 text-muted underline hover:text-ink">{{ __('Remove') }}</a>
+                        </p>
+                    @endif
+                </form>
+            </div>
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                @foreach ($plans as ['plan' => $plan, 'is_current' => $isCurrent, 'is_lower' => $isLower])
+                @foreach ($plans as ['plan' => $plan, 'is_current' => $isCurrent, 'is_lower' => $isLower, 'voucher_applies' => $voucherApplies, 'quotes' => $quotes])
                     <article @class(['flex flex-col rounded-xl border bg-white p-5', 'border-sage ring-2 ring-sage/30' => $plan->is_highlighted, 'border-line' => ! $plan->is_highlighted])>
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="font-semibold text-ink">{{ $plan->name }}</h3>
@@ -85,13 +106,25 @@
                             @elseif ($isLower)
                                 <p class="text-center text-xs text-muted">{{ __('Available after your current plan ends.') }}</p>
                             @else
+                                @if ($voucher && ! $voucherApplies && $plan->activePrices->isNotEmpty())
+                                    <p class="text-center text-xs text-muted">{{ __('Voucher :code does not apply to this plan.', ['code' => $voucher->code]) }}</p>
+                                @endif
                                 @forelse ($plan->activePrices as $price)
+                                    @php($quote = $quotes[$price->id])
                                     <form method="POST" action="{{ route('dashboard.subscription.checkout') }}">
                                         @csrf
                                         <input type="hidden" name="price" value="{{ $price->ulid }}">
+                                        @if ($quote['discount'] > 0)
+                                            <input type="hidden" name="voucher" value="{{ $voucher->code }}">
+                                        @endif
                                         <button type="submit" @class(['flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition', 'border-ink bg-ink text-white hover:bg-ink-soft' => $plan->is_highlighted, 'border-line text-ink hover:border-ink/40' => ! $plan->is_highlighted])>
                                             <span>
-                                                <span class="block font-semibold">{{ \App\Support\Money::format($price->amount, $price->currency) }}</span>
+                                                @if ($quote['discount'] > 0)
+                                                    <span class="block text-xs line-through opacity-75"><span class="sr-only">{{ __('Normal price') }} </span>{{ \App\Support\Money::format($quote['subtotal'], $price->currency) }}</span>
+                                                    <span class="block font-semibold">{{ $quote['total'] === 0 ? __('Free') : \App\Support\Money::format($quote['total'], $price->currency) }}</span>
+                                                @else
+                                                    <span class="block font-semibold">{{ \App\Support\Money::format($price->amount, $price->currency) }}</span>
+                                                @endif
                                                 <span class="block text-xs opacity-75">{{ $price->periodLabel() }}</span>
                                             </span>
                                             <span class="text-xs font-medium">{{ $isCurrent ? __('Extend') : __('Choose') }} <i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i></span>

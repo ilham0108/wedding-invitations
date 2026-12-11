@@ -70,6 +70,9 @@ class Ornaments
             'inv-ornament--'.$ornament['motion'],
             $ornament['flip'] ? 'inv-ornament--flip' : null,
             ($ornament['flip_y'] ?? false) ? 'inv-ornament--flip-y' : null,
+            // Wider than its section: a backdrop pattern or a sweep of light, not a drawn stroke. The crayon
+            // decoration leaves it alone, since filtering such an area makes browsers drop it on dense screens.
+            $ornament['width'] > 100 ? 'inv-ornament--wide' : null,
         ])->filter()->implode(' ');
     }
 

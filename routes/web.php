@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\TemplateCategoryController;
 use App\Http\Controllers\Admin\TemplateController as AdminTemplateController;
 use App\Http\Controllers\Admin\TemplatePackageController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\Admin\WhatsAppProviderController;
 use App\Http\Controllers\Dashboard\GuestController;
 use App\Http\Controllers\Dashboard\HomeController as DashboardHomeController;
@@ -128,6 +129,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::get('/fonts', [FontController::class, 'index'])->name('fonts.index');
         Route::view('/templates/import-html', 'admin.templates.import-html')->name('templates.import-html');
         Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
+        Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/payments', [OrderController::class, 'payments'])->name('payments.index');
     });

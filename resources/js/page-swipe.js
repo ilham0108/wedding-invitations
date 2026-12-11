@@ -7,7 +7,8 @@ const SWIPE_DISTANCE = 50;
 const WHEEL_DISTANCE = 30;
 const WHEEL_PAUSE = 700;
 const SCROLL_SETTLE = 250;
-const IGNORED = 'input, textarea, select, [contenteditable], dialog, [role="dialog"], [class*="lightbox"]';
+// [data-inv-swipe-own]: content that scrolls sideways itself (the gallery's polaroid pages).
+const IGNORED = 'input, textarea, select, [contenteditable], dialog, [role="dialog"], [class*="lightbox"], [data-inv-swipe-own]';
 
 export function setupPageSwipe() {
     const pages = document.querySelector('[data-inv-scroll="horizontal"] [data-inv-pages]');

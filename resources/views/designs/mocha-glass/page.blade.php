@@ -49,7 +49,7 @@
             <div class="mg-photo inv-bg-motion--{{ $cover['config']['background_motion'] }}" @if ($photo) style="background-image: {{ \App\Support\CssUrl::wrap($photo) }}; {{ $photoPosition }}" @endif></div>
             @include('invitation.partials.cover-photo', ['config' => $cover['config'], 'where' => 'free', 'alt' => $names, 'sectionKey' => $cover['key']])
             @if (filled($cover['config']['subtitle']))
-                <span class="mg-tag" dir="auto" @animate('subtitle')>{{ $cover['config']['subtitle'] }}</span>
+                <span class="mg-tag" dir="auto" @animate('subtitle')>{{ \App\Support\CurvedText::html($cover['config']['subtitle'], $cover['config']['subtitle_curve'] ?? 0) }}</span>
             @endif
             @if ($cover['variant'] === 'framed')
                 <div @class(['mg-framebox mg-framebox--'.$cover['config']['frame_style'], 'mg-framebox--arch' => $cover['config']['frame_shape'] === 'arch'])>
@@ -59,7 +59,7 @@
             @if (filled($cover['config']['arabic_text'] ?? null))
                 <p class="inv-cover-arabic" lang="ar" dir="rtl" @animate('arabic_text')>{{ $cover['config']['arabic_text'] }}</p>
             @endif
-            <h1 class="mg-names" dir="auto" @animate('title')>@include('designs.mocha-glass.partials.names', ['names' => $names, 'layout' => $cover['config']['title_layout'] ?? null])</h1>
+            <h1 class="mg-names" dir="auto" @animate('title')>@include('designs.mocha-glass.partials.names', ['names' => $names, 'layout' => $cover['config']['title_layout'] ?? null, 'curve' => $cover['config']['title_curve'] ?? 0])</h1>
             @if (filled($cover['config']['date_text']))
                 <p class="mg-date" dir="auto" @animate('date_text')>{{ $cover['config']['date_text'] }}</p>
             @endif

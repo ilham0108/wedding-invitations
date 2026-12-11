@@ -22,6 +22,8 @@ class Order extends Model
         'billing_period',
         'duration_days',
         'amount',
+        'discount_amount',
+        'voucher_code',
         'currency',
         'status',
         'expires_at',
@@ -33,6 +35,7 @@ class Order extends Model
         'plan_id',
         'plan_price_id',
         'subscription_id',
+        'voucher_id',
     ];
 
     /**
@@ -68,6 +71,19 @@ class Order extends Model
         return $this->belongsTo(Subscription::class);
     }
 
+    public function voucher(): BelongsTo
+    {
+        return $this->belongsTo(Voucher::class);
+    }
+
+    /**
+     * Price before the voucher discount.
+     */
+    public function subtotal(): int
+    {
+        return $this->amount + $this->discount_amount;
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
@@ -92,6 +108,7 @@ class Order extends Model
             'billing_period' => BillingPeriod::class,
             'duration_days' => 'integer',
             'amount' => 'integer',
+            'discount_amount' => 'integer',
             'status' => OrderStatus::class,
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',

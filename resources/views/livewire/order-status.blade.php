@@ -5,6 +5,9 @@
                 <p class="text-xs uppercase tracking-wide text-muted">{{ __('Order') }} {{ $order->number }}</p>
                 <p class="mt-1 text-xl font-semibold text-ink">{{ $order->plan->name }}</p>
                 <p class="text-sm text-ink-soft">{{ \App\Support\Money::format($order->amount, $order->currency) }} · {{ $order->billing_period->label() }}</p>
+                @if ($order->discount_amount > 0)
+                    <p class="mt-1 text-xs text-muted">{{ __(':subtotal minus :discount with voucher :code', ['subtotal' => \App\Support\Money::format($order->subtotal(), $order->currency), 'discount' => \App\Support\Money::format($order->discount_amount, $order->currency), 'code' => $order->voucher_code]) }}</p>
+                @endif
             </div>
             <x-ui.badge :variant="$order->status->badgeVariant()">{{ $order->status->label() }}</x-ui.badge>
         </div>

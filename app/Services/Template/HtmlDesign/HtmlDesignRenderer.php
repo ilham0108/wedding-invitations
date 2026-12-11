@@ -6,6 +6,7 @@ use App\Services\Invitation\DesignRegistry;
 use App\Services\Invitation\RenderedInvitation;
 use App\Support\CoverGuest;
 use App\Support\CoverTitle;
+use App\Support\CurvedText;
 use App\Support\SafeUrl;
 
 /**
@@ -81,10 +82,17 @@ class HtmlDesignRenderer
     {
         return collect($nodes)->map(fn (array $node): string => match ($node['kind']) {
             'html' => $node['value'],
-            // The cover title follows the cover's "title_layout" (only the cover's values carry it).
-            'text' => $node['key'] === 'title' && CoverTitle::layout($values['title_layout'] ?? null) !== null
-                ? view('invitation.partials.cover-title', ['names' => (string) $values['title'], 'layout' => CoverTitle::layout($values['title_layout'])])->render()
-                : $this->text($values[$node['key']] ?? '', $node['lines'] ?? false),
+            // The cover title follows the cover's "title_layout" and "title_curve", the subtitle its "subtitle_curve"
+            // (only the cover's values carry them).
+            'text' => match (true) {
+                $node['key'] === 'title' && (CoverTitle::layout($values['title_layout'] ?? null) !== null || CurvedText::angle($values['title_curve'] ?? 0) !== 0) => view('invitation.partials.cover-title', [
+                    'names' => (string) $values['title'],
+                    'layout' => CoverTitle::layout($values['title_layout'] ?? null) ?? 'line',
+                    'curve' => $values['title_curve'] ?? 0,
+                ])->render(),
+                $node['key'] === 'subtitle' && CurvedText::angle($values['subtitle_curve'] ?? 0) !== 0 => CurvedText::html($values['subtitle'], $values['subtitle_curve'])->toHtml(),
+                default => $this->text($values[$node['key']] ?? '', $node['lines'] ?? false),
+            },
             'url' => e((string) SafeUrl::filter($values[$node['key']] ?? null)),
             'if' => filled($values[$node['key']] ?? null) ? $this->nodes($node['nodes'], $values, $invitation) : '',
             'repeat' => collect(is_array($values[$node['key']] ?? null) ? $values[$node['key']] : [])

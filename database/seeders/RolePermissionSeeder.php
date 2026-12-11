@@ -25,6 +25,7 @@ class RolePermissionSeeder extends Seeder
             'fonts.manage' => 'Manage fonts',
             'template-categories.manage' => 'Manage template categories',
             'plans.manage' => 'Manage packages',
+            'vouchers.manage' => 'Manage vouchers',
             'subscriptions.manage' => 'Manage subscriptions',
             'orders.manage' => 'Manage orders',
             'payments.manage' => 'Manage payments',

@@ -17,7 +17,7 @@ final readonly class RenderedInvitation
      * @param  array<int, array{key: string, type: string, variant: string, view: string, native: bool, background: string, config: array<string, mixed>, ornaments: array<int, array<string, mixed>>}>  $sections
      * @param  array{title: string, description: string, image: ?string, canonical: ?string, indexable: bool}  $meta
      * @param  array{token?: ?string, rsvp?: array<string, mixed>, wishes?: array<string, mixed>}  $interaction  Form context for RSVP and wishes sections.
-     * @param  array{url: string, start_at: int, loop: bool}|null  $music  Background music, null when off.
+     * @param  array{url: string, start_at: int, loop: bool, title: ?string}|null  $music  Background music, null when off.
      * @param  array<int, array{key: string, type: string, label: string, icon: string}>  $nav  Floating section menu (NavigationMenu), empty when off.
      */
     public function __construct(

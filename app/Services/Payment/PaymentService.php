@@ -10,12 +10,14 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PlanPrice;
 use App\Models\User;
+use App\Models\Voucher;
 use App\Notifications\PaymentFailed;
 use App\Notifications\PaymentSucceeded;
 use App\Services\AuditLogger;
 use App\Services\Payment\Data\PaymentNotification;
 use App\Services\Subscription\SubscriptionLimitService;
 use App\Services\Subscription\SubscriptionService;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -38,12 +40,13 @@ class PaymentService
         private SubscriptionService $subscriptions,
         private SubscriptionLimitService $limits,
         private AuditLogger $auditLogger,
+        private VoucherService $vouchers,
     ) {}
 
     /**
      * @throws ValidationException
      */
-    public function checkout(User $user, PlanPrice $price, ?string $method = null): Order
+    public function checkout(User $user, PlanPrice $price, ?string $method = null, ?string $voucherCode = null): Order
     {
         $price->loadMissing('plan');
         $plan = $price->plan;
@@ -56,6 +59,19 @@ class PaymentService
 
         if ($current !== null && $current->plan->rank > $plan->rank) {
             throw ValidationException::withMessages(['price' => __('You already have a higher plan. You can switch after it ends.')]);
+        }
+
+        $voucher = $this->vouchers->resolve($voucherCode, $user, $price);
+        $quote = $this->vouchers->quote($price, $voucher);
+
+        if ($quote['total'] === 0) {
+            return $this->checkoutFree($user, $price, $voucher, $quote['discount']);
+        }
+
+        if ($quote['total'] < (int) config('payment.minimum_amount')) {
+            throw ValidationException::withMessages(['voucher' => __('After this voucher the amount to pay is below :minimum, which payment methods do not accept.', [
+                'minimum' => Money::format((int) config('payment.minimum_amount')),
+            ])]);
         }
 
         $gateway = $this->gateways->default();
@@ -74,6 +90,7 @@ class PaymentService
         $existing = $user->orders()
             ->where('plan_price_id', $price->id)
             ->where('status', OrderStatus::Pending)
+            ->where('voucher_id', $voucher?->id)
             ->where('expires_at', '>', now()->addMinutes(10))
             ->with('latestPayment')
             ->latest()
@@ -88,30 +105,7 @@ class PaymentService
 
         // The gateway is called after the commit: an HTTP call inside the transaction would hold it open
         // for seconds, and an invoice created right before a failed commit would belong to no order.
-        [$order, $payment] = DB::transaction(function () use ($user, $price, $plan, $gateway, $method): array {
-            $order = new Order([
-                'number' => $this->orderNumber(),
-                'billing_period' => $price->billing_period,
-                'duration_days' => $price->duration_days,
-                'amount' => $price->amount,
-                'currency' => $price->currency,
-                'status' => OrderStatus::Pending,
-            ]);
-            $order->user()->associate($user);
-            $order->plan()->associate($plan);
-            $order->price()->associate($price);
-            $order->save();
-
-            $payment = $order->payments()->create([
-                'gateway' => $gateway->name(),
-                'external_id' => $order->number.'-'.Str::upper(Str::random(4)),
-                'status' => PaymentStatus::Pending,
-                'amount' => $order->amount,
-                'method' => $method,
-            ]);
-
-            return [$order, $payment];
-        });
+        [$order, $payment] = $this->createOrder($user, $price, $voucher, $quote['discount'], $gateway->name(), $method);
 
         try {
             $intent = $gateway->createPayment($order, $payment);
@@ -134,9 +128,75 @@ class PaymentService
         ]);
         $order->update(['expires_at' => $intent->expiresAt]);
 
-        $this->auditLogger->record('order.created', $user, $order, ['plan' => $plan->slug, 'amount' => $order->amount, 'gateway' => $gateway->name()]);
+        $this->auditLogger->record('order.created', $user, $order, array_filter([
+            'plan' => $plan->slug, 'amount' => $order->amount, 'gateway' => $gateway->name(), 'voucher' => $order->voucher_code,
+        ]));
 
         return $order;
+    }
+
+    /**
+     * A voucher covering the whole price: no gateway, the order is paid and the plan active at once.
+     *
+     * @throws ValidationException
+     */
+    private function checkoutFree(User $user, PlanPrice $price, Voucher $voucher, int $discount): Order
+    {
+        [$order, $payment] = $this->createOrder($user, $price, $voucher, $discount, 'voucher', 'voucher');
+
+        $this->auditLogger->record('order.created', $user, $order, ['plan' => $price->plan->slug, 'amount' => 0, 'voucher' => $order->voucher_code]);
+
+        $this->apply($payment, new PaymentNotification(
+            externalId: $payment->external_id,
+            status: PaymentStatus::Paid,
+            paidAmount: 0,
+            method: 'voucher',
+        ));
+
+        return $order->refresh();
+    }
+
+    /**
+     * The voucher row is locked while its uses are recounted, so two customers cannot take the last one.
+     *
+     * @return array{0: Order, 1: Payment}
+     *
+     * @throws ValidationException
+     */
+    private function createOrder(User $user, PlanPrice $price, ?Voucher $voucher, int $discount, string $gateway, ?string $method): array
+    {
+        return DB::transaction(function () use ($user, $price, $voucher, $discount, $gateway, $method): array {
+            if ($voucher !== null) {
+                $voucher = Voucher::query()->whereKey($voucher->getKey())->lockForUpdate()->firstOrFail()->load('plans:id');
+                $this->vouchers->ensureUsable($voucher, $user, $price);
+            }
+
+            $order = new Order([
+                'number' => $this->orderNumber(),
+                'billing_period' => $price->billing_period,
+                'duration_days' => $price->duration_days,
+                'amount' => $price->amount - $discount,
+                'discount_amount' => $discount,
+                'voucher_code' => $voucher?->code,
+                'currency' => $price->currency,
+                'status' => OrderStatus::Pending,
+            ]);
+            $order->user()->associate($user);
+            $order->plan()->associate($price->plan);
+            $order->price()->associate($price);
+            $order->voucher()->associate($voucher);
+            $order->save();
+
+            $payment = $order->payments()->create([
+                'gateway' => $gateway,
+                'external_id' => $order->number.'-'.Str::upper(Str::random(4)),
+                'status' => PaymentStatus::Pending,
+                'amount' => $order->amount,
+                'method' => $method,
+            ]);
+
+            return [$order, $payment];
+        });
     }
 
     /**
@@ -375,10 +435,10 @@ class PaymentService
      *
      * @throws ValidationException
      */
-    public function checkoutOrFail(User $user, PlanPrice $price, ?string $method = null): Order
+    public function checkoutOrFail(User $user, PlanPrice $price, ?string $method = null, ?string $voucherCode = null): Order
     {
         try {
-            return $this->checkout($user, $price, $method);
+            return $this->checkout($user, $price, $method, $voucherCode);
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable $exception) {
