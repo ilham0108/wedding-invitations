@@ -58,29 +58,41 @@ Desain ulang Desember 2026 atas permintaan pemilik: "lebih fun, lucu, dan weddin
 - Tombol: tombol isi mawar hanya untuk aksi daftar; aksi kedua putih bergaris tinta. Bayangan padat di bawah tombol meniru tombol timbul; sedikit miring saat disorot (`.mk-wig`), mati saat `prefers-reduced-motion`.
 - Header tanpa blur, garis bawah putus-putus. Footer anggur dengan tepi renda.
 - SEO: judul dan deskripsi pencarian dari CMS (`seo_title`, `seo_description` di section Hero), canonical, Open Graph (gambar hero dipotong 1200x630 oleh `OgImageService`), JSON-LD (Organization, WebSite, SoftwareApplication dengan Offer per paket, FAQPage), `/sitemap.xml` dan `/robots.txt` dari `SitemapController`.
+- Halaman masuk, daftar, dan sandi (`layouts.auth`) memakai tampilan yang sama: kartu amplop bersegel hati di atas krem. Komponen form dipanggil dengan `tone="mk"` dan tombol `variant="mk"` / `mk-secondary`, supaya dasbor tetap memakai gaya bawaannya. Garis input `#b3838a` (3,2:1 di putih, batas minimum garis kolom form). Halaman daftar menampilkan isi paket Gratis dari database di sampingnya; fitur yang belum dibangun tidak ikut ditampilkan.
 - Konten (testimoni, FAQ, harga, statistik) diisi dari CMS admin atau database. Jangan mengarang isinya.
 
 ## 2. Dashboard klien dan panel admin
 
-Dial: ENERGY 1 / RHYTHM 1 / MOTION 1
+Dial: ENERGY 3 / RHYTHM 1 / MOTION 1
 
-- Mood: alat kerja yang tenang. Fokus pada data dan form, bukan dekorasi.
-- Palet inti (Tailwind):
-  - Ink `#1f2d2a` (teks utama), ink soft `#3a4a46`, muted `#5e6d67` (4.9:1 di paper, 5.4:1 di putih; versi lama `#6b7a74` gagal AA di paper)
-  - Paper `#f6f4ef` (latar halaman), putih untuk kartu, line `#e5e2da`
-  - Sage `#365149` (navigasi aktif, link), sage soft `#e7ece8`
-  - Aksen tunggal terracotta `#ae543d` (aksi utama, teks putih 5.1:1), hover `#984632`, soft `#f8e9e4`
+Desember 2026, atas permintaan pemilik ("ceria penuh", berlaku juga untuk panel admin): dasbor memakai bahasa visual yang sama dengan situs marketing. Mockup di artefak "Invitefully landing page redesign" (artboard Dasbor: beranda, Dasbor: daftar tamu).
+
+- Mood: studio undangan yang ceria. Stiker, catatan tangan, dan kertas, tapi data tetap rapi.
+- Palet (token Tailwind yang sama dipakai di semua view, jadi diganti di satu tempat):
+  - Ink `#3a2a2e` (teks utama), ink soft `#5a464a`, muted `#725f63` (5,6:1 di paper, 6,1:1 di putih).
+  - Paper `#fbf6ef` (latar), putih untuk kartu, line `#ecc9c2` hanya untuk garis pemisah.
+  - Aksen tunggal mawar `accent` `#b04a57` (aksi utama, teks putih 5,9:1), hover `#8e3a46`, soft `#fbe3df`.
+  - Token `sage` (nama lama) kini mawar gelap `#8e3a46` untuk tautan, menu aktif, dan cincin fokus.
+- Tipografi: Figtree untuk UI, Fraunces (`font-display`) untuk judul halaman dan angka, Caveat (`font-hand`) untuk judul kartu, sapaan beranda ("hai, Nama!"), dan catatan seperti "segera hadir".
+- Bentuk stiker (R-12): kartu (`ui.card`), dropdown, modal, dan dialog konfirmasi bergaris tinta 2px dengan bayangan padat bergeser. Alasan: sama dengan landing page, kertas yang ditempel, bukan elevasi melayang.
+- Kartu angka (`ui.stat-card`, `.stat-sticker` di `app.css`): pastel merah muda, sage, krem bergantian dengan kemiringan kecil (-0,8 sampai 0,6 derajat, karena di admin kartunya selebar layar). Tegak saat disorot bila kartunya tautan.
+- Yang sengaja tetap lurus: baris tabel, form, dan menu. Itu bagian yang paling sering dibaca dan dipindai.
+- Tombol: semua pil. `accent` mawar dengan bayangan tekan untuk aksi utama, `primary` tinta, `secondary` putih bergaris tinta.
+- Kolom form (R-25, WCAG 1.4.11): garis 2px `#b3838a` (3,2:1 di putih). Komponen `ui.input` dan `ui.select` memakainya langsung; kolom yang ditulis langsung dengan `border-line` mendapat aturan yang sama dari satu blok di `app.css`.
+- Sidebar: krem dengan garis putus-putus, menu aktif berupa stiker dengan hati kecil, kartu miring "paket Anda" (nama paket dan pemakaian undangan dari `SubscriptionLimitService`) di dasbor klien. Panel admin diberi stiker "admin".
+- Header tanpa blur, tombol ikon bulat bergaris.
 - Komposisi: halaman dibangun dari keputusan yang diambil di sana. Dasbor admin dibuka dengan "Perlu tindakan" (pesanan menunggu pembayaran, akun ditangguhkan, template draf) yang menaut ke daftar terfilter; angka dan daftar terbaru di bawahnya.
-- Kartu angka (`x-ui.stat-card`): label kecil di atas angka, datar tanpa ikon dan tanpa bayangan. Dasbor klien baru menampilkannya setelah ada undangan.
-- Badge hanya untuk keadaan yang tidak biasa (ditangguhkan, draf, admin), bukan untuk keadaan normal seperti "Aktif" atau "Terbit".
+- Badge hanya untuk keadaan yang tidak biasa (ditangguhkan, draf, admin), bukan untuk keadaan normal. Warna pastel, teks minimal 4,5:1.
 - Aksi jarang di kartu (terbitkan, duplikat, ekspor, hapus) masuk menu "Lainnya"; aksi harian tetap terlihat.
-- Pengaturan section (builder dan editor klien) dibagi menjadi kelompok yang bisa dibuka-tutup (`config('invitation.field_groups')`, `livewire.partials.section-fields`). Alasan: sampul punya lebih dari 40 field. Kelompok pertama terbuka, kelompok tanpa field yang berlaku tidak tampil, dan sakelar yang berurutan disusun dua kolom.
+- Pengaturan section (builder dan editor klien) dibagi menjadi kelompok yang bisa dibuka-tutup (`config('invitation.field_groups')`, `livewire.partials.section-fields`). Alasan: sampul punya lebih dari 40 field.
+- Editor undangan dan builder template: toolbar krem bergaris putus-putus, tab panel berupa pil, bagian terpilih di daftar kiri berupa stiker, pratinjau ponsel di atas meja merah muda dengan bingkai tinta. Kelompok field (`builder/group`) hanya bergaris merah muda tanpa bayangan, karena bertumpuk banyak di panel yang padat. Tinggi editor `100svh - 4.25rem` mengikuti tinggi header; ubah keduanya bersamaan.
 - Tidak ada kontrol mati: kotak cari global dihapus sampai ada fitur pencariannya.
-- Tipografi: DM Sans untuk UI, Playfair Display (`font-display`) untuk judul halaman.
-- Bentuk: radius `xl` 0.875rem, bayangan `shadow-soft` sangat tipis sebagai penanda elevasi kartu.
+- Sakelar on/off (`input.switch` di `app.css`): checkbox asli dengan `role="switch"`, digambar sebagai pil bergaris tinta (mati merah muda pucat, nyala hijau daun). Dipakai untuk pendaftaran (admin) dan izin mesin pencari (editor).
+- Halaman pengaturan: akun klien punya daftar lompat (Profil, Kata sandi, Hapus akun) yang menandai bagian di tengah layar, dan hapus akun ada di "zona hati-hati" bergaris putus-putus merah, terpisah dari kartu biasa. Pengaturan situs admin dua kolom (teks di kiri, gambar di kanan). Tab Pengaturan editor menampilkan pratinjau tautan WhatsApp dari meta yang sama dengan halaman undangan (`InvitationEditor::sharePreview`), hanya dihitung saat tab itu terbuka.
 - Grafik: palet `.viz-root` di `app.css` (biru `#2a78d6`, oranye `#eb6834`), sudah dicek untuk buta warna dan kontras 3:1.
-- Tema: terang saja. Alasan: dashboard dipakai sesekali untuk mengurus undangan, dan grafik baru divalidasi di latar terang. Belum ada toggle tema, jadi tidak boleh ada toggle setengah jadi (R-34).
-- Ritme seragam disengaja: halaman admin harus bisa ditebak.
+- Tema: terang saja. Belum ada toggle tema, jadi tidak boleh ada toggle setengah jadi (R-34).
+- Gerak: hanya transisi hover dan kemiringan kartu; mati saat `prefers-reduced-motion`.
+- Email notifikasi (`resources/views/vendor/mail/html/themes/default.css`): palet yang sama, kartu putih bergaris tinta 2px tanpa bayangan (kebanyakan aplikasi email membuangnya), garis putus-putus merah muda, tombol pil mawar. Judul Georgia sebagai pengganti Fraunces, karena font web tidak andal di email.
 
 ## 3. Undangan publik (template)
 
@@ -90,6 +102,10 @@ Aturan bersama di `resources/css/invitation.css`.
 
 Aturan bersama semua template:
 
+- Elemen milik Invitefully (bukan bagian template) memakai gaya aplikasi, bukan tema template:
+  - Label "Dibuat dengan Invitefully" (`invitation.partials.made-with`, `.inv-made-with`): satu pil bergaris putus-putus dengan hati untuk semua desain. Warnanya `currentColor`, jadi mengikuti teks template dan kontrasnya ikut teks itu; Botanical Cream memakai warna teks penuh karena warna pudarnya hanya 3,9:1. Hanya di paket yang menampilkan branding.
+  - Bar pratinjau template (`.inv-preview-bar`): krem bergaris putus-putus, tombol pil, tanpa blur. Tetap 40px karena Mocha Glass menyisakan ruang untuknya.
+  - Halaman kedaluwarsa dan offline (`invitation.partials.notice-page`): amplop bersegel di atas krem, seperti penutup landing page.
 - Mobile-first. Tamu membuka dari WhatsApp di ponsel. Di desktop, undangan tampil sebagai kolom selebar ponsel (sekitar 430-440px) dengan panel foto di sampingnya.
 - Tema tetap per template, tanpa toggle terang/gelap. Alasan (R-21): warna adalah bagian dari desain undangan yang dipilih pasangan.
 - Semua animasi (`inv-ornament-*`, `inv-bg-*`, `inv-music-spin`, animasi bagian `fade-up`) wajib mati saat `prefers-reduced-motion`.

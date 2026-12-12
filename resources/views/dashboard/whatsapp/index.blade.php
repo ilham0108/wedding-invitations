@@ -20,7 +20,7 @@
             </form>
         </x-slot:actions>
 
-        <div class="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white px-5 py-4">
+        <div class="mb-8 flex flex-wrap items-center gap-3 rounded-3xl border-2 border-ink bg-white px-5 py-4 shadow-[4px_4px_0_#3a2a2e]">
             <span @class(['flex h-10 w-10 items-center justify-center rounded-full', 'bg-emerald-50 text-emerald-600' => $ownConnection, 'bg-paper text-muted' => ! $ownConnection])>
                 <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i>
             </span>

@@ -1,7 +1,7 @@
 {{-- Admin home: what needs acting on first, then the figures, then who joined and what changed. --}}
 <x-layouts.app area="admin" :title="__('Admin Dashboard')">
-    <section aria-labelledby="attention-heading" class="rounded-xl border border-line bg-white">
-        <h2 id="attention-heading" class="border-b border-line px-6 py-4 text-sm font-semibold text-ink">{{ __('Needs your attention') }}</h2>
+    <section aria-labelledby="attention-heading" class="rounded-[28px] border-2 border-ink bg-white shadow-[5px_5px_0_#3a2a2e]">
+        <h2 id="attention-heading" class="border-b-[1.5px] border-dashed border-line px-6 py-4 font-hand text-[1.75rem] leading-tight text-accent-hover">{{ __('Needs your attention') }}</h2>
         @if ($attention === [])
             <p class="px-6 py-5 text-sm text-ink-soft">
                 <i class="fa-solid fa-check mr-2 text-sage" aria-hidden="true"></i>{{ __('Nothing is waiting for you: no unpaid orders, suspended accounts or draft templates.') }}

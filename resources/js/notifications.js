@@ -25,10 +25,10 @@ const Toast = Swal.mixin({
     timer: 5000,
     timerProgressBar: true,
     customClass: {
-        popup: '!rounded-xl !border !border-line !shadow-soft !font-sans',
-        title: '!text-sm !font-medium !text-ink',
+        popup: '!rounded-2xl !border-2 !border-ink !shadow-[4px_4px_0_#3a2a2e] !font-sans',
+        title: '!text-sm !font-semibold !text-ink',
         closeButton: '!text-muted hover:!text-ink',
-        timerProgressBar: '!bg-sage/40',
+        timerProgressBar: '!bg-accent/40',
     },
     didOpen: (toast) => {
         toast.addEventListener('mouseenter', Swal.stopTimer);
@@ -65,13 +65,13 @@ export async function confirmDialog(message, { danger = true, confirmText = null
         cancelButtonText: t.cancel || 'Cancel',
         buttonsStyling: false,
         customClass: {
-            popup: '!rounded-xl !font-sans',
+            popup: '!rounded-[28px] !border-2 !border-ink !shadow-[6px_6px_0_#3a2a2e] !font-sans',
             htmlContainer: '!text-base !text-ink',
             actions: '!gap-2',
             confirmButton: danger
-                ? 'inline-flex h-10 items-center rounded-lg bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2'
-                : 'inline-flex h-10 items-center rounded-lg bg-ink px-4 text-sm font-medium text-white hover:bg-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2',
-            cancelButton: 'inline-flex h-10 items-center rounded-lg border border-line bg-white px-4 text-sm font-medium text-ink hover:border-ink/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2',
+                ? 'inline-flex h-11 items-center rounded-full bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2'
+                : 'inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-white shadow-[0_3px_0_#8e3a46] hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
+            cancelButton: 'inline-flex h-11 items-center rounded-full border-2 border-ink bg-white px-5 text-sm font-semibold text-ink hover:bg-accent-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
         },
     });
 

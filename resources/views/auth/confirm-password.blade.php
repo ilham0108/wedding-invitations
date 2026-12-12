@@ -6,6 +6,6 @@
             <x-ui.input name="password" type="password" required autocomplete="current-password" />
         </x-ui.field>
 
-        <x-ui.button class="w-full">{{ __('Confirm') }}</x-ui.button>
+        <x-ui.button variant="accent" size="lg" class="w-full">{{ __('Confirm') }}</x-ui.button>
     </form>
 </x-layouts.auth>

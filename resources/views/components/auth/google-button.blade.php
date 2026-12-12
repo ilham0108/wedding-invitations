@@ -2,7 +2,7 @@
 
 {{-- Google sign-in with the "or" divider above the email form; rendered only when Google credentials are configured. --}}
 <div class="mb-6 space-y-6">
-    <x-ui.button variant="secondary" :href="route('auth.google.redirect')" class="w-full">
+    <x-ui.button variant="secondary" size="lg" :href="route('auth.google.redirect')" class="w-full">
         <svg class="h-4 w-4" viewBox="0 0 48 48" aria-hidden="true">
             <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
             <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
@@ -12,9 +12,9 @@
         {{ $label }}
     </x-ui.button>
 
-    <div class="flex items-center gap-3 text-xs uppercase tracking-wide text-muted">
-        <span class="h-px flex-1 bg-line"></span>
+    <div class="mk-hand flex items-center gap-3 text-2xl text-mk-rose-dark">
+        <span class="h-0 flex-1 border-t-[1.5px] border-dashed border-mk-line"></span>
         {{ __('or') }}
-        <span class="h-px flex-1 bg-line"></span>
+        <span class="h-0 flex-1 border-t-[1.5px] border-dashed border-mk-line"></span>
     </div>
 </div>

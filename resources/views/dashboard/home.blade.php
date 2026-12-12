@@ -1,15 +1,11 @@
-<x-layouts.app area="dashboard" :title="__('Welcome, :name', ['name' => $user->name])">
-    <x-slot:subtitle>
-        <p class="mt-1 text-sm text-muted">{{ __('This is your invitation studio.') }}</p>
-    </x-slot:subtitle>
-
+<x-layouts.app area="dashboard" :eyebrow="__('hi, :name!', ['name' => str($user->name)->before(' ')])" :title="__('Your invitation studio')">
     <x-slot:actions>
         <x-ui.button :href="route('dashboard.invitations.create')" variant="accent" icon="fa-solid fa-plus">{{ __('Create Invitation') }}</x-ui.button>
     </x-slot:actions>
 
     {{-- Figures appear once there is something to count; before that the empty state below says what to do. --}}
     @if ($stats['invitations'] > 0)
-        <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div class="mb-10 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
             <x-ui.stat-card :label="__('Total Invitations')" :value="Number::format($stats['invitations'])" :href="route('dashboard.invitations.index')" />
             <x-ui.stat-card :label="__('Published Invitations')" :value="Number::format($stats['published'])" :href="route('dashboard.invitations.index')" />
             <x-ui.stat-card :label="__('Total Guests')" :value="Number::format($stats['guests'])" :href="route('dashboard.guests.index')" />
@@ -25,9 +21,9 @@
                 </x-slot:action>
             </x-ui.empty-state>
         @else
-            <ul class="divide-y divide-line">
+            <ul class="divide-y-[1.5px] divide-dashed divide-line">
                 @foreach ($recentInvitations as $invitation)
-                    <li class="flex flex-wrap items-center gap-3 px-6 py-4">
+                    <li class="flex flex-wrap items-center gap-3 border-dashed px-6 py-4">
                         <div class="min-w-0 flex-1">
                             <p class="truncate font-medium text-ink">{{ $invitation->title }}</p>
                             <p class="text-xs text-muted">{{ $invitation->template->name }} · {{ __('Updated :time', ['time' => $invitation->updated_at->diffForHumans()]) }}</p>

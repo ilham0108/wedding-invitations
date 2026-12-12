@@ -27,7 +27,7 @@
         : null;
 
     // 44px targets on phones (R-03), 36px from sm up where a pointer is likely.
-    $base = 'inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm tabular-nums transition sm:h-9 sm:min-w-9 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2';
+    $base = 'inline-flex h-11 min-w-11 items-center justify-center rounded-full px-2 text-sm tabular-nums transition sm:h-9 sm:min-w-9 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2';
     $idle = $base.' cursor-pointer text-ink-soft hover:bg-sage-soft hover:text-ink active:bg-sage-soft/70 disabled:cursor-wait disabled:opacity-60';
     $active = $base.' bg-sage font-semibold text-white';
     $disabled = $base.' cursor-not-allowed text-muted/40';

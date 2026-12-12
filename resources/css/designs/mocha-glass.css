@@ -1203,7 +1203,6 @@ body:has(.inv-preview-bar) .mg-home { min-height: calc(100svh - 40px - 40px); }
     opacity: 0.7;
 }
 
-.mg-branding a { text-decoration: underline; }
 
 /* Classic sections inside a glass card: drop their own page padding and solid cards. */
 .mg-classic .inv-container { padding: 0; }

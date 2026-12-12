@@ -26,8 +26,6 @@
 
 <x-layouts.base :title="$title" body-class="bg-mk-cream font-mk-sans text-mk-ink">
     <x-slot:head>
-        {{-- Fraunces is self-hosted in app.css (its soft axes); Figtree and Caveat come from the font CDN. --}}
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|caveat:700&display=swap" rel="stylesheet">
         @if ($description)
             <meta name="description" content="{{ $description }}">
             <meta property="og:description" content="{{ $description }}">

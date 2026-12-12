@@ -15,6 +15,6 @@
             <x-ui.input name="password_confirmation" type="password" required autocomplete="new-password" />
         </x-ui.field>
 
-        <x-ui.button class="w-full">{{ __('Reset password') }}</x-ui.button>
+        <x-ui.button variant="accent" size="lg" class="w-full">{{ __('Reset password') }}</x-ui.button>
     </form>
 </x-layouts.auth>

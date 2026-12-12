@@ -6,7 +6,7 @@
     </div>
 
     <div x-cloak x-show="open" x-transition.origin.top
-        class="absolute z-40 mt-2 {{ $width }} {{ $align === 'left' ? 'left-0' : 'right-0' }} rounded-xl border border-line bg-white py-1.5 shadow-soft">
+        class="absolute z-40 mt-2 {{ $width }} {{ $align === 'left' ? 'left-0' : 'right-0' }} rounded-2xl border-2 border-ink bg-white py-1.5 shadow-[4px_4px_0_#3a2a2e]">
         {{ $slot }}
     </div>
 </div>

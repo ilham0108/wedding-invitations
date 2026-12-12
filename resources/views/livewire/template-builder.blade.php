@@ -43,7 +43,7 @@
     x-on:template-preview-refresh.window="refresh()"
     x-on:builder-section-selected.window="window.previewFrame.scrollTo($refs.frame, $event.detail.anchor)"
     x-on:template-draft-updated.window="$event.detail.patched || refresh()"
-    class="flex h-[calc(100svh-4rem)] flex-col overflow-clip">
+    class="flex h-[calc(100svh-4.25rem)] flex-col overflow-clip">
 
     {{-- Toolbar --}}
     <div class="flex flex-wrap items-center gap-3 border-b border-line bg-white px-4 py-3">

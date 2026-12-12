@@ -15,10 +15,10 @@
     @if (count($variants) > 1)
         <div>
             <p class="mb-2 text-sm font-medium text-ink">{{ __('Layout') }}</p>
-            <div class="flex rounded-lg border border-line p-0.5">
+            <div class="flex rounded-full border-2 border-ink bg-white p-0.5">
                 @foreach ($variants as $option)
                     <button type="button" wire:click="$set('variant', '{{ $option }}')"
-                        @class(['flex-1 rounded-md px-2 py-1.5 text-xs capitalize', 'bg-ink text-white' => $variant === $option, 'text-ink-soft hover:bg-paper' => $variant !== $option])>{{ __(str_replace('-', ' ', $option)) }}</button>
+                        @class(['min-h-9 flex-1 rounded-full px-2 text-xs font-semibold capitalize', 'bg-ink text-white' => $variant === $option, 'text-ink-soft hover:bg-accent-soft' => $variant !== $option]) aria-pressed="{{ $variant === $option ? 'true' : 'false' }}">{{ __(str_replace('-', ' ', $option)) }}</button>
                 @endforeach
             </div>
         </div>

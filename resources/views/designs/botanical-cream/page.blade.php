@@ -88,7 +88,7 @@
 
             {{-- Plan branding only (free plans); invitations without branding end with their last section. --}}
             @if ($showBranding)
-                <p class="bc-branding" data-inv-branding>{{ __('Made with') }} <i class="fa-solid fa-heart" aria-hidden="true"></i> <a href="{{ route('home') }}">{{ config('app.name') }}</a></p>
+                <p class="bc-branding" data-inv-branding>@include('invitation.partials.made-with')</p>
             @endif
         </main>
 

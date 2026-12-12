@@ -15,21 +15,21 @@
         </x-ui.field>
 
         <div class="flex items-center justify-between">
-            <label for="remember" class="inline-flex items-center gap-2 text-sm text-ink-soft">
-                <input id="remember" type="checkbox" name="remember" class="rounded border-line text-sage focus:ring-sage">
+            <label for="remember" class="inline-flex min-h-11 items-center gap-2.5 text-sm text-mk-soft">
+                <input id="remember" type="checkbox" name="remember" class="h-5 w-5 rounded border-2 border-[#b3838a] text-mk-rose focus:ring-mk-rose">
                 {{ __('Remember me') }}
             </label>
 
-            <a href="{{ route('password.request') }}" class="text-sm font-medium text-sage hover:text-ink">{{ __('Forgot password?') }}</a>
+            <a href="{{ route('password.request') }}" class="rounded text-sm font-semibold text-mk-rose-dark underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-mk-rose">{{ __('Forgot password?') }}</a>
         </div>
 
-        <x-ui.button class="w-full">{{ __('Log in') }}</x-ui.button>
+        <x-ui.button variant="accent" size="lg" class="w-full">{{ __('Log in') }}</x-ui.button>
     </form>
 
     <x-slot:footer>
-        <p class="mt-6 text-sm text-muted">
+        <p class="text-[15px] text-mk-soft">
             {{ __("Don't have an account?") }}
-            <a href="{{ route('register') }}" class="font-medium text-ink hover:underline">{{ __('Create one') }}</a>
+            <a href="{{ route('register') }}" class="rounded font-semibold text-mk-rose-dark underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-mk-rose">{{ __('Create one') }}</a>
         </p>
     </x-slot:footer>
 </x-layouts.auth>

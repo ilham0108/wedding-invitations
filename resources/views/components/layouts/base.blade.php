@@ -14,7 +14,8 @@
     <x-favicon />
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=dm-sans:400,500,600|playfair-display:400,500,600&display=swap" rel="stylesheet">
+    {{-- Figtree and Caveat; Fraunces is self-hosted in app.css for its soft axes. --}}
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|caveat:700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
 
     @livewireStyles

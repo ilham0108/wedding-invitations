@@ -1,8 +1,9 @@
 /*
 | Invitefully email theme. Laravel inlines these rules into every element, because many email apps drop <style>.
-| Colors are the dashboard palette (DESIGN.md): ink text, paper background, white card, line borders, the
-| terracotta accent for the one action (white text 5.1:1) and sage for links. Fonts: Georgia for the heading
-| (closest web-safe match to Playfair Display), system sans-serif for the text.
+| Colors are the app palette (DESIGN.md sections 1-2): plum ink text on warm cream, a white card with an ink
+| outline like the app's sticker cards (no shadow: most email apps drop it), dashed rose dividers, the rose accent
+| for the one action (white text 5.9:1) and dark rose links (7.6:1 on cream). Fonts: Georgia for the heading
+| (closest web-safe match to Fraunces), system sans-serif for the text; web fonts are unreliable in email.
 */
 
 /* Base */
@@ -16,8 +17,8 @@ body *:not(html):not(style):not(br):not(tr):not(code) {
 
 body {
     -webkit-text-size-adjust: none;
-    background-color: #f6f4ef;
-    color: #3a4a46;
+    background-color: #fbf6ef;
+    color: #5a464a;
     height: 100%;
     line-height: 1.6;
     margin: 0;
@@ -34,7 +35,7 @@ blockquote {
 }
 
 a {
-    color: #365149;
+    color: #8e3a46;
     text-decoration: underline;
 }
 
@@ -45,7 +46,7 @@ a img {
 /* Typography */
 
 h1 {
-    color: #1f2d2a;
+    color: #3a2a2e;
     font-family: Georgia, 'Times New Roman', serif !important;
     font-size: 24px;
     font-weight: normal;
@@ -56,7 +57,7 @@ h1 {
 }
 
 h2 {
-    color: #1f2d2a;
+    color: #3a2a2e;
     font-size: 17px;
     font-weight: bold;
     margin-top: 0;
@@ -64,7 +65,7 @@ h2 {
 }
 
 h3 {
-    color: #1f2d2a;
+    color: #3a2a2e;
     font-size: 15px;
     font-weight: bold;
     margin-top: 0;
@@ -93,7 +94,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f6f4ef;
+    background-color: #fbf6ef;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -134,9 +135,9 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f6f4ef;
-    border-bottom: 1px solid #f6f4ef;
-    border-top: 1px solid #f6f4ef;
+    background-color: #fbf6ef;
+    border-bottom: 1px solid #fbf6ef;
+    border-top: 1px solid #fbf6ef;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -147,8 +148,8 @@ img {
     -premailer-cellspacing: 0;
     -premailer-width: 570px;
     background-color: #ffffff;
-    border: 1px solid #e5e2da;
-    border-radius: 12px;
+    border: 2px solid #3a2a2e;
+    border-radius: 24px;
     margin: 0 auto;
     padding: 0;
     width: 570px;
@@ -161,13 +162,13 @@ img {
 /* Subcopy: the plain link under the button */
 
 .subcopy {
-    border-top: 1px solid #e5e2da;
+    border-top: 1.5px dashed #ecc9c2;
     margin-top: 24px;
     padding-top: 24px;
 }
 
 .subcopy p {
-    color: #5e6d67;
+    color: #725f63;
     font-size: 13px;
     line-height: 1.5;
 }
@@ -185,14 +186,14 @@ img {
 }
 
 .footer p {
-    color: #5e6d67;
+    color: #725f63;
     font-size: 12px;
     line-height: 1.6;
     text-align: center;
 }
 
 .footer a {
-    color: #365149;
+    color: #8e3a46;
     text-decoration: underline;
 }
 
@@ -207,14 +208,14 @@ img {
 }
 
 .table th {
-    border-bottom: 1px solid #e5e2da;
-    color: #1f2d2a;
+    border-bottom: 1.5px dashed #ecc9c2;
+    color: #3a2a2e;
     margin: 0;
     padding-bottom: 8px;
 }
 
 .table td {
-    color: #3a4a46;
+    color: #5a464a;
     font-size: 15px;
     line-height: 1.6;
     margin: 0;
@@ -245,7 +246,7 @@ img {
 
 .button {
     -webkit-text-size-adjust: none;
-    border-radius: 8px;
+    border-radius: 999px;
     color: #ffffff !important;
     display: inline-block;
     font-size: 16px;
@@ -257,20 +258,20 @@ img {
 /* The padding sits in borders of the button color, so Outlook (which ignores padding on links) keeps the size. */
 .button-blue,
 .button-primary {
-    background-color: #ae543d;
-    border-bottom: 13px solid #ae543d;
-    border-left: 28px solid #ae543d;
-    border-right: 28px solid #ae543d;
-    border-top: 13px solid #ae543d;
+    background-color: #b04a57;
+    border-bottom: 13px solid #b04a57;
+    border-left: 28px solid #b04a57;
+    border-right: 28px solid #b04a57;
+    border-top: 13px solid #b04a57;
 }
 
 .button-green,
 .button-success {
-    background-color: #365149;
-    border-bottom: 13px solid #365149;
-    border-left: 28px solid #365149;
-    border-right: 28px solid #365149;
-    border-top: 13px solid #365149;
+    background-color: #8e3a46;
+    border-bottom: 13px solid #5f7050;
+    border-left: 28px solid #5f7050;
+    border-right: 28px solid #5f7050;
+    border-top: 13px solid #5f7050;
 }
 
 .button-red,
@@ -284,19 +285,22 @@ img {
 
 /* Panels */
 
+/* A blush note with a dashed edge, like the dashboard's soft cards. */
 .panel {
-    border-left: 4px solid #365149;
+    border: 2px dashed #ecaaa7;
+    border-radius: 16px;
     margin: 24px 0;
 }
 
 .panel-content {
-    background-color: #f6f4ef;
-    color: #3a4a46;
+    background-color: #fbe3df;
+    border-radius: 14px;
+    color: #5a464a;
     padding: 16px;
 }
 
 .panel-content p {
-    color: #3a4a46;
+    color: #5a464a;
 }
 
 .panel-item {

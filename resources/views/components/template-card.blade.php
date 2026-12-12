@@ -14,7 +14,7 @@
         <p class="mt-1 text-[13px] text-mk-soft">{{ $template->category->name }} · {{ $template->is_premium ? __('Premium') : __('Free') }}</p>
     </div>
 @else
-<article {{ $attributes->class('group overflow-hidden rounded-xl border border-line bg-white shadow-soft transition hover:border-ink/20') }}>
+<article {{ $attributes->class('group overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-[4px_4px_0_#3a2a2e] transition hover:-translate-y-1 motion-reduce:hover:translate-y-0') }}>
     <div class="relative aspect-[9/14]">
         @include('components.template-card-cover', $frame)
         <a href="{{ route('templates.preview', $template) }}" target="_blank" rel="noopener" aria-label="{{ __('Preview') }}: {{ $template->name }}" class="absolute inset-0 flex items-start justify-center pt-4">

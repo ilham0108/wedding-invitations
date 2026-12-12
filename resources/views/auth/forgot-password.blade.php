@@ -6,10 +6,10 @@
             <x-ui.input name="email" type="email" required autofocus />
         </x-ui.field>
 
-        <x-ui.button class="w-full">{{ __('Email reset link') }}</x-ui.button>
+        <x-ui.button variant="accent" size="lg" class="w-full">{{ __('Email reset link') }}</x-ui.button>
     </form>
 
     <x-slot:footer>
-        <a href="{{ route('login') }}" class="mt-6 text-sm font-medium text-ink hover:underline">{{ __('Back to log in') }}</a>
+        <a href="{{ route('login') }}" class="rounded text-[15px] font-semibold text-mk-rose-dark underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-mk-rose">{{ __('Back to log in') }}</a>
     </x-slot:footer>
 </x-layouts.auth>

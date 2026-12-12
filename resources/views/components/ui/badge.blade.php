@@ -1,15 +1,16 @@
 @props(['variant' => 'neutral'])
 
 @php
+    // Pastel stickers; every text colour is 4.5:1 or more on its background.
     $variants = [
-        'neutral' => 'bg-paper text-ink-soft ring-line',
-        'success' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-        'warning' => 'bg-amber-50 text-amber-700 ring-amber-200',
-        'danger' => 'bg-red-50 text-red-700 ring-red-200',
-        'accent' => 'bg-accent-soft text-accent-hover ring-accent/20',
+        'neutral' => 'bg-[#f3ebdd] text-[#6b4e1f]',
+        'success' => 'bg-[#e7ecdf] text-[#3f4d33]',
+        'warning' => 'bg-amber-100 text-amber-800',
+        'danger' => 'bg-red-100 text-red-800',
+        'accent' => 'bg-accent-soft text-accent-hover',
     ];
 @endphp
 
-<span {{ $attributes->class('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset '.($variants[$variant] ?? $variants['neutral'])) }}>
+<span {{ $attributes->class('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold '.($variants[$variant] ?? $variants['neutral'])) }}>
     {{ $slot }}
 </span>

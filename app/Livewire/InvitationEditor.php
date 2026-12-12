@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Livewire\Concerns\ResolvesEditableInvitation;
 use App\Models\Invitation;
 use App\Services\FontRegistry;
+use App\Services\Invitation\InvitationRenderer;
 use App\Services\Invitation\InvitationService;
 use App\Services\Invitation\ThemeResolver;
 use App\Services\Subscription\SubscriptionLimitService;
@@ -137,7 +138,28 @@ class InvitationEditor extends Component
             'fontWeights' => app(FontRegistry::class)->themeWeights($this->theme),
             'themeOptions' => config('invitation.theme_options'),
             'timezones' => timezone_identifiers_list(),
+            // Only built while the Settings tab is open: it renders the invitation's share tags.
+            'sharePreview' => $this->panel === 'settings' ? $this->sharePreview($invitation) : null,
         ]);
+    }
+
+    /**
+     * What a chat app shows for the invitation link: the same title, description and picture as the public page's
+     * share tags (InvitationRenderer meta), with the fields being typed taking over as soon as they are filled.
+     *
+     * @return array{title: string, description: string, image: ?string, host: string}
+     */
+    private function sharePreview(Invitation $invitation): array
+    {
+        $meta = app(InvitationRenderer::class)->forInvitation($invitation, isPreview: true)->meta;
+        $publicUrl = route('invitations.public', $invitation->slug);
+
+        return [
+            'title' => filled($this->settings['meta_title'] ?? null) ? $this->settings['meta_title'] : ($this->settings['title'] ?: $meta['title']),
+            'description' => filled($this->settings['meta_description'] ?? null) ? $this->settings['meta_description'] : $meta['description'],
+            'image' => $meta['image'],
+            'host' => (string) parse_url($publicUrl, PHP_URL_HOST),
+        ];
     }
 
     /**

@@ -95,7 +95,7 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::before(fn (User $user, string $ability): ?bool => $user->hasPermission($ability) ? true : null);
 
-        // Footer and menu of the marketing site come from the admin CMS; an uploaded logo replaces the leaf wordmark.
+        // Footer and menu of the marketing site come from the admin CMS; an uploaded logo replaces the text wordmark.
         View::composer('components.layouts.marketing', function (ViewInstance $view): void {
             $content = $this->app->make(SiteContentService::class)->all();
             $hasTemplates = $this->app->make(TemplateCatalog::class)->publishedTemplates()->isNotEmpty();
@@ -116,6 +116,11 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
+        // The sign-in pages show the logo (uploaded or bundled), else the text wordmark.
+        View::composer('components.layouts.auth', function (ViewInstance $view): void {
+            $view->with('hasLogo', $this->app->make(LogoService::class)->url() !== null);
+        });
+
         View::composer('components.layouts.app', function (ViewInstance $view): void {
             $user = Auth::user();
 
@@ -130,10 +135,20 @@ class AppServiceProvider extends ServiceProvider
                     ->all()
                 : [];
 
+            // Sidebar card on the client dashboard: the plan in use and how many invitations it still allows.
+            $limits = $this->app->make(SubscriptionLimitService::class);
+            $plan = $user instanceof User ? $limits->plan($user) : null;
+
             $view->with([
                 'user' => $user,
                 'hasUnreadNotifications' => $notifications !== [],
                 'notifications' => $notifications,
+                'hasLogo' => $this->app->make(LogoService::class)->url() !== null,
+                'sidebarPlan' => $plan ? [
+                    'name' => $plan->name,
+                    'used' => $user->invitations()->count(),
+                    'limit' => $limits->limit($user, 'max_invitations'),
+                ] : null,
             ]);
         });
     }

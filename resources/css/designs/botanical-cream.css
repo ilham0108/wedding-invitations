@@ -1175,13 +1175,12 @@ body[data-inv-scroll='horizontal'] .bc-section:not(.bc-section--cover) { --inv-p
     position: relative;
     padding: 18px 24px 22px;
     background: var(--inv-bg);
-    color: var(--bc-muted);
+    /* Full text colour: the muted tone was ~3.9:1 at this small size, below AA. */
+    color: var(--inv-text);
     font-size: 0.78rem;
     text-align: center;
 }
 
-.bc-branding i { color: #c0504d; }
-.bc-branding a { text-decoration: underline; text-underline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
     .bc-scroll__mouse span,

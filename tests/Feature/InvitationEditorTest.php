@@ -111,6 +111,23 @@ class InvitationEditorTest extends TestCase
         $this->assertTrue($invitation->settings()->first()->allow_search_indexing);
     }
 
+    public function test_the_settings_tab_previews_the_shared_link(): void
+    {
+        $invitation = $this->createInvitation();
+
+        $component = Livewire::actingAs($invitation->user)
+            ->test(InvitationEditor::class, ['invitation' => $invitation])
+            ->assertDontSee('this is how it looks in WhatsApp')
+            ->set('panel', 'settings')
+            ->assertSee('this is how it looks in WhatsApp')
+            // Without a share title the preview uses the invitation title, as the public page's share tags do.
+            ->assertSee($invitation->title);
+
+        $component->set('settings.meta_title', 'Kabar bahagia Raka & Sinta')
+            ->set('settings.meta_description', 'Sabtu, 13 Februari 2027 di Bandung')
+            ->assertSeeInOrder(['Kabar bahagia Raka &amp; Sinta', 'Sabtu, 13 Februari 2027 di Bandung'], false);
+    }
+
     public function test_theme_and_settings_panels_render(): void
     {
         $invitation = $this->createInvitation();

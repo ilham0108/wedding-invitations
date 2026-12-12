@@ -110,7 +110,7 @@
             @endforelse
 
             @if ($showBranding)
-                <p class="mg-branding" data-inv-branding>{{ __('Made with') }} <a href="{{ route('home') }}">{{ config('app.name') }}</a></p>
+                <p class="mg-branding" data-inv-branding>@include('invitation.partials.made-with')</p>
             @endif
         </div>
     </main>

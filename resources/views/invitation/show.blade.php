@@ -1,14 +1,15 @@
 <x-layouts.invitation :invitation="$invitation" :static="$static ?? false">
     @isset($previewLabel)
         {{-- Exactly 40px tall: invitation.css shortens screen-tall sections by that much while it shows. --}}
-        <div class="inv-preview-bar sticky top-0 z-[200] flex h-10 items-center justify-between gap-3 bg-black/80 px-4 text-xs text-white backdrop-blur">
-            <span class="truncate"><i class="fa-regular fa-eye mr-1" aria-hidden="true"></i>{{ $previewLabel }}</span>
-            <span class="flex shrink-0 gap-3">
+        {{-- Invitefully's own bar, not the template's: cream with the dashed line of the app. Stays 40px tall (designs such as Mocha Glass leave room for it). --}}
+        <div class="inv-preview-bar sticky top-0 z-[200] flex h-10 items-center justify-between gap-3 border-b-2 border-dashed border-mk-line bg-mk-cream px-3 font-sans text-xs text-mk-ink">
+            <span class="truncate font-semibold"><i class="fa-regular fa-eye mr-1.5 text-mk-rose-dark" aria-hidden="true"></i>{{ $previewLabel }}</span>
+            <span class="flex shrink-0 gap-2">
                 @isset($backUrl)
-                    <a href="{{ $backUrl }}" class="underline underline-offset-2">{{ __('Back to editor') }}</a>
+                    <a href="{{ $backUrl }}" class="inline-flex h-7 items-center rounded-full border-2 border-mk-ink bg-white px-3 font-semibold hover:bg-mk-blush">{{ __('Back to editor') }}</a>
                 @endisset
                 @isset($useTemplateUrl)
-                    <a href="{{ $useTemplateUrl }}" class="rounded-full bg-white px-3 py-1 font-medium text-black">{{ __('Use Template') }}</a>
+                    <a href="{{ $useTemplateUrl }}" class="inline-flex h-7 items-center rounded-full bg-mk-rose px-3 font-semibold text-white shadow-[0_2px_0_#8e3a46] hover:bg-mk-rose-dark">{{ __('Use Template') }}</a>
                 @endisset
             </span>
         </div>
@@ -40,7 +41,7 @@
                 @if (($showBranding ?? true) || $credits !== [])
                     <footer class="space-y-1 py-8 text-center text-xs inv-muted" data-inv-branding>
                         @if ($showBranding ?? true)
-                            <p>{{ __('Made with') }} <a href="{{ route('home') }}" class="underline underline-offset-2">{{ config('app.name') }}</a></p>
+                            <p>@include('invitation.partials.made-with')</p>
                         @endif
                         {{-- Required by the license of the design's stock images, so it stays on every plan. --}}
                         @if ($credits !== [])

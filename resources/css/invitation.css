@@ -2199,3 +2199,36 @@ body[data-inv-texture]:not([data-inv-texture='none']) .inv-section--primary,
 body[data-inv-texture]:not([data-inv-texture='none']) .inv-card {
     background-image: var(--inv-texture);
 }
+
+/*
+| "Made with Invitefully" (invitation.partials.made-with): one dashed pill for every design. currentColor keeps it
+| in the theme's text colour, so it never needs its own contrast check per template.
+*/
+.inv-made-with {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2rem;
+    padding: 0.3rem 0.9rem;
+    border: 1.5px dashed currentColor;
+    border-radius: 999px;
+    color: inherit;
+    font-size: 0.75rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.inv-made-with svg {
+    width: 0.8rem;
+    height: 0.8rem;
+    fill: currentColor;
+}
+
+.inv-made-with:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.inv-made-with:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}

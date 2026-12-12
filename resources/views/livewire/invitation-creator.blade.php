@@ -22,7 +22,7 @@
         <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             @foreach ($eventTypes as $type)
                 <button type="button" wire:click="selectEventType('{{ $type->value }}')"
-                    class="flex flex-col items-center gap-3 rounded-xl border border-line bg-white px-4 py-6 text-sm font-medium text-ink shadow-soft transition hover:border-ink/30">
+                    class="flex flex-col items-center gap-3 rounded-3xl border-2 border-ink bg-white px-4 py-6 text-sm font-semibold text-ink shadow-[4px_4px_0_#3a2a2e] transition hover:bg-accent-soft">
                     <span class="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent"><i class="{{ $type->icon() }}" aria-hidden="true"></i></span>
                     {{ __($type->label()) }}
                 </button>
