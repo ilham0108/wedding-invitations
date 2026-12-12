@@ -600,6 +600,14 @@ body[data-inv-scroll='vertical'] [data-inv-pages]:has([data-inv-anim='fade-left'
 .inv-section--screen > .inv-section-body { width: 100%; }
 
 /*
+| The preview bar (template and editor previews, invitation.show) sticks 40px at the top and takes that room. Screen-tall
+| cards, sections and the classic cover are made 40px shorter there, so what sits at their bottom edge (a garden, a
+| house, the open button) stays on the first screen instead of being pushed below it. Guests never see the bar.
+*/
+body:has(.inv-preview-bar) { --inv-screen-height: calc(100svh - 40px); }
+body:has(.inv-preview-bar) .inv-cover.min-h-svh { min-height: var(--inv-screen-height); }
+
+/*
 | Font sizes: the theme's base (body data-inv-heading-scale / data-inv-text-scale, Theme tab) times the
 | section's own adjustment (inv-heading-size--* / inv-text-size--*, Section panel). Scaled with zoom on the
 | text elements only, so photos, cards and spacing keep their size. Elements that contain other scaled
@@ -1034,7 +1042,7 @@ body [data-inv-heading-color] :is(
 
 /*
 | Date ribbon (cover "date_style" = ribbon, invitation.partials.cover-date-ribbon): an arched band with notched tails
-| folding behind it, in the theme's primary color and surface; the date sits on the band, following its arch.
+| folding behind it, in the theme's primary color and surface; the date is set on the band's centre line inside the drawing, so it stays centred and follows the arch.
 */
 .inv-date-ribbon {
     position: relative;
@@ -1049,18 +1057,9 @@ body [data-inv-heading-color] :is(
 .inv-date-ribbon__band { fill: var(--inv-surface); stroke: var(--inv-primary); stroke-width: 2.4; stroke-linejoin: round; }
 
 .inv-date-ribbon__text {
-    position: absolute;
-    inset: 22% 14% 18%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    color: var(--inv-text);
+    fill: var(--inv-text);
     font-family: var(--inv-font-heading);
-    font-size: 1.45rem;
-    line-height: 1;
     letter-spacing: 0.04em;
-    white-space: nowrap;
 }
 
 .inv-cover-guest--left { text-align: left; }

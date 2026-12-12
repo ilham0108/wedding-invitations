@@ -72,6 +72,71 @@ class InvitationCreationTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'invitation.created', 'auditable_id' => $invitation->id]);
     }
 
+    public function test_the_couple_names_fill_the_template_in_the_chosen_order(): void
+    {
+        $user = User::factory()->client()->create();
+        InvitationTemplate::factory()
+            ->for(TemplateCategory::factory()->state(['slug' => 'wedding', 'name' => 'Wedding']), 'category')
+            ->create([
+                'slug' => 'doodle', 'schema' => ['sections' => ['cover', 'greeting', 'couple', 'countdown', 'closing']],
+                'default_configuration' => ['cover' => ['title' => 'Romeo & Juliet', 'subtitle' => 'The Wedding of'], 'greeting' => ['names' => 'Romeo & Juliet']],
+            ]);
+
+        Livewire::actingAs($user)
+            ->test(InvitationCreator::class)
+            ->call('selectEventType', 'wedding')
+            ->call('selectTemplate', 'doodle')
+            ->assertSee(__('Groom\'s name'))
+            ->set('title', 'Gissel & Bayu')
+            ->set('groomName', ' Bayu Putra ')
+            ->set('brideName', 'Gissel Aulia')
+            ->set('nameOrder', 'bride')
+            ->set('eventDate', '2026-10-30')
+            ->call('create')
+            ->assertHasNoErrors();
+
+        $sections = Invitation::query()->sole()->sections->keyBy('type');
+
+        // The title (short names) goes on the cover and the closing; the template's own subtitle stays.
+        $this->assertSame('Gissel & Bayu', $sections['cover']->configuration['title']);
+        $this->assertSame('The Wedding of', $sections['cover']->configuration['subtitle']);
+        $this->assertSame('Gissel & Bayu', $sections['closing']->configuration['signature']);
+        // The greeting follows the cover title instead of the template's sample couple.
+        $this->assertSame('', $sections['greeting']->configuration['names']);
+        // The full names fill the couple section.
+        $this->assertSame(['Gissel Aulia', 'Bayu Putra'], array_column($sections['couple']->configuration['people'], 'name'));
+        $this->assertSame([__('The bride'), __('The groom')], array_column($sections['couple']->configuration['people'], 'role'));
+        $this->assertSame(['left', 'right'], array_column($sections['couple']->configuration['people'], 'photo_side'));
+    }
+
+    public function test_without_both_names_or_for_other_events_the_template_keeps_its_own_couple(): void
+    {
+        $user = User::factory()->client()->create();
+        InvitationTemplate::factory()
+            ->for(TemplateCategory::factory()->state(['slug' => 'wedding', 'name' => 'Wedding']), 'category')
+            ->create([
+                'slug' => 'doodle', 'schema' => ['sections' => ['cover', 'couple', 'closing']],
+                'default_configuration' => ['couple' => ['people' => [['name' => 'Template person']]], 'closing' => ['signature' => 'Template signature']],
+            ]);
+
+        Livewire::actingAs($user)
+            ->test(InvitationCreator::class)
+            ->call('selectEventType', 'wedding')
+            ->call('selectTemplate', 'doodle')
+            ->set('title', 'Bayu & Gissel')
+            ->set('groomName', 'Bayu')
+            ->call('create')
+            ->assertHasNoErrors();
+
+        $sections = Invitation::query()->sole()->sections->keyBy('type');
+        $this->assertSame('Bayu & Gissel', $sections['cover']->configuration['title']);
+        $this->assertSame('Template person', $sections['couple']->configuration['people'][0]['name']);
+        $this->assertSame('Template signature', $sections['closing']->configuration['signature']);
+
+        // A birthday asks for no couple.
+        $this->assertFalse(Livewire::actingAs($user)->test(InvitationCreator::class)->set('eventType', 'birthday')->instance()->asksForCouple());
+    }
+
     public function test_preselected_template_skips_to_details_step(): void
     {
         $this->weddingTemplate();

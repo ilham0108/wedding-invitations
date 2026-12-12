@@ -591,6 +591,8 @@ return [
         'max_library_upload_kb' => 12288,
         // Latest second a song may start at.
         'max_start_at' => 600,
+        // How many seconds of the song play from "start_at" (the part chosen on the editor's timeline); 0 = to the end.
+        'clip_lengths' => [0, 15, 30, 60],
     ],
 
     /*

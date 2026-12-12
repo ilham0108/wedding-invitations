@@ -20,7 +20,7 @@ class InvitationMusic extends Component
 {
     use Notifies, ResolvesEditableInvitation, WithFileUploads;
 
-    /** @var array{enabled: bool, source: string, track: ?string, upload: ?string, start_at: int, loop: bool} */
+    /** @var array{enabled: bool, source: string, track: ?string, upload: ?string, start_at: int, clip: int, loop: bool} */
     public array $music = [];
 
     public ?TemporaryUploadedFile $song = null;
@@ -45,6 +45,15 @@ class InvitationMusic extends Component
             'start_at' => (int) ($this->music['start_at'] ?? 0),
             'loop' => (bool) ($this->music['loop'] ?? true),
         ]);
+    }
+
+    /**
+     * The part of the song that plays, from the editor's timeline: where it starts and how long it lasts
+     * (0 = to the end). Out-of-range values are brought into range by MusicService::normalize().
+     */
+    public function setClip(int $startAt, int $clip, MusicService $music): void
+    {
+        $this->save($music, [...$music->normalize($this->invitation()->settings?->music), 'start_at' => $startAt, 'clip' => $clip]);
     }
 
     public function chooseTrack(string $trackUlid, MusicService $music, SubscriptionLimitService $limits): void
@@ -94,6 +103,10 @@ class InvitationMusic extends Component
             'upload' => $music->upload($invitation, $this->music['upload']),
             'maxUploadMb' => (int) round(config('invitation.music.max_upload_kb') / 1024),
             'maxStartAt' => (int) config('invitation.music.max_start_at'),
+            'clipLengths' => config('invitation.music.clip_lengths'),
+            'songUrl' => $this->music['source'] === 'upload'
+                ? $music->upload($invitation, $this->music['upload'])?->url()
+                : MusicTrack::query()->where('ulid', $this->music['track'])->first()?->url(),
         ]);
     }
 

@@ -251,8 +251,37 @@ function select(doc, box, labels) {
  * handle to turn it. Moves and scales go to actions.place(index, x, y, width), turns to
  * actions.update(index, 'rotate', degrees). A click without moving selects it.
  */
+/**
+ * The ornament being edited under the pointer. Its handles win; otherwise every editable ornament at that
+ * point counts, also those behind the content ("back" layer, covered by the section text and photos) and
+ * those under a bigger ornament. The smallest is taken, so a small heart on a large garden picture can still
+ * be grabbed, and the big picture by its uncovered part.
+ */
+function ornamentAt(event) {
+    const direct = event.target.closest?.(`.${TARGET_CLASS} .inv-ornament`);
+
+    if (direct && (event.target.classList.contains(HANDLE_CLASS) || event.target.classList.contains(ROTATE_CLASS))) {
+        return direct;
+    }
+
+    const boxes = new Set();
+    event.target.ownerDocument.elementsFromPoint(event.clientX, event.clientY).forEach((element) => {
+        const box = element.closest(`.${TARGET_CLASS} .inv-ornament`);
+        if (box) {
+            boxes.add(box);
+        }
+    });
+
+    const area = (box) => {
+        const rect = box.getBoundingClientRect();
+        return rect.width * rect.height;
+    };
+
+    return [...boxes].sort((a, b) => area(a) - area(b))[0] ?? null;
+}
+
 function startDrag(event, actions, labels) {
-    const box = event.target.closest('.inv-ornament');
+    const box = ornamentAt(event);
     const group = box?.closest(`.${TARGET_CLASS}`);
 
     if (! box || ! group || event.button !== 0) {
@@ -418,7 +447,7 @@ function attach(frame, root, actions, labels = {}) {
                 if (event.target.closest(`#${TOOLBAR_ID}`)) {
                     return;
                 }
-                if (! event.target.closest(`.${TARGET_CLASS} .inv-ornament`)) {
+                if (! ornamentAt(event)) {
                     doc.querySelectorAll('.inv-ornament.is-selected').forEach((box) => box.classList.remove('is-selected'));
                     removeToolbar(doc);
                 }

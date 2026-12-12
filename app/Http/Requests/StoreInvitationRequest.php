@@ -32,6 +32,10 @@ class StoreInvitationRequest extends FormRequest
             'event_date' => ['nullable', 'date_format:Y-m-d'],
             'event_time' => ['nullable', 'date_format:H:i'],
             'venue' => ['nullable', 'string', 'max:160'],
+            // Weddings and engagements: the couple's names fill the chosen template (InvitationService::prefill).
+            'groom_name' => ['nullable', 'string', 'max:60'],
+            'bride_name' => ['nullable', 'string', 'max:60'],
+            'name_order' => ['nullable', Rule::in(['groom', 'bride'])],
             'timezone' => ['required', 'string', 'timezone:all'],
         ];
     }

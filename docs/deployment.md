@@ -57,7 +57,7 @@ Ekstensi penting dan alasannya:
 
 ### Batas upload PHP
 
-Upload musik dan paket template bisa sampai 12 MB. Edit `/etc/php/8.3/fpm/php.ini`:
+Upload musik dan paket template bisa sampai 12 MB. Edit `php.ini` milik PHP-FPM versi yang dipakai server, misalnya `/etc/php/8.3/fpm/php.ini` (PHP 8.3) atau `/etc/php/8.4/fpm/php.ini` (PHP 8.4). Cek lokasinya dengan `php-fpm8.4 -i | grep "Loaded Configuration"`. Kalau batas ini terlalu kecil (bawaan PHP 2 MB), upload ditolak dengan pesan "file gagal diunggah".
 
 ```ini
 upload_max_filesize = 20M

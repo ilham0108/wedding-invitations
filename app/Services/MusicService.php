@@ -74,7 +74,7 @@ class MusicService
      * Unknown tracks (e.g. in a package imported from another site) are dropped.
      *
      * @param  array<string, mixed>|null  $music
-     * @return array{track?: string, start_at?: int, loop?: bool}
+     * @return array{track?: string, start_at?: int, clip?: int, loop?: bool}
      */
     public function normalizeTemplateMusic(?array $music): array
     {
@@ -84,13 +84,13 @@ class MusicService
             return [];
         }
 
-        return ['track' => $normalized['track'], 'start_at' => $normalized['start_at'], 'loop' => $normalized['loop']];
+        return ['track' => $normalized['track'], 'start_at' => $normalized['start_at'], 'clip' => $normalized['clip'], 'loop' => $normalized['loop']];
     }
 
     /**
      * What the template preview plays, or null when the template has no music.
      *
-     * @return array{url: string, start_at: int, loop: bool, title: ?string}|null
+     * @return array{url: string, start_at: int, clip: int, loop: bool, title: ?string}|null
      */
     public function forTemplate(InvitationTemplate $template): ?array
     {
@@ -98,14 +98,16 @@ class MusicService
         $track = isset($music['track']) ? MusicTrack::query()->where('ulid', $music['track'])->first() : null;
         $url = $track?->url();
 
-        return $url === null ? null : ['url' => $url, 'start_at' => (int) ($music['start_at'] ?? 0), 'loop' => (bool) ($music['loop'] ?? true), 'title' => $track->label()];
+        $music = $this->normalize($music);
+
+        return $url === null ? null : ['url' => $url, 'start_at' => $music['start_at'], 'clip' => $music['clip'], 'loop' => $music['loop'], 'title' => $track->label()];
     }
 
     /**
      * The music setting a new invitation starts with: the template's song, unless the owner's
      * plan does not include it (premium song), the song was removed or hidden.
      *
-     * @return array{enabled: bool, source: string, track: ?string, upload: ?string, start_at: int, loop: bool}|null
+     * @return array{enabled: bool, source: string, track: ?string, upload: ?string, start_at: int, clip: int, loop: bool}|null
      */
     public function initialForInvitation(InvitationTemplate $template, User $owner): ?array
     {
@@ -178,7 +180,7 @@ class MusicService
      * The invitation's setting with every key present and every value in range.
      *
      * @param  array<string, mixed>|null  $music
-     * @return array{enabled: bool, source: string, track: ?string, upload: ?string, start_at: int, loop: bool}
+     * @return array{enabled: bool, source: string, track: ?string, upload: ?string, start_at: int, clip: int, loop: bool}
      */
     public function normalize(?array $music): array
     {
@@ -190,6 +192,7 @@ class MusicService
             'track' => is_string($music['track'] ?? null) && Str::isUlid($music['track']) ? Str::lower($music['track']) : null,
             'upload' => is_string($music['upload'] ?? null) && Str::isUlid($music['upload']) ? Str::lower($music['upload']) : null,
             'start_at' => max(0, min((int) config('invitation.music.max_start_at'), (int) ($music['start_at'] ?? 0))),
+            'clip' => in_array((int) ($music['clip'] ?? 0), config('invitation.music.clip_lengths'), true) ? (int) ($music['clip'] ?? 0) : 0,
             'loop' => (bool) ($music['loop'] ?? true),
         ];
     }
@@ -203,7 +206,7 @@ class MusicService
      * What the public page plays, or null when music is off or the song is gone.
      * Hidden library tracks keep playing on invitations that already picked them.
      *
-     * @return array{url: string, start_at: int, loop: bool, title: ?string}|null
+     * @return array{url: string, start_at: int, clip: int, loop: bool, title: ?string}|null
      */
     public function forPage(Invitation $invitation): ?array
     {
@@ -217,7 +220,7 @@ class MusicService
         $track = $music['source'] === 'upload' ? null : MusicTrack::query()->where('ulid', $music['track'])->first();
         $url = $music['source'] === 'upload' ? $this->upload($invitation, $music['upload'])?->url() : $track?->url();
 
-        return $url === null ? null : ['url' => $url, 'start_at' => $music['start_at'], 'loop' => $music['loop'], 'title' => $track?->label()];
+        return $url === null ? null : ['url' => $url, 'start_at' => $music['start_at'], 'clip' => $music['clip'], 'loop' => $music['loop'], 'title' => $track?->label()];
     }
 
     /**

@@ -42,6 +42,13 @@ class InvitationCreator extends Component
 
     public string $venue = '';
 
+    public string $groomName = '';
+
+    public string $brideName = '';
+
+    /** Whose name comes first wherever the couple is named: "groom" or "bride". */
+    public string $nameOrder = 'groom';
+
     public string $timezone = 'Asia/Jakarta';
 
     public function mount(TemplateCatalog $catalog, ?string $preselectedTemplate = null): void
@@ -88,6 +95,9 @@ class InvitationCreator extends Component
             'event_date' => $this->eventDate ?: null,
             'event_time' => $this->eventTime ?: null,
             'venue' => trim($this->venue) ?: null,
+            'groom_name' => $this->asksForCouple() ? (trim($this->groomName) ?: null) : null,
+            'bride_name' => $this->asksForCouple() ? (trim($this->brideName) ?: null) : null,
+            'name_order' => $this->nameOrder,
             'timezone' => $this->timezone,
         ], $request->rules(), [], $request->attributes())->validate();
 
@@ -110,6 +120,14 @@ class InvitationCreator extends Component
         session()->flash('success', __('Invitation created. Start customizing it below.'));
 
         $this->redirectRoute('dashboard.invitations.edit', $invitation);
+    }
+
+    /**
+     * Weddings and engagements ask for the couple's names; other events have no couple.
+     */
+    public function asksForCouple(): bool
+    {
+        return in_array($this->eventType, ['wedding', 'engagement'], true);
     }
 
     public function render(TemplateCatalog $catalog): View

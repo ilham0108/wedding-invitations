@@ -1,6 +1,7 @@
 <x-layouts.invitation :invitation="$invitation" :static="$static ?? false">
     @isset($previewLabel)
-        <div class="inv-preview-bar sticky top-0 z-[200] flex items-center justify-between gap-3 bg-black/80 px-4 py-2 text-xs text-white backdrop-blur">
+        {{-- Exactly 40px tall: invitation.css shortens screen-tall sections by that much while it shows. --}}
+        <div class="inv-preview-bar sticky top-0 z-[200] flex h-10 items-center justify-between gap-3 bg-black/80 px-4 text-xs text-white backdrop-blur">
             <span class="truncate"><i class="fa-regular fa-eye mr-1" aria-hidden="true"></i>{{ $previewLabel }}</span>
             <span class="flex shrink-0 gap-3">
                 @isset($backUrl)

@@ -378,6 +378,9 @@ function setupMusic() {
     const toggle = root.querySelector('[data-inv-music-toggle]');
     const startAt = Number(root.dataset.start) || 0;
     const loop = root.dataset.loop === '1';
+    // Only the chosen part plays: from startAt for "clip" seconds (0 = to the end of the song).
+    const clip = Number(root.dataset.clip) || 0;
+    const endAt = clip > 0 ? startAt + clip : Infinity;
     let started = false;
     let pausedByPage = false;
 
@@ -415,6 +418,15 @@ function setupMusic() {
             audio.play().catch(() => {});
         }
     });
+    // At the end of the chosen part: back to its start, playing on when it repeats.
+    audio.addEventListener('timeupdate', () => {
+        if (started && audio.currentTime >= endAt) {
+            audio.currentTime = startAt;
+            if (! loop) {
+                audio.pause();
+            }
+        }
+    });
 
     const interactions = ['pointerdown', 'keydown'];
     const firstInteraction = (event) => {
@@ -433,7 +445,7 @@ function setupMusic() {
     };
 
     toggles.forEach((button) => button.addEventListener('click', togglePlayback));
-    setupMusicPlayers(players, audio, () => {
+    setupMusicPlayers(players, audio, clip > 0 ? { start: startAt, length: clip } : null, () => {
         stopAutoplay();
 
         if (! started) {
@@ -464,7 +476,8 @@ Alpine.start();
 
 // Player cards under the quote (invitation.partials.music-player): progress, times, seeking and skipping on the
 // invitation's single song. Seeking or skipping before the song has played starts it, then moves to the spot.
-function setupMusicPlayers(players, audio, ensureStarted) {
+// With a chosen part ($part: { start, length } in seconds) the card shows and seeks within that part only.
+function setupMusicPlayers(players, audio, part, ensureStarted) {
     if (players.length === 0) {
         return;
     }
@@ -487,16 +500,22 @@ function setupMusicPlayers(players, audio, ensureStarted) {
         }
     };
 
+    // The card's timeline: the whole song, or only the chosen part.
+    const offset = () => part?.start ?? 0;
+    const length = () => (part ? Math.min(part.length, Math.max(0, (audio.duration || Infinity) - part.start)) : audio.duration);
+
     const moveTo = (seconds) => {
         ensureStarted();
         whenReady(() => {
-            audio.currentTime = Math.min(Math.max(0, seconds), audio.duration || seconds);
+            const end = part ? offset() + length() : audio.duration || seconds;
+            audio.currentTime = Math.min(Math.max(offset(), seconds), end - (part ? 0.25 : 0));
         });
     };
 
     const update = () => {
-        const duration = audio.duration;
-        const percent = Number.isFinite(duration) && duration > 0 ? (audio.currentTime / duration) * 100 : 0;
+        const duration = length();
+        const elapsed = Math.max(0, audio.currentTime - offset());
+        const percent = Number.isFinite(duration) && duration > 0 ? Math.min(100, (elapsed / duration) * 100) : 0;
 
         players.forEach((player) => {
             const seek = player.querySelector('[data-inv-player-seek]');
@@ -507,8 +526,8 @@ function setupMusicPlayers(players, audio, ensureStarted) {
             }
 
             seek.style.setProperty('--inv-player-progress', `${percent}%`);
-            seek.setAttribute('aria-valuetext', `${format(audio.currentTime)} / ${format(duration)}`);
-            player.querySelector('[data-inv-player-current]').textContent = format(audio.currentTime);
+            seek.setAttribute('aria-valuetext', `${format(elapsed)} / ${format(duration)}`);
+            player.querySelector('[data-inv-player-current]').textContent = format(elapsed);
             player.querySelector('[data-inv-player-duration]').textContent = format(duration);
         });
     };
@@ -524,7 +543,7 @@ function setupMusicPlayers(players, audio, ensureStarted) {
 
             ensureStarted();
             whenReady(() => {
-                audio.currentTime = ratio * audio.duration;
+                audio.currentTime = offset() + Math.min(ratio * length(), length() - (part ? 0.25 : 0));
             });
         });
 

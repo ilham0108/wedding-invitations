@@ -253,7 +253,7 @@ class TemplatePackageTest extends TestCase
         $template = $this->template();
         $template->update([
             'decoration' => ['heading_ornament' => 'image', 'heading_ornament_image' => $ornament->ulid],
-            'music' => ['track' => $track->ulid, 'start_at' => 12, 'loop' => false],
+            'music' => ['track' => $track->ulid, 'start_at' => 12, 'clip' => 30, 'loop' => false],
         ]);
 
         $package = $this->export($template->fresh());
@@ -281,7 +281,7 @@ class TemplatePackageTest extends TestCase
         $this->assertSame(['Waltz', 'Ana', true], [$newTrack->title, $newTrack->artist, $newTrack->is_premium]);
         $this->assertStringEndsWith('.mp3', $newTrack->path);
         Storage::disk('public')->assertExists($newTrack->path);
-        $this->assertSame(['track' => $newTrack->ulid, 'start_at' => 12, 'loop' => false], $imported->music);
+        $this->assertSame(['track' => $newTrack->ulid, 'start_at' => 12, 'clip' => 30, 'loop' => false], $imported->music);
     }
 
     public function test_the_divider_image_travels_with_the_template_and_falls_back_when_it_cannot(): void

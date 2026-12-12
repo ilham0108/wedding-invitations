@@ -154,6 +154,30 @@ class MusicTest extends TestCase
         $this->get(route('invitations.public', $invitation->slug))->assertDontSee('data-inv-music', false);
     }
 
+    public function test_clients_choose_the_part_of_the_song_that_plays(): void
+    {
+        $track = MusicTrack::factory()->create(['path' => 'music/library/waltz.mp3']);
+        $invitation = $this->publishedInvitation();
+
+        $this->musicPanel($invitation)
+            ->assertDontSee('musicClip(', false)
+            ->call('chooseTrack', $track->ulid)
+            ->assertSee('musicClip(', false)
+            ->assertSee('waltz.mp3', false)
+            ->call('setClip', 75, 30)
+            ->assertSet('music.start_at', 75)
+            ->assertSet('music.clip', 30)
+            ->assertSet('music.track', $track->ulid)
+            ->assertDispatched('invitation-updated');
+
+        $this->get(route('invitations.public', $invitation->slug))->assertSee('data-start="75" data-clip="30"', false);
+
+        // Values out of range are brought into range.
+        $this->musicPanel($invitation)->call('setClip', 99999, 45)
+            ->assertSet('music.start_at', 600)
+            ->assertSet('music.clip', 0);
+    }
+
     public function test_the_editor_preview_does_not_start_the_music_by_itself(): void
     {
         $track = MusicTrack::factory()->create();

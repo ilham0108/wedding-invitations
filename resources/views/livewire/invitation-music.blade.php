@@ -87,15 +87,12 @@
         @endif
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
-        <div>
-            <label for="music-start-at" class="block text-sm font-medium text-ink">{{ __('Start at (seconds)') }}</label>
-            <input id="music-start-at" type="number" min="0" max="{{ $maxStartAt }}" wire:model.live.debounce.700ms="music.start_at"
-                class="mt-1.5 block w-full rounded-lg border-line text-sm focus:border-sage focus:ring-sage">
-        </div>
-        <label class="flex items-center gap-2 self-end pb-2 text-sm text-ink-soft">
-            <input type="checkbox" wire:model.live="music.loop" class="rounded border-line text-sage focus:ring-sage">
-            {{ __('Repeat') }}
-        </label>
-    </div>
+    @if ($songUrl)
+        @include('livewire.partials.music-clip', ['url' => $songUrl, 'start' => $music['start_at'], 'clip' => $music['clip'], 'lengths' => $clipLengths, 'maxStart' => $maxStartAt, 'save' => 'setClip'])
+    @endif
+
+    <label class="flex items-center gap-2 text-sm text-ink-soft">
+        <input type="checkbox" wire:model.live="music.loop" class="rounded border-line text-sage focus:ring-sage">
+        {{ __('Repeat') }}
+    </label>
 </div>

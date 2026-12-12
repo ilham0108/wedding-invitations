@@ -72,7 +72,7 @@ class InvitationService
                     'configuration' => array_replace(
                         $this->registry->defaults($blueprint['type']),
                         $templateDefaults[$blueprint['type']] ?? [],
-                        $this->prefill($blueprint['type'], $data),
+                        $this->prefill($blueprint['type'], $data, $templateDefaults[$blueprint['type']] ?? []),
                     ),
                     // Section presentation: its background, height, font sizes, fonts, colors, element animations and the template's ornaments for it.
                     'theme' => array_filter([
@@ -188,22 +188,32 @@ class InvitationService
     }
 
     /**
-     * Map the wizard's basic information onto the sections that display it.
+     * Map the wizard's basic information onto the sections that display it. The invitation title (often the
+     * couple's short names, "Ilham & Zalfa") goes where the couple is named in large type: the cover and the
+     * closing signature. The full names (weddings, engagements, both given) fill the couple section, in the order
+     * the client chose ("name_order"). The template's own subtitle ("The Wedding of") is kept.
      *
      * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $templateDefaults  The template's default configuration of this section type.
      * @return array<string, mixed>
      */
-    private function prefill(string $type, array $data): array
+    private function prefill(string $type, array $data, array $templateDefaults = []): array
     {
         $date = ! empty($data['event_date']) ? CarbonImmutable::parse($data['event_date']) : null;
         $eventType = EventType::tryFrom((string) ($data['event_type'] ?? ''));
+        $couple = $this->couple($data);
 
         return match ($type) {
             'cover' => [
                 'title' => $data['title'],
-                'subtitle' => $eventType?->label() ?? '',
+                'subtitle' => filled($templateDefaults['subtitle'] ?? null) ? $templateDefaults['subtitle'] : ($eventType?->label() ?? ''),
                 'date_text' => $date?->translatedFormat('l, d F Y') ?? '',
             ],
+            // Empty names follow the cover title; a template's sample names would show someone else's couple.
+            'greeting' => ['names' => ''],
+            'couple' => $couple === null ? [] : ['people' => $couple],
+            // The template's signature names its sample couple; the client's own names replace it.
+            'closing' => $couple === null ? [] : ['signature' => $data['title']],
             'event' => $date ? [
                 'events' => [[
                     'title' => $eventType?->label() ?? __('Main Event'),
@@ -218,5 +228,36 @@ class InvitationService
             'maps' => ['venue' => $data['venue'] ?? ''],
             default => [],
         };
+    }
+
+    /**
+     * The two people of the couple section, or null unless both names were given. The first sits with the photo
+     * on the left, the second on the right (layout "photo-beside").
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{0: array<string, string>, 1: array<string, string>}|null
+     */
+    private function couple(array $data): ?array
+    {
+        $groom = trim((string) ($data['groom_name'] ?? ''));
+        $bride = trim((string) ($data['bride_name'] ?? ''));
+
+        if ($groom === '' || $bride === '') {
+            return null;
+        }
+
+        $people = [
+            ['name' => $groom, 'role' => __('The groom')],
+            ['name' => $bride, 'role' => __('The bride')],
+        ];
+
+        if (($data['name_order'] ?? 'groom') === 'bride') {
+            $people = array_reverse($people);
+        }
+
+        return [
+            [...$people[0], 'parents' => '', 'description' => '', 'photo' => null, 'photo_side' => 'left'],
+            [...$people[1], 'parents' => '', 'description' => '', 'photo' => null, 'photo_side' => 'right'],
+        ];
     }
 }

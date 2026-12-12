@@ -67,6 +67,28 @@
                         <x-ui.input name="title" wire:model="title" maxlength="120" required autofocus />
                     </x-ui.field>
 
+                    @if (in_array($eventType, ['wedding', 'engagement'], true))
+                        <fieldset class="space-y-4">
+                            <legend class="text-sm font-medium text-ink">{{ __('The couple (optional)') }}</legend>
+                            <p class="-mt-2 text-xs text-muted">{{ __('With both names, the template is filled in for you: the cover, the couple, the greeting and the closing.') }}</p>
+                            <div class="grid gap-5 sm:grid-cols-2">
+                                <x-ui.field name="groom_name" for="groomName" :label="__('Groom\'s name')">
+                                    <x-ui.input name="groom_name" id="groomName" wire:model="groomName" maxlength="60" autocomplete="off" />
+                                </x-ui.field>
+                                <x-ui.field name="bride_name" for="brideName" :label="__('Bride\'s name')">
+                                    <x-ui.input name="bride_name" id="brideName" wire:model="brideName" maxlength="60" autocomplete="off" />
+                                </x-ui.field>
+                            </div>
+                            <div role="radiogroup" aria-labelledby="name-order-label" class="space-y-2">
+                                <p id="name-order-label" class="text-sm text-ink-soft">{{ __('Whose name comes first') }}</p>
+                                <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink">
+                                    <label class="flex min-h-11 items-center gap-2"><input type="radio" name="name_order" value="groom" wire:model="nameOrder" class="border-line text-sage focus:ring-sage"> {{ __('Groom first') }}</label>
+                                    <label class="flex min-h-11 items-center gap-2"><input type="radio" name="name_order" value="bride" wire:model="nameOrder" class="border-line text-sage focus:ring-sage"> {{ __('Bride first') }}</label>
+                                </div>
+                            </div>
+                        </fieldset>
+                    @endif
+
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-ui.field name="event_date" for="eventDate" :label="__('Event date (optional)')">
                             <x-ui.input name="event_date" id="eventDate" type="date" wire:model="eventDate" />

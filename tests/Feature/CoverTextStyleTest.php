@@ -24,7 +24,8 @@ class CoverTextStyleTest extends TestCase
             $this->assertStringContainsString('class="inv-date-ribbon"', $html, $design);
             $this->assertStringContainsString('class="inv-date-ribbon__band"', $html, $design);
             // The date follows the ribbon's arch, and screen readers still get it whole.
-            $this->assertStringContainsString('<span class="inv-curve__label">30 . 10 . 2026</span>', $html, $design);
+            $this->assertStringContainsString('startOffset="50%">30 . 10 . 2026</textPath>', $html, $design);
+            $this->assertStringContainsString('<span class="sr-only">30 . 10 . 2026</span>', $html, $design);
         }
     }
 

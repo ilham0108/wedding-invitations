@@ -64,13 +64,33 @@ class TemplateMusicTest extends TestCase
             ->assertSet('hasChanges', true)
             ->assertDispatched('template-preview-refresh');
 
-        $this->assertSame(['track' => $track->ulid, 'start_at' => 15, 'loop' => false], app(TemplateDraft::class)->definition($this->template, $this->admin)['music']);
+        $this->assertSame(['track' => $track->ulid, 'start_at' => 15, 'clip' => 0, 'loop' => false], app(TemplateDraft::class)->definition($this->template, $this->admin)['music']);
         $this->assertNull($this->template->fresh()->music);
 
         $html = $this->actingAs($this->admin)->get(route('admin.templates.builder.preview', $this->template))->assertOk()->getContent();
         $this->assertStringContainsString('src="/storage/music/library/waltz.mp3"', $html);
         $this->assertStringContainsString('data-start="15"', $html);
         $this->assertStringContainsString('data-autoplay="1"', $html);
+    }
+
+    public function test_admin_chooses_the_part_of_the_default_song_that_plays(): void
+    {
+        $track = MusicTrack::factory()->create(['path' => 'music/library/waltz.mp3']);
+
+        $this->builder()
+            ->set('panel', 'music')
+            ->call('chooseMusic', $track->ulid)
+            ->assertSee('musicClip(', false)
+            ->call('setMusicClip', 42, 30)
+            ->assertSet('music.start_at', 42)
+            ->assertSet('music.clip', 30)
+            // Lengths outside the offered list play the whole song.
+            ->call('setMusicClip', 42, 7)
+            ->assertSet('music.clip', 0)
+            ->call('setMusicClip', 42, 15);
+
+        $html = $this->actingAs($this->admin)->get(route('admin.templates.builder.preview', $this->template))->assertOk()->getContent();
+        $this->assertStringContainsString('data-start="42" data-clip="15"', $html);
     }
 
     public function test_saved_default_music_plays_on_the_public_template_preview(): void
@@ -110,7 +130,7 @@ class TemplateMusicTest extends TestCase
 
         $this->template->update(['music' => ['track' => $free->ulid, 'start_at' => 20, 'loop' => true]]);
         $music = $this->newInvitation(User::factory()->client()->create())->settings->music;
-        $this->assertEquals(['enabled' => true, 'source' => 'library', 'track' => $free->ulid, 'upload' => null, 'start_at' => 20, 'loop' => true], $music);
+        $this->assertEquals(['enabled' => true, 'source' => 'library', 'track' => $free->ulid, 'upload' => null, 'start_at' => 20, 'clip' => 0, 'loop' => true], $music);
 
         $this->template->update(['music' => ['track' => $premium->ulid]]);
         $this->assertNull($this->newInvitation(User::factory()->client()->create())->settings->music);

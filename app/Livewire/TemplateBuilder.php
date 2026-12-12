@@ -87,7 +87,7 @@ class TemplateBuilder extends Component
 
     public bool $hasChanges = false;
 
-    /** @var array{track: ?string, start_at: int, loop: bool} Default music; the song changes through chooseMusic() only. */
+    /** @var array{track: ?string, start_at: int, clip: int, loop: bool} Default music; the song changes through chooseMusic() only. */
     public array $music = [];
 
     public function mount(InvitationTemplate $template): void
@@ -652,6 +652,18 @@ class TemplateBuilder extends Component
         $this->persistMusic([...$this->storedMusic(), 'track' => $track->ulid]);
     }
 
+    /**
+     * The part of the default song that plays, from the music panel's timeline (0 = to the end).
+     */
+    public function setMusicClip(int $startAt, int $clip): void
+    {
+        $stored = $this->storedMusic();
+
+        if ($stored !== []) {
+            $this->persistMusic(app(MusicService::class)->normalizeTemplateMusic([...$stored, 'start_at' => $startAt, 'clip' => $clip]));
+        }
+    }
+
     public function removeMusic(): void
     {
         $this->persistMusic([]);
@@ -774,6 +786,7 @@ class TemplateBuilder extends Component
             'musicTracks' => $this->panel === 'music' ? app(MusicService::class)->library() : collect(),
             'selectedTrack' => $this->music['track'] ? MusicTrack::query()->where('ulid', $this->music['track'])->first() : null,
             'maxStartAt' => (int) config('invitation.music.max_start_at'),
+            'clipLengths' => config('invitation.music.clip_lengths'),
             // Label and a small text sample of each decoration choice.
             // Designs with their own page draw their own divider marks: there "line" means the design's own,
             // and the classic-only styles (dots, flourish) are not offered.
@@ -955,11 +968,11 @@ class TemplateBuilder extends Component
 
     /**
      * @param  array<string, mixed>  $music
-     * @return array{track: ?string, start_at: int, loop: bool}
+     * @return array{track: ?string, start_at: int, clip: int, loop: bool}
      */
     private function musicState(array $music): array
     {
-        return ['track' => $music['track'] ?? null, 'start_at' => (int) ($music['start_at'] ?? 0), 'loop' => (bool) ($music['loop'] ?? true)];
+        return ['track' => $music['track'] ?? null, 'start_at' => (int) ($music['start_at'] ?? 0), 'clip' => (int) ($music['clip'] ?? 0), 'loop' => (bool) ($music['loop'] ?? true)];
     }
 
     private function persistTheme(): void

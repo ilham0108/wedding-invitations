@@ -156,7 +156,7 @@ return [
     'string' => ':Attribute harus berupa teks.',
     'timezone' => ':Attribute harus berupa zona waktu yang valid.',
     'unique' => ':Attribute sudah digunakan.',
-    'uploaded' => ':Attribute gagal diunggah.',
+    'uploaded' => ':Attribute gagal diunggah. Biasanya ukurannya melebihi batas upload server.',
     'uppercase' => ':Attribute harus berupa huruf besar.',
     'url' => ':Attribute harus berupa URL yang valid.',
     'ulid' => ':Attribute harus berupa ULID yang valid.',
@@ -172,6 +172,10 @@ return [
     | Field names used across Invitefully forms.
     */
     'attributes' => [
+        // Livewire names a failed upload after its position in the list (files.0, files.1, ...).
+        'files.0' => 'file',
+        'files.1' => 'file',
+        'files.2' => 'file',
         'name' => 'nama',
         'email' => 'email',
         'password' => 'kata sandi',
