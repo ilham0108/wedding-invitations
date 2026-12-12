@@ -5,7 +5,8 @@
     "photo_fade_top" / "_bottom" / "_left" / "_right" fade out over "photo_fade_size" percent: one mask
     gradient per edge, intersected (invitation.css "Cover photo"), so two neighbouring edges fade a corner.
 
-    Each cover includes this twice: $where = 'flow' inside the text column (placement "above") and
+    Each cover includes this three times: $where = 'flow' inside the text column above the names (placement "above"),
+    $where = 'below' under the names (placement "below", e.g. title, then photo, then date) and
     $where = 'free' on the cover itself (placement "free", centred on "photo_x" / "photo_y" percent of the
     cover, on the "photo_layer" behind or in front of the text). Only the matching one renders.
     In the editors, data-inv-cover-photo-free (the section key: $sectionKey, else $section['key']) lets
@@ -15,6 +16,8 @@
 @php
     $where ??= 'flow';
     $free = ($config['photo_placement'] ?? 'above') === 'free';
+    // Which of the includes draws the photo: free, below the names, or above them.
+    $slot = $free ? 'free' : (($config['photo_placement'] ?? 'above') === 'below' ? 'below' : 'flow');
     $border = (float) ($config['photo_border_width'] ?? 0);
     $tilt = (float) ($config['photo_tilt'] ?? 0);
     $opacity = (float) ($config['photo_opacity'] ?? 100);
@@ -34,7 +37,7 @@
     ])->filter()->implode(' ');
 @endphp
 
-@if (filled($config['photo'] ?? null) && $free === ($where === 'free'))
+@if (filled($config['photo'] ?? null) && $slot === $where)
     <div @class([
         'inv-cover-photo',
         'inv-cover-photo--free inv-cover-photo--'.($config['photo_layer'] ?? 'back') => $free,
@@ -49,6 +52,9 @@
             'imageClass' => 'inv-cover-photo__image',
             'wrapperClass' => '',
             'loading' => 'eager',
+            // "photo_second": the second opening of a two-opening frame (photo-frame.js), e.g. the bride beside the groom.
+            'secondSrc' => $config['photo_second'] ?? null,
+            'secondFocus' => $config['photo_second_focus'] ?? null,
         ])
     </div>
 @endif

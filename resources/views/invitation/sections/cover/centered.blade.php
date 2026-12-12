@@ -1,7 +1,7 @@
 @php($hasImage = filled($config['background_image']))
 
-<div class="inv-cover relative flex min-h-svh items-center justify-center overflow-hidden px-6 py-16" {!! \App\Support\CoverTitle::attributes($config['title_position'] ?? null) !!}
-    style="{{ $hasImage ? '' : 'background: radial-gradient(ellipse at top, var(--inv-surface), var(--inv-bg) 70%);' }} {{ \App\Support\CoverTitle::style($config['title_offset'] ?? 0) }}">
+<div @class(['inv-cover relative flex min-h-svh items-center justify-center overflow-hidden px-6 py-16', 'inv-cover--gradient' => ! $hasImage]) {!! \App\Support\CoverTitle::attributes($config['title_position'] ?? null) !!}
+    style="{{ \App\Support\CoverTitle::style($config['title_offset'] ?? 0) }}">
     @if ($hasImage)
         <img src="{{ $config['background_image'] }}" alt="" fetchpriority="high" decoding="async"
             class="absolute inset-0 h-full w-full object-cover inv-bg-motion--{{ $config['background_motion'] }}"
@@ -26,12 +26,15 @@
         @endif
 
         @if (filled($config['subtitle']))
-            <p dir="auto" class="text-xs uppercase tracking-[0.35em] inv-muted" @animate('subtitle')>{{ \App\Support\CurvedText::html($config['subtitle'], $config['subtitle_curve'] ?? 0) }}</p>
+            <p dir="auto" @class(['text-xs uppercase tracking-[0.35em] inv-muted' => ($config['subtitle_style'] ?? 'design') !== 'script', 'inv-cover-subtitle--script' => ($config['subtitle_style'] ?? 'design') === 'script']) @if ((int) ($config['subtitle_size'] ?? 100) !== 100) style="zoom: {{ (int) $config['subtitle_size'] / 100 }}" @endif @animate('subtitle')>{{ \App\Support\CurvedText::html($config['subtitle'], $config['subtitle_curve'] ?? 0) }}</p>
         @endif
 
         <h1 dir="auto" class="inv-heading mt-5 text-5xl sm:text-6xl" @animate('title')>@include('invitation.partials.cover-title', ['names' => $config['title'] ?: $invitation->title, 'layout' => \App\Support\CoverTitle::layout($config['title_layout'] ?? null) ?? 'line', 'curve' => $config['title_curve'] ?? 0])</h1>
+        @include('invitation.partials.cover-photo', ['where' => 'below', 'alt' => $config['title'] ?: $invitation->title])
 
-        @if (filled($config['date_text']))
+        @if (filled($config['date_text']) && ($config['date_style'] ?? 'plain') === 'ribbon')
+            @include('invitation.partials.cover-date-ribbon')
+        @elseif (filled($config['date_text']))
             <div class="inv-divider"></div>
             <p dir="auto" class="text-sm tracking-wide" @animate('date_text')>{{ $config['date_text'] }}</p>
         @endif

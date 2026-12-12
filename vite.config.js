@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/invitation.css',
                 'resources/js/invitation.js',
+                'resources/js/static-cover.js',
                 'resources/js/story.js',
                 // Design packs (config/invitation.php > designs.*.assets)
                 'resources/css/designs/mocha-glass.css',

@@ -49,7 +49,7 @@
             <div class="mg-photo inv-bg-motion--{{ $cover['config']['background_motion'] }}" @if ($photo) style="background-image: {{ \App\Support\CssUrl::wrap($photo) }}; {{ $photoPosition }}" @endif></div>
             @include('invitation.partials.cover-photo', ['config' => $cover['config'], 'where' => 'free', 'alt' => $names, 'sectionKey' => $cover['key']])
             @if (filled($cover['config']['subtitle']))
-                <span class="mg-tag" dir="auto" @animate('subtitle')>{{ \App\Support\CurvedText::html($cover['config']['subtitle'], $cover['config']['subtitle_curve'] ?? 0) }}</span>
+                <span @class(['mg-tag', 'inv-cover-subtitle--script' => ($cover['config']['subtitle_style'] ?? 'design') === 'script']) dir="auto" @if ((int) ($cover['config']['subtitle_size'] ?? 100) !== 100) style="zoom: {{ (int) $cover['config']['subtitle_size'] / 100 }}" @endif @animate('subtitle')>{{ \App\Support\CurvedText::html($cover['config']['subtitle'], $cover['config']['subtitle_curve'] ?? 0) }}</span>
             @endif
             @if ($cover['variant'] === 'framed')
                 <div @class(['mg-framebox mg-framebox--'.$cover['config']['frame_style'], 'mg-framebox--arch' => $cover['config']['frame_shape'] === 'arch'])>
@@ -60,7 +60,10 @@
                 <p class="inv-cover-arabic" lang="ar" dir="rtl" @animate('arabic_text')>{{ $cover['config']['arabic_text'] }}</p>
             @endif
             <h1 class="mg-names" dir="auto" @animate('title')>@include('designs.mocha-glass.partials.names', ['names' => $names, 'layout' => $cover['config']['title_layout'] ?? null, 'curve' => $cover['config']['title_curve'] ?? 0])</h1>
-            @if (filled($cover['config']['date_text']))
+            @include('invitation.partials.cover-photo', ['config' => $cover['config'], 'where' => 'below', 'alt' => $names])
+            @if (filled($cover['config']['date_text']) && ($cover['config']['date_style'] ?? 'plain') === 'ribbon')
+                @include('invitation.partials.cover-date-ribbon', ['config' => $cover['config']])
+            @elseif (filled($cover['config']['date_text']))
                 <p class="mg-date" dir="auto" @animate('date_text')>{{ $cover['config']['date_text'] }}</p>
             @endif
             @php($buttonAtBottom = \App\Support\CoverButton::atBottom($cover['config']['button_position'] ?? null))

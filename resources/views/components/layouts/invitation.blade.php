@@ -45,7 +45,9 @@
 
     @php($uploadedStylesheet = app(\App\Services\Invitation\DesignRegistry::class)->stylesheet($invitation->design))
     @if ($static)
-        @vite(['resources/css/invitation.css', ...array_filter($invitation->assets, fn (string $asset): bool => str_ends_with($asset, '.css'))])
+        {{-- No invitation script on a still page. A cover photo in a frame is the one exception: resources/js/static-cover.js fits it to the frame's openings. --}}
+        @php($framedCover = filled(collect($invitation->sections)->firstWhere('type', 'cover')['config']['photo_frame'] ?? null))
+        @vite(['resources/css/invitation.css', ...($framedCover ? ['resources/js/static-cover.js'] : []), ...array_filter($invitation->assets, fn (string $asset): bool => str_ends_with($asset, '.css'))])
     @else
         @vite(['resources/css/invitation.css', 'resources/js/invitation.js', ...$invitation->assets])
     @endif

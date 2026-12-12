@@ -36,13 +36,15 @@ return [
             // A photo above the names, in front of the background (invitation.partials.cover-photo). Same shape and
             // frame keys as the couple portraits, so the shared framed-photo partial draws it.
             ['key' => 'photo', 'group' => 'photo', 'label' => 'Cover photo (e.g. the couple)', 'type' => 'image', 'illustrations' => 'person', 'focus' => true],
+            // A frame with two openings (two hearts, two rings) can hold a photo in each: "photo" left, this one right (photo-frame.js).
+            ['key' => 'photo_second', 'group' => 'photo', 'label' => 'Second photo, for a frame with two openings (right side)', 'type' => 'image', 'illustrations' => 'person', 'focus' => true],
             // "above" keeps it in the text column; "free" places it anywhere on the cover (photo_x / photo_y, the
             // photo's centre in % of the cover), and the editors let it be dragged in the preview (cover-photo-drag.js).
-            ['key' => 'photo_placement', 'group' => 'photo', 'label' => 'Photo placement', 'type' => 'select', 'options' => ['above' => 'Above the names', 'free' => 'Free (drag it in the preview)']],
+            ['key' => 'photo_placement', 'group' => 'photo', 'label' => 'Photo placement', 'type' => 'select', 'options' => ['above' => 'Above the names', 'below' => 'Below the names', 'free' => 'Free (drag it in the preview)']],
             ['key' => 'photo_x', 'group' => 'photo', 'label' => 'Distance from the left', 'type' => 'number', 'slider' => true, 'signed' => false, 'min' => -10, 'max' => 110, 'step' => 1, 'shown_when' => ['photo_placement', 'free']],
             ['key' => 'photo_y', 'group' => 'photo', 'label' => 'Distance from the top', 'type' => 'number', 'slider' => true, 'signed' => false, 'min' => -10, 'max' => 110, 'step' => 1, 'shown_when' => ['photo_placement', 'free']],
             ['key' => 'photo_layer', 'group' => 'photo', 'label' => 'Photo layer', 'type' => 'select', 'shown_when' => ['photo_placement', 'free'], 'options' => ['back' => 'Behind the text', 'front' => 'In front of the text']],
-            ['key' => 'photo_width', 'group' => 'photo', 'label' => 'Photo width', 'type' => 'number', 'slider' => true, 'min' => 10, 'max' => 90, 'step' => 1],
+            ['key' => 'photo_width', 'group' => 'photo', 'label' => 'Photo width', 'type' => 'number', 'slider' => true, 'min' => 10, 'max' => 100, 'step' => 1],
             // "none" keeps the photo whole, at its own proportions, with square corners.
             ['key' => 'photo_shape', 'group' => 'photo_style', 'label' => 'Photo shape', 'type' => 'select', 'hidden_when' => 'photo_frame', 'options' => ['circle' => 'Circle', 'oval' => 'Oval', 'arch' => 'Arch', 'rounded' => 'Rounded rectangle', 'none' => 'No shape (whole photo)']],
             ['key' => 'photo_tilt', 'group' => 'photo', 'label' => 'Photo tilt', 'type' => 'number', 'slider' => true, 'min' => -180, 'max' => 180, 'step' => 1, 'unit' => '°'],
@@ -72,6 +74,10 @@ return [
             // Text on an arc (App\Support\CurvedText::html): positive arches up, negative sags.
             ['key' => 'title_curve', 'group' => 'text', 'label' => 'Curve the title (0 = straight)', 'type' => 'number', 'slider' => true, 'min' => -180, 'max' => 180, 'step' => 5, 'unit' => '°', 'admin_only' => true],
             ['key' => 'subtitle_curve', 'group' => 'text', 'label' => 'Curve the subtitle (0 = straight)', 'type' => 'number', 'slider' => true, 'min' => -180, 'max' => 180, 'step' => 5, 'unit' => '°', 'admin_only' => true],
+            // Large handwriting for the line above the names, and the date on a ribbon (invitation.css "Date ribbon").
+            ['key' => 'subtitle_size', 'group' => 'text', 'label' => 'Subtitle size', 'type' => 'number', 'slider' => true, 'signed' => false, 'min' => 50, 'max' => 250, 'step' => 5, 'admin_only' => true],
+            ['key' => 'subtitle_style', 'group' => 'text', 'label' => 'Subtitle style', 'type' => 'select', 'admin_only' => true, 'options' => ['design' => 'Design default', 'script' => 'Large handwriting']],
+            ['key' => 'date_style', 'group' => 'text', 'label' => 'Date style', 'type' => 'select', 'admin_only' => true, 'options' => ['plain' => 'Plain', 'ribbon' => 'On a ribbon']],
             // "Kepada Yth." and the guest's name above the cover button (invitation.partials.cover-guest). Empty texts use the placeholders.
             ['key' => 'guest_greeting', 'group' => 'guest', 'label' => 'Greet the guest above the button', 'type' => 'toggle'],
             ['key' => 'guest_salutation', 'group' => 'guest', 'label' => 'Greeting line', 'type' => 'text', 'placeholder' => 'Dear Sir/Madam', 'shown_when' => ['guest_greeting', true]],
@@ -358,7 +364,7 @@ return [
             'label' => 'Cover',
             'icon' => 'fa-regular fa-image',
             'variants' => ['centered', 'framed'],
-            'defaults' => ['arabic_text' => '', 'title' => '', 'subtitle' => '', 'date_text' => '', 'photo' => null, 'photo_placement' => 'above', 'photo_x' => 50, 'photo_y' => 30, 'photo_layer' => 'back', 'photo_width' => 50, 'photo_shape' => 'circle', 'photo_tilt' => 0, 'photo_border_width' => 0, 'photo_border_color' => '#ffffff', 'photo_shadow' => 'none', 'photo_fade_top' => false, 'photo_fade_bottom' => false, 'photo_fade_left' => false, 'photo_fade_right' => false, 'photo_fade_size' => 35, 'photo_opacity' => 100, 'photo_frame' => null, 'photo_frame_inset' => 12, 'background_image' => null, 'background_motion' => 'none', 'overlay' => true, 'frame_style' => 'blur', 'frame_shape' => 'rectangle', 'alignment' => 'center', 'title_position' => 'design', 'title_offset' => 0, 'title_layout' => 'design', 'title_curve' => 0, 'subtitle_curve' => 0, 'guest_greeting' => true, 'guest_salutation' => '', 'guest_fallback' => '', 'button_label' => 'Open Invitation', 'button_display' => 'label', 'button_position' => 'design', 'button_align' => 'text', 'desktop_image' => null, 'desktop_subtitle' => '', 'desktop_title' => '', 'desktop_text' => '', 'desktop_text_position' => 'center'],
+            'defaults' => ['arabic_text' => '', 'title' => '', 'subtitle' => '', 'date_text' => '', 'photo' => null, 'photo_second' => null, 'photo_placement' => 'above', 'photo_x' => 50, 'photo_y' => 30, 'photo_layer' => 'back', 'photo_width' => 50, 'photo_shape' => 'circle', 'photo_tilt' => 0, 'photo_border_width' => 0, 'photo_border_color' => '#ffffff', 'photo_shadow' => 'none', 'photo_fade_top' => false, 'photo_fade_bottom' => false, 'photo_fade_left' => false, 'photo_fade_right' => false, 'photo_fade_size' => 35, 'photo_opacity' => 100, 'photo_frame' => null, 'photo_frame_inset' => 12, 'background_image' => null, 'background_motion' => 'none', 'overlay' => true, 'frame_style' => 'blur', 'frame_shape' => 'rectangle', 'alignment' => 'center', 'title_position' => 'design', 'title_offset' => 0, 'title_layout' => 'design', 'title_curve' => 0, 'subtitle_curve' => 0, 'subtitle_style' => 'design', 'subtitle_size' => 100, 'date_style' => 'plain', 'guest_greeting' => true, 'guest_salutation' => '', 'guest_fallback' => '', 'button_label' => 'Open Invitation', 'button_display' => 'label', 'button_position' => 'design', 'button_align' => 'text', 'desktop_image' => null, 'desktop_subtitle' => '', 'desktop_title' => '', 'desktop_text' => '', 'desktop_text_position' => 'center'],
         ],
         'greeting' => [
             'label' => 'Greeting',

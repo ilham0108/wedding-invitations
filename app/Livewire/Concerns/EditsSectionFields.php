@@ -71,7 +71,7 @@ trait EditsSectionFields
         $this->config['photo_y'] = round(max(-10, min(110, (float) $y)), 1);
 
         if (is_numeric($width)) {
-            $this->config['photo_width'] = (int) round(max(10, min(90, (float) $width)));
+            $this->config['photo_width'] = (int) round(max(10, min(100, (float) $width)));
         }
 
         if (is_numeric($tilt)) {

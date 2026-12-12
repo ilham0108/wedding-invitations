@@ -90,7 +90,7 @@ function startDrag(event, { photo, mode }) {
 
         if (mode === 'resize') {
             const distance = Math.hypot(moveEvent.clientX - centre.x, moveEvent.clientY - centre.y);
-            value.width = Math.round(clamp(start.width * (distance / start.distance), 10, 90));
+            value.width = Math.round(clamp(start.width * (distance / start.distance), 10, 100));
             photo.style.setProperty('--inv-cover-photo-width', String(value.width));
         } else if (mode === 'rotate') {
             const turned = normalize(start.tilt + angleTo(moveEvent.clientX, moveEvent.clientY) - start.angle);

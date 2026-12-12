@@ -83,7 +83,7 @@ class CoverPhotoTest extends TestCase
             'photo_shadow' => 'glow', 'photo_placement' => 'floating', 'photo_layer' => 'top', 'photo_opacity' => 0, 'photo_fade_size' => 500,
         ]);
         $this->get(route('invitations.public', $odd->slug))->assertOk()
-            ->assertSee('style="--inv-cover-photo-width: 90; rotate: -180deg; --inv-cover-photo-border: 4px solid #ffffff; --inv-cover-photo-opacity: 0.1;"', false)
+            ->assertSee('style="--inv-cover-photo-width: 100; rotate: -180deg; --inv-cover-photo-border: 4px solid #ffffff; --inv-cover-photo-opacity: 0.1;"', false)
             ->assertSee('inv-photo--circle', false)
             ->assertDontSee('inv-cover-photo--faded', false)
             ->assertDontSee('inv-cover-photo--shadow', false)
@@ -128,7 +128,7 @@ class CoverPhotoTest extends TestCase
         // The resize and rotate handles send the width and tilt along; both are kept in range.
         $settings()->call('placeCoverPhoto', 40, 60, 120.4, -200);
         $config = $cover->fresh()->configuration;
-        $this->assertEquals([40, 60, 90, -180], [$config['photo_x'], $config['photo_y'], $config['photo_width'], $config['photo_tilt']]);
+        $this->assertEquals([40, 60, 100, -180], [$config['photo_x'], $config['photo_y'], $config['photo_width'], $config['photo_tilt']]);
 
         // Other sections have no cover photo: the call does nothing there.
         $settings('closing')->assertDontSee('data-cover-photo-editor', false)->call('placeCoverPhoto', 10, 10);

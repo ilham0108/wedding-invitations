@@ -22,6 +22,10 @@
     <div @class(['inv-photo', 'inv-photo--'.$shape => $frame === null, 'inv-photo--framed' => $frame !== null, $wrapperClass])
         style="--inv-photo-inset: {{ $config['photo_frame_inset'] ?? 12 }}%; {{ $corners }}">
         <img src="{{ $src }}" alt="{{ $alt }}" loading="{{ $loading ?? 'lazy' }}" decoding="async" class="inv-photo__image" @if ($position !== '') style="{{ $position }}" @endif>
+        @if ($frame !== null && filled($secondSrc ?? null))
+            {{-- A second photo for a frame with two openings (cover "photo_second"); photo-frame.js puts it in the second one. --}}
+            <img src="{{ $secondSrc }}" alt="{{ $secondAlt ?? '' }}" loading="{{ $loading ?? 'lazy' }}" decoding="async" class="inv-photo__image inv-photo__image--second" @if (\App\Support\PhotoStyle::image($secondFocus ?? null) !== '') style="{{ \App\Support\PhotoStyle::image($secondFocus ?? null) }}" @endif>
+        @endif
         @if ($frame !== null)
             <img src="{{ $frame }}" alt="" aria-hidden="true" loading="{{ $loading ?? 'lazy' }}" decoding="async" class="inv-photo__frame">
         @endif

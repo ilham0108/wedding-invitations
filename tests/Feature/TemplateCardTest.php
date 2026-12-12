@@ -26,9 +26,16 @@ class TemplateCardTest extends TestCase
             ->assertSee('/storage/templates/cover.webp', false)
             ->assertSee(route('templates.card', $template), false)
             ->assertSee('v='.$template->updated_at->timestamp, false)
+            // A new build gives the card a new address, so no kept copy points at removed CSS.
+            ->assertSee('b='.\Illuminate\Support\Facades\Vite::manifestHash(), false)
             ->assertSee('data-src=', false)
             ->assertSee('x-intersect.once', false)
-            ->assertSee('tabindex="-1" aria-hidden="true"', false);
+            ->assertSee('tabindex="-1" aria-hidden="true"', false)
+            // Livewire re-renders of the list must not drop the frame's script-set src; a new version gets a new frame.
+            ->assertSee('wire:ignore', false)
+            ->assertSee('wire:key="card-cover-'.route('templates.card', ['template' => $template, 'v' => $template->updated_at->timestamp]), false)
+            // The whole cover is fitted into the card once the frame has loaded.
+            ->assertSee('x-on:load="measure($el)"', false);
     }
 
     public function test_an_uploaded_thumbnail_wins_over_the_cover(): void

@@ -7,6 +7,7 @@ use App\Services\Invitation\ThemeResolver;
 use App\Support\SafeUrl;
 use Closure;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Component;
 
 /**
@@ -35,8 +36,13 @@ class TemplateCard extends Component
     ) {
         $this->styleVariables = $themes->cssVariables($themes->resolve($template->theme ?? []));
         $this->coverImage = SafeUrl::filter(($template->sample_content['cover'] ?? [])['background_image'] ?? ($template->default_configuration['cover'] ?? [])['background_image'] ?? null);
-        // The version refreshes the browser's copy as soon as the template is saved.
-        $this->frameUrl = route('templates.card', ['template' => $template, 'v' => $template->updated_at?->timestamp]);
+        // The browser keeps a card for an hour. "v" refreshes it once the template is saved, "b" once a new build
+        // ships: a kept copy would still point at the previous build's CSS, which Vite removed, and show unstyled.
+        $this->frameUrl = route('templates.card', array_filter([
+            'template' => $template,
+            'v' => $template->updated_at?->timestamp,
+            'b' => Vite::manifestHash(),
+        ]));
     }
 
     public function render(): View|Closure|string
