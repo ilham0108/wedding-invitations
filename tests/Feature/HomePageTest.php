@@ -16,7 +16,7 @@ class HomePageTest extends TestCase
         $this->get('/')
             ->assertOk()
             // Default hero copy from config/site-content.php (the admin CMS can change it).
-            ->assertSee('Undangan Digital untuk Momen Spesial Anda')
+            ->assertSee('Kabar bahagia kalian, dalam satu undangan pernikahan')
             ->assertSee(route('register'));
     }
 
@@ -27,8 +27,8 @@ class HomePageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Basic')
-            ->assertSee('Konfirmasi Kehadiran')
-            ->assertSee('Fitur Unggulan')
+            ->assertSee('Konfirmasi kehadiran')
+            ->assertSee('Fitur untuk sebelum, saat, dan sesudah')
             ->assertSee('Plan comparison');
     }
 
@@ -50,7 +50,7 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee('id="demo"', false)
             ->assertSee(route('templates.preview', ['template' => $template, 'embed' => 1]), false)
-            ->assertSee('Begini undangan Anda')
+            ->assertSee('Contoh undangan digital yang bisa Anda')
             ->assertDontSee('Rahasia');
 
         // The embedded page drops the preview bar; drafts stay hidden from guests either way.

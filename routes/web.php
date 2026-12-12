@@ -35,6 +35,7 @@ use App\Http\Controllers\PreviewWishController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicInvitationController;
 use App\Http\Controllers\SiteManifestController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TemplateCardController;
 use App\Http\Controllers\TemplatePreviewController;
 use App\Http\Controllers\WhatsAppWebhookController;
@@ -42,6 +43,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/site.webmanifest', SiteManifestController::class)->name('site.manifest');
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('pages.show');
 
 // @font-face rules for uploaded admin fonts (FontRegistry::stylesheetUrl()); public, like the invitations using them.

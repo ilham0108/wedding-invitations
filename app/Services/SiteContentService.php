@@ -87,6 +87,8 @@ class SiteContentService
                 'subtitle' => ['nullable', 'string', 'max:300'],
                 'secondary_label' => ['nullable', 'string', 'max:40'],
                 'primary_label' => ['required', 'string', 'max:40'],
+                'seo_title' => ['nullable', 'string', 'max:70'],
+                'seo_description' => ['nullable', 'string', 'max:170'],
                 ...$iconItems('hero', false),
             ],
             'demo' => [
@@ -97,7 +99,12 @@ class SiteContentService
             ],
             'templates' => [...$intro, 'link_label' => ['nullable', 'string', 'max:40']],
             'steps' => [...$intro, ...$iconItems('steps', true)],
-            'features' => [...$intro, ...$iconItems('features', true)],
+            'features' => [
+                ...$intro,
+                ...$iconItems('features', true),
+                // When the couple needs the feature: the home page groups the list by it.
+                'items.*.moment' => ['nullable', Rule::in(array_keys(config('site-content.moments')))],
+            ],
             'pricing' => $intro,
             'faq' => [
                 'eyebrow' => $intro['eyebrow'],

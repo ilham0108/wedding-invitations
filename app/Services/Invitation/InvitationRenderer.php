@@ -110,7 +110,8 @@ class InvitationRenderer
                     ? $this->ogImages->url($this->safeUrl($settings->og_image))
                     : $this->ogImages->url($cover['background_image'] ?? null, $cover['background_image_focus'] ?? null),
                 'canonical' => route('invitations.public', $invitation->slug),
-                'indexable' => ! $isPreview && $invitation->isPublished() && (bool) $settings?->allow_search_indexing,
+                // A personal link carries the guest's name: never indexed, whatever the owner allows for the public page.
+                'indexable' => ! $isPreview && $guest === null && $invitation->isPublished() && (bool) $settings?->allow_search_indexing,
             ],
             countdownTarget: $this->countdownTarget($sections, $invitation->timezone),
             isPreview: $isPreview,
@@ -332,7 +333,7 @@ class InvitationRenderer
             .($top > 0 ? " --inv-card-safe-top: {$top};" : '')
             .($side > 0 ? " --inv-card-safe-side: {$side};" : '')
             // 1 to 9 is as high as the band goes (10, as card-layout.js), rather than silently following the theme.
-            .($band > 0 ? " --inv-card-band: ".max(10, $band).';' : ''));
+            .($band > 0 ? ' --inv-card-band: '.max(10, $band).';' : ''));
     }
 
     private function normalizeConfig(string $type, array $config, string $timezone): array

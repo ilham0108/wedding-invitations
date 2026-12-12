@@ -35,12 +35,12 @@ class LogoTest extends TestCase
             ->assertSee('alt="'.config('app.name').'"', false);
     }
 
-    public function test_the_marketing_site_uses_the_leaf_wordmark(): void
+    public function test_the_marketing_site_uses_the_text_wordmark(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSee(config('app.name'))
-            ->assertSee('Digital Invitation');
+            ->assertSee('data-mk-wordmark', false);
     }
 
     public function test_admin_uploaded_logo_is_used_everywhere_including_the_marketing_site(): void
@@ -63,7 +63,7 @@ class LogoTest extends TestCase
 
         auth()->logout();
         $this->get('/login')->assertOk()->assertSee('src="'.$url.'"', false);
-        $this->get('/')->assertOk()->assertSee('src="'.$url.'"', false)->assertDontSee('Digital Invitation');
+        $this->get('/')->assertOk()->assertSee('src="'.$url.'"', false)->assertDontSee('data-mk-wordmark', false);
     }
 
     public function test_removing_the_uploaded_logo_restores_the_defaults(): void
@@ -81,7 +81,7 @@ class LogoTest extends TestCase
         $this->assertSame([], Storage::disk('public')->allFiles('branding/logo'));
         auth()->logout();
         $this->get('/login')->assertSee('src="'.asset('images/demo/cover.svg').'?v=', false);
-        $this->get('/')->assertSee('Digital Invitation');
+        $this->get('/')->assertSee('data-mk-wordmark', false);
     }
 
     public function test_logo_upload_rejects_svg_and_tiny_images(): void

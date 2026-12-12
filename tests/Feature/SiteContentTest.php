@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\PageManager;
 use App\Livewire\SiteContentManager;
 use App\Models\AuditLog;
+use App\Models\InvitationTemplate;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,10 +36,32 @@ class SiteContentTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('Undangan Digital untuk Momen Spesial Anda')
-            ->assertSee('Mudah dan Praktis')
-            ->assertSee('Pilih desain yang sesuai dengan tema acara.')
-            ->assertDontSee('id="faq"', false);
+            ->assertSee('Kabar bahagia kalian, dalam satu undangan pernikahan')
+            ->assertSee('dari daftar tamu sampai terkirim')
+            ->assertSee('Nama mempelai, jadwal, lokasi peta, galeri foto, dan musik latar.')
+            ->assertSee('id="faq"', false)
+            ->assertSee('Apakah tamu perlu memasang aplikasi untuk membuka undangan?');
+    }
+
+    public function test_features_are_grouped_by_when_they_are_used(): void
+    {
+        $component = $this->manager('features');
+        $count = count($component->get('form.items'));
+
+        $component->call('addItem')
+            ->assertSet("form.items.{$count}.moment", 'before')
+            ->set("form.items.{$count}.title", 'Buku Tamu Digital')
+            ->set("form.items.{$count}.moment", 'someday')
+            ->call('save')
+            ->assertHasErrors("form.items.{$count}.moment")
+            ->set("form.items.{$count}.moment", 'after')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->get(route('home'))
+            ->assertSee('Before the big day')
+            ->assertSee('On the day')
+            ->assertSeeInOrder(['From your guests to you', 'Konfirmasi kehadiran', 'Buku Tamu Digital']);
     }
 
     public function test_only_admins_open_the_cms(): void
@@ -104,14 +127,15 @@ class SiteContentTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        \App\Models\InvitationTemplate::factory()->create();
+        InvitationTemplate::factory()->create();
 
         $this->get(route('home'))->assertSee('Galeri foto')->assertSee("go('gallery')", false);
     }
 
-    public function test_the_faq_appears_once_it_has_questions(): void
+    public function test_the_faq_shows_the_admins_questions_and_hides_without_any(): void
     {
         $this->manager('faq')
+            ->set('form.items', [])
             ->call('addItem')
             ->set('form.items.0.question', 'Apakah bisa dicoba gratis?')
             ->set('form.items.0.answer', 'Bisa, paket Gratis tidak perlu kartu kredit.')
@@ -121,7 +145,12 @@ class SiteContentTest extends TestCase
         $this->get(route('home'))
             ->assertSee('id="faq"', false)
             ->assertSee('Apakah bisa dicoba gratis?')
+            ->assertDontSee('Apakah tamu perlu memasang aplikasi')
             ->assertSee('#faq', false);
+
+        $this->manager('faq')->set('form.items', [])->call('save')->assertHasNoErrors();
+
+        $this->get(route('home'))->assertDontSee('id="faq"', false)->assertDontSee('#faq', false);
     }
 
     public function test_contact_details_show_in_the_footer_and_links_must_be_https(): void

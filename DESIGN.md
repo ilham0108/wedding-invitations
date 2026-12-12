@@ -6,7 +6,7 @@ Setiap nilai di bawah diambil dari kode yang sudah ada. Jika kode berubah, perba
 
 Aplikasi punya tiga permukaan dengan arah yang berbeda:
 
-1. Situs marketing (`layouts.marketing`, `marketing.*`)
+1. Situs marketing (`layouts.marketing`, `marketing.*`), bernuansa pernikahan yang ceria
 2. Dashboard klien dan panel admin (`layouts.app`, `livewire.*`)
 3. Undangan publik (`layouts.invitation`, `resources/views/designs/*`, `resources/views/invitation/*`)
 
@@ -19,34 +19,46 @@ Rasanya seperti kertas undangan cetak yang bagus: hangat, tenang, berbahan alami
 
 - Motif identitas: nuansa botani (zaitun, krem, ilustrasi daun dan bunga) dan huruf serif tipis untuk judul.
 - Kepribadian: elegan, tenang, premium, lapang. Tidak ramai, tidak bergaya "startup".
+  Pengecualian: situs marketing sejak Desember 2026 sengaja lebih ceria dan bernuansa pernikahan (section 1), atas permintaan pemilik.
 - Penonton: pasangan dan keluarga yang menyiapkan acara (dashboard), tamu undangan yang membuka dari WhatsApp di ponsel (undangan publik).
 
 ---
 
 ## 1. Situs marketing
 
-Dial: ENERGY 2 / RHYTHM 2 / MOTION 2
+Dial: ENERGY 3 / RHYTHM 2 / MOTION 2
 
-- Mood: botani, zaitun di atas krem hangat, judul serif ringan.
-- Palet inti (Tailwind `olive`, `cream`):
-  - Zaitun `#4a573f` (tombol, aksen, kata miring di judul `.mk-em`), gelap `#3a4532`
-  - Krem `#f7f4ee`, krem tua `#efeae0`
-  - Zaitun lembut `#e8e5da`, garis `#d9d4c7`
-  - Satu aksen: zaitun. Tidak ada warna aksen kedua.
-  - Teks kecil di atas krem memakai `ink-soft`, bukan `muted`: `muted` hanya 3.8-4.1:1 di krem dan gagal WCAG AA (R-25).
-  - Section demo memakai latar zaitun gelap `#3a4532` dengan teks putih (10:1) dan krem `#e3dcc8` untuk baris pembuka dan kata miring (7.4:1). Alasan: satu-satunya blok gelap di halaman, menandai titik fokus.
-- Tipografi: judul Cormorant Garamond 500 (`.mk-serif`, angka lining agar "01" tidak terbaca "OI"), teks DM Sans.
-  Baris di atas judul (`.mk-eyebrow`) ditulis serif miring zaitun 1.2rem, seperti baris pembuka kartu undangan ("Dengan hormat..."). Bukan label kapital berjarak lebar.
-- Urutan halaman mengikuti produknya, bukan template landing page: hero, demo undangan asli, katalog, cara kerja, fitur, harga, FAQ, penutup.
-- Titik fokus: demo langsung (`#demo`). Template terbit sungguhan berjalan di bingkai ponsel (`/templates/{slug}/preview?embed=1`, tanpa bar preview dan tanpa autoplay musik). Item dari CMS (section `demo`) menggulir ponsel ke tipe bagian undangan; item yang tidak dimiliki desain terpilih dinonaktifkan. Alasan: menunjukkan produk bekerja, bukan mockup ilustrasi.
-- Motif berulang: garis rambut zaitun (`border-olive-line`). Dipakai di atas butir daftar, baris tabel harga, dan bingkai garis ganda pada penutup (meniru kartu di dalam amplop undangan).
-- Komposisi tiap section berbeda (RHYTHM 2): demo dua kolom gelap, katalog dengan filter kategori di kanan judul, Cara Kerja angka serif besar dengan subjudul di kanan, Fitur judul menempel di kiri, Harga tabel perbandingan (kartu bertumpuk di bawah `lg`), penutup kartu terpusat.
-- Harga: tabel perbandingan, bukan kartu seragam. Kolom paket yang ditandai admin (`is_highlighted`) diberi latar zaitun lembut dan label "Populer". Fitur paket yang belum dibangun (`coming_soon` di `config/plans.php`) diberi label "Segera hadir".
-- Tombol: tombol isi zaitun hanya untuk aksi daftar (buat undangan); aksi kedua bergaris. Tanpa panah dekoratif; ikon hanya di tautan "Layar penuh" (membuka tab baru).
-- Header tanpa blur, tombol menu mobile berlabel "Menu". Footer dua lapis: identitas dan kontak, lalu satu baris tautan.
-- Latar hero tanpa foto (`.mk-hero-fallback`): gradien radial krem lembut. Alasan: pengganti foto yang sewarna kertas, bukan orb dekoratif; hilang saat admin mengunggah foto hero.
-- Gerak: hanya `mk-rise` (muncul naik saat dimuat, bertahap, sekali jalan) di hero, mati saat `prefers-reduced-motion`. Tidak ada animasi berulang.
-- Konten (testimoni, FAQ, harga, statistik) diisi dari CMS admin. Jangan mengarang isinya.
+Desain ulang Desember 2026 atas permintaan pemilik: "lebih fun, lucu, dan wedding vibes". Ini menggantikan arah lama (zaitun di atas krem, tenang dan premium) khusus untuk situs marketing; dashboard dan undangan tidak berubah. Konsep di artefak "Invitefully landing page redesign".
+
+- Mood: kartu undangan pernikahan yang ceria. Coretan tangan, stiker, polaroid bertempel selotip, amplop bersegel lilin.
+- Palet (Tailwind `mk-*`):
+  - Krem `#fbf6ef` (latar), tinta `#3a2a2e` (teks, 12:1 di krem), teks lembut `#5a464a`.
+  - Merah muda pastel `#fbe3df` (kartu dan section Cara membuat), garis `#ecc9c2`, kelopak `#e58a8f` (hiasan, bukan teks).
+  - Aksen tunggal mawar `#b04a57` untuk tombol daftar (teks putih 5,9:1), gelap `#8e3a46`.
+  - Anggur `#4a2b33` untuk dua blok gelap (demo dan footer), teks putih 12:1 dan `#f6c9c4` 9:1.
+  - Sage `#e7ecdf` dan daun `#5f7050` sebagai penyeimbang (section FAQ, kartu "di hari acara", angka langkah genap).
+- Tipografi:
+  - Judul Fraunces dengan sumbu SOFT 100 dan WONK 1 (R-06): serif yang lengkungnya membulat dan sedikit "goyang", hangat tanpa jadi kekanak-kanakan. Disimpan sendiri di `resources/fonts` karena CDN font hanya menyediakan potongan biasa tanpa sumbu itu.
+  - Teks Figtree: sans membulat, lebih ramah daripada DM Sans yang geometris.
+  - Caveat untuk baris di atas judul (`.mk-eyebrow`) dan catatan tangan, ditulis huruf kecil dan sedikit miring, seperti catatan di pinggir kartu. Bukan label kapital berjarak lebar.
+- Motif berulang (identitas): tepi renda bergelombang di antara section (`.mk-scallop`, warna section di atasnya lewat `--mk-scallop`), seperti renda kue atau kertas undangan. Ditambah hati kecil sebagai pengganti titik dan centang.
+- Bentuk "stiker": garis tepi tinta 2px dengan bayangan padat bergeser (`shadow-[5px_5px_0_#3a2a2e]`) pada kartu langkah, kartu fitur ketiga, tabel harga, FAQ, dan amplop (R-12). Alasan: memberi kesan kartu kertas yang ditempel, bukan elevasi melayang. Tidak dipakai pada tombol sekunder di dalam tabel.
+- Urutan halaman mengikuti produknya: hero, demo undangan asli, katalog, cara membuat, fitur, harga, FAQ, penutup.
+- Hero:
+  - Judul H1 dari CMS (bawaan "Kabar bahagia kalian, dalam satu undangan pernikahan *digital*"), kata bertanda bintang diberi coretan tangan di bawahnya (`.mk-scribble`).
+  - Visual: ponsel berisi contoh sampul di dalam lengkung pelaminan (foto hero dari CMS mengisi lengkung bila ada), stiker segel "gratis untuk N tamu" (angka dari paket gratis di database; tanpa paket gratis, stiker tidak tampil), gelembung pesan WhatsApp, dan catatan tangan yang menunjuk nama tamu. Semuanya `aria-hidden` karena ilustrasi.
+  - Kelopak berjatuhan (R-19, R-39): 22 kelopak jatuh sekali saat halaman dibuka dan habis dalam 5 detik, jadi tidak perlu tombol jeda. Tombol "taburkan kelopak lagi" memutar ulang. Keduanya hilang saat `prefers-reduced-motion`.
+- Titik fokus: demo langsung (`#demo`) di blok anggur. Template terbit sungguhan berjalan di bingkai ponsel (`/templates/{slug}/preview?embed=1`). Ponsel demo tidak dimiringkan karena bisa digulir.
+- Katalog: kartu template berupa polaroid bertempel selotip dengan kemiringan bergantian (`--mk-tilt`), tegak saat disorot atau difokus. Nama template ditulis tangan. Alasan: meniru foto cetak di meja, sesuai galeri kolase undangan.
+- Cara membuat: kartu stiker miring bergantian di latar merah muda, angka dalam lingkaran mawar dan daun bergantian. Subjudul CMS tampil sebagai catatan tangan di bawahnya.
+- Fitur: dikelompokkan menurut waktu pemakaian (`moment` per item di CMS: sebelum hari H, di hari acara, dari tamu untuk Anda), tiap kelompok satu kartu dengan warna sendiri (R-14). Kartu kedua turun sedikit di desktop supaya tidak seragam.
+- Harga: tabel perbandingan dalam kartu stiker, kolom paket `is_highlighted` merah muda dengan stiker tulisan tangan "populer". Fitur termasuk ditandai hati. Di bawah `lg` jadi kartu bertumpuk.
+- FAQ: kartu bergaris tinta di latar sage. Isi bawaan diambil dari fakta paket; perbarui bila paket berubah.
+- Penutup: amplop dengan tutup segitiga merah muda dan segel lilin berbentuk hati.
+- Tombol: tombol isi mawar hanya untuk aksi daftar; aksi kedua putih bergaris tinta. Bayangan padat di bawah tombol meniru tombol timbul; sedikit miring saat disorot (`.mk-wig`), mati saat `prefers-reduced-motion`.
+- Header tanpa blur, garis bawah putus-putus. Footer anggur dengan tepi renda.
+- SEO: judul dan deskripsi pencarian dari CMS (`seo_title`, `seo_description` di section Hero), canonical, Open Graph (gambar hero dipotong 1200x630 oleh `OgImageService`), JSON-LD (Organization, WebSite, SoftwareApplication dengan Offer per paket, FAQPage), `/sitemap.xml` dan `/robots.txt` dari `SitemapController`.
+- Konten (testimoni, FAQ, harga, statistik) diisi dari CMS admin atau database. Jangan mengarang isinya.
 
 ## 2. Dashboard klien dan panel admin
 

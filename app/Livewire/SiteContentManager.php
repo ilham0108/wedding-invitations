@@ -76,6 +76,7 @@ class SiteContentManager extends Component
         $this->form['items'][] = match (true) {
             $this->tab === 'faq' => ['question' => '', 'answer' => ''],
             $this->tab === 'demo' => ['icon' => $icon, 'section' => 'cover', 'title' => '', 'description' => ''],
+            $this->tab === 'features' => ['icon' => $icon, 'moment' => array_key_first(config('site-content.moments')), 'title' => '', 'description' => ''],
             in_array($this->tab, self::DESCRIBED, true) => ['icon' => $icon, 'title' => '', 'description' => ''],
             default => ['icon' => $icon, 'title' => ''],
         };

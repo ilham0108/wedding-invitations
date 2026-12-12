@@ -96,64 +96,171 @@
 }
 
 /*
-| Marketing site (layouts.marketing, marketing.*): botanical look, olive on warm cream, a light
-| serif for headings. Motion is skipped for visitors who asked for reduced motion.
+| Marketing site (layouts.marketing, marketing.*): a playful wedding look. Fraunces with its soft,
+| "wonky" axes for headings (self-hosted: the font CDN only serves the plain cut), Figtree for text,
+| Caveat for handwritten notes. Every motion here runs once and stops for reduced-motion visitors.
 */
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url('../fonts/fraunces-soft-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url('../fonts/fraunces-soft-latin-italic.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @layer components {
     .mk-serif {
-        font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-weight: 500;
         letter-spacing: -0.01em;
-        /* Cormorant defaults to old-style figures: "01" would read as "OI", "Rp 0" as "Rp o". */
         font-variant-numeric: lining-nums;
     }
 
-    /* Line above a heading, set like the italic opening line of a printed invitation. */
+    /* Handwritten line above a heading, like a note scribbled on the card. */
     .mk-eyebrow {
-        font-family: 'Cormorant Garamond', 'Playfair Display', serif;
-        font-size: 1.2rem;
-        font-style: italic;
-        font-weight: 500;
-        line-height: 1.3;
-        color: #4a573f;
+        display: inline-block;
+        font-family: 'Caveat', cursive;
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #b04a57;
+        transform: rotate(-2deg);
+        transform-origin: left;
     }
 
     .mk-eyebrow--light {
-        color: #e3dcc8;
+        color: #f6c9c4;
+    }
+
+    .mk-hand {
+        font-family: 'Caveat', cursive;
+        font-weight: 700;
     }
 
     /* "*word*" in admin headlines. */
     .mk-em {
         font-style: italic;
-        color: #4a573f;
+        color: #b04a57;
     }
 
     .mk-em-light .mk-em {
-        color: #e3dcc8;
+        color: #f6c9c4;
     }
 
-    /* Soft photographic stand-in when no hero photo is uploaded. */
-    .mk-hero-fallback {
-        background:
-            radial-gradient(28rem 22rem at 70% 35%, rgb(255 255 255 / 0.9), transparent 65%),
-            radial-gradient(30rem 26rem at 20% 85%, rgb(232 229 218 / 0.9), transparent 70%),
-            linear-gradient(160deg, #f1ece3, #e7e1d5);
+    /* The hand-drawn underline under the hero's highlighted word. */
+    .mk-scribble .mk-em {
+        position: relative;
+        white-space: nowrap;
+    }
+
+    .mk-scribble .mk-em::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -0.55rem;
+        height: 0.8rem;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C40 3 70 12 105 7s70-2 92 1' fill='none' stroke='%23e58a8f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    }
+
+    /* Lace edge between sections: half circles in the colour of the section above (--mk-scallop). */
+    .mk-scallop {
+        position: relative;
+    }
+
+    .mk-scallop::before {
+        content: '';
+        position: absolute;
+        inset: -1px 0 auto;
+        height: 18px;
+        background: radial-gradient(circle at 50% 0, var(--mk-scallop, #fbf6ef) 0 13px, transparent 14px) repeat-x;
+        background-size: 30px 18px;
+        pointer-events: none;
+    }
+
+    /* A small tilt on hover for the playful buttons and chips. */
+    .mk-wig {
+        transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mk-wig:hover {
+        transform: rotate(-2deg) scale(1.03);
+    }
+
+    .mk-wig:active {
+        transform: translateY(2px);
+        box-shadow: none;
+    }
+
+    /* Template polaroids sit at an angle (--mk-tilt) and straighten up on hover. */
+    .mk-pol {
+        transform: rotate(var(--mk-tilt, 0deg));
+        transition: transform 0.25s ease;
+    }
+
+    .mk-pol:hover,
+    .mk-pol:focus-within {
+        transform: rotate(0deg) translateY(-6px);
     }
 
     .mk-rise {
-        animation: mk-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation: mk-rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
     }
 
     .mk-rise-2 { animation-delay: 0.12s; }
     .mk-rise-3 { animation-delay: 0.24s; }
+
+    .mk-pop {
+        animation: mk-pop 0.6s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+    }
+
+    /* Petals fall once over the hero (all gone within 5 s); vars set per petal in the view. */
+    .mk-petal {
+        position: absolute;
+        top: -40px;
+        border-radius: 100% 0;
+        box-shadow: inset 0 0 0 1px rgb(176 74 87 / 0.15);
+        animation: mk-fall var(--t) var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) both;
+    }
+
+    details[open] .mk-tog {
+        transform: rotate(45deg);
+    }
 
     @keyframes mk-rise {
         from { opacity: 0; transform: translateY(18px); }
         to { opacity: 1; transform: none; }
     }
 
+    @keyframes mk-pop {
+        from { opacity: 0; transform: scale(0.4) rotate(-30deg); }
+    }
+
+    @keyframes mk-fall {
+        0% { opacity: 0; transform: translate(0, 0) rotate(var(--r)); }
+        10% { opacity: 0.95; }
+        50% { transform: translate(var(--dx), 380px) rotate(calc(var(--r) + 160deg)); }
+        90% { opacity: 0.9; }
+        100% { opacity: 0; transform: translate(calc(var(--dx) * -0.4), 760px) rotate(calc(var(--r) + 320deg)); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .mk-rise { animation: none; }
+        .mk-rise,
+        .mk-pop { animation: none; }
+        .mk-wig:hover,
+        .mk-pol:hover,
+        .mk-pol:focus-within { transform: rotate(var(--mk-tilt, 0deg)); }
+        .mk-petals { display: none; }
     }
 }
 

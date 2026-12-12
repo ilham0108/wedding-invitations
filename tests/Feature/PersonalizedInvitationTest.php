@@ -38,6 +38,16 @@ class PersonalizedInvitationTest extends TestCase
         $this->assertNotNull($guest->opened_at);
     }
 
+    public function test_personal_links_are_never_indexed_even_when_the_public_page_is(): void
+    {
+        $invitation = $this->publishedInvitation();
+        $invitation->settings->update(['allow_search_indexing' => true]);
+        $guest = Guest::factory()->for($invitation)->create(['name' => 'Mr. Robert']);
+
+        $this->get('/invitation/'.$invitation->slug)->assertSee('<meta name="robots" content="index, follow">', false);
+        $this->get('/invitation/'.$invitation->slug.'/'.$guest->token)->assertSee('noindex, nofollow', false);
+    }
+
     public function test_guest_name_is_escaped(): void
     {
         $invitation = $this->publishedInvitation();

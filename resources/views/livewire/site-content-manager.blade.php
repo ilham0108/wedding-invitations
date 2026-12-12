@@ -8,10 +8,12 @@
         'heading' => [__('Heading'), false, __('Put a word between *asterisks* to highlight it.')],
         'subtitle' => [__('Text under the heading'), true, null],
         'text' => [__('Text'), true, null],
-        'secondary_label' => [__('Templates button'), false, null],
+        'secondary_label' => [__('Demo button'), false, null],
         'primary_label' => [__('Sign-up button'), false, null],
         'button_label' => [__('Button label'), false, null],
         'link_label' => [__('"See all" link label'), false, null],
+        'seo_title' => [__('Search result title'), false, __('Shown in Google and in shared links. Keep it under 60 characters; empty uses the title.')],
+        'seo_description' => [__('Search result description'), true, __('Keep it under 160 characters; empty uses the text under the title.')],
     ];
 @endphp
 
@@ -123,6 +125,14 @@
                                                                 @endforeach
                                                             </select>
                                                             @error("form.items.{$index}.section")<p class="text-sm font-medium text-red-600">{{ $message }}</p>@enderror
+                                                        @endif
+                                                        @if ($tab === 'features')
+                                                            <select wire:model="form.items.{{ $index }}.moment" aria-label="{{ __('When it is used') }}" class="block w-full rounded-lg border-line text-xs focus:border-sage focus:ring-sage">
+                                                                @foreach (config('site-content.moments') as $moment => $label)
+                                                                    <option value="{{ $moment }}">{{ __('Group: :moment', ['moment' => __($label)]) }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                            @error("form.items.{$index}.moment")<p class="text-sm font-medium text-red-600">{{ $message }}</p>@enderror
                                                         @endif
                                                         @if ($described)
                                                             <input type="text" wire:model="form.items.{{ $index }}.description" placeholder="{{ __('Short description (optional)') }}" aria-label="{{ __('Description') }}" class="block w-full rounded-lg border-line text-xs focus:border-sage focus:ring-sage">

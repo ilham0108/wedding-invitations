@@ -1,20 +1,9 @@
-{{-- Marketing wordmark: a line-art leaf sprig, the app name in serif and a small tagline. --}}
-@props(['tagline' => true])
+{{-- Marketing wordmark: the app name in the soft serif with a small heart, used until the admin uploads a logo. --}}
+@props(['light' => false])
 
-<span {{ $attributes->class('inline-flex items-center gap-2.5 text-olive') }}>
-    <svg viewBox="0 0 32 32" fill="none" class="h-8 w-8 shrink-0" aria-hidden="true">
-        <g stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 29 C10 21 15 13 25 4" />
-            <path d="M10.5 21.5 C6 20 4.5 15.5 6 12.5 C9.5 14 11.5 17.5 10.5 21.5 Z" />
-            <path d="M13.5 16.5 C10 13.5 10 9 12.5 6.5 C15 9.5 15.5 13 13.5 16.5 Z" />
-            <path d="M17 12.5 C17.5 8.5 20.5 5.5 24 5 C23.5 8.5 20.5 11.5 17 12.5 Z" />
-            <path d="M12 19.5 C15.5 21 20 20.5 23 17.5 C19.5 15.5 15 16.5 12 19.5 Z" />
-        </g>
+<span data-mk-wordmark {{ $attributes->class(['inline-flex items-center gap-1.5', 'text-white' => $light, 'text-mk-ink' => ! $light]) }}>
+    <span class="mk-serif text-[1.35rem] leading-none sm:text-[1.75rem]">{{ config('app.name') }}</span>
+    <svg viewBox="0 0 24 24" class="h-[1.1rem] w-[1.1rem] shrink-0 fill-mk-petal" aria-hidden="true">
+        <path d="M12 21s-7-4.4-9.5-9C.8 8.6 2.6 4.5 6.4 4.5c2.2 0 3.6 1.3 4.6 2.8 1-1.5 2.4-2.8 4.6-2.8 3.8 0 5.6 4.1 3.9 7.5C19 16.6 12 21 12 21z" />
     </svg>
-    <span class="leading-none">
-        <span class="mk-serif block text-[1.45rem] text-ink sm:text-[1.65rem]">{{ config('app.name') }}</span>
-        @if ($tagline)
-            <span class="mt-1 hidden whitespace-nowrap text-[0.55rem] font-medium uppercase tracking-[0.32em] text-muted sm:block">{{ __('Digital Invitation') }}</span>
-        @endif
-    </span>
 </span>
