@@ -320,11 +320,11 @@ return [
         // Card layout only (decoration "section_layout" = cards): this section's own frame, the space above its content
         // in percent of the card height and beside it in percent of the width (0 = the theme's), for a frame whose
         // opening differs from the theme's. Read by InvitationRenderer::cardStyle().
-        ['key' => 'card_frame_style', 'group' => 'background', 'label' => 'Card frame', 'type' => 'select', 'admin_only' => true, 'feature' => 'cards', 'options' => ['theme' => 'Follow the theme', 'image' => 'Its own frame', 'none' => 'No frame']],
-        ['key' => 'card_frame', 'group' => 'background', 'label' => 'Card frame image', 'type' => 'image', 'illustrations' => 'card', 'admin_only' => true, 'feature' => 'cards', 'shown_when' => ['card_frame_style', 'image']],
-        ['key' => 'card_safe_top', 'group' => 'background', 'label' => 'Space above the content (% of the card height, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 60, 'step' => 1, 'admin_only' => true, 'feature' => 'cards'],
-        ['key' => 'card_frame_band', 'group' => 'background', 'label' => 'Frame lengthened at (% of its height, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 90, 'step' => 1, 'admin_only' => true, 'feature' => 'cards'],
-        ['key' => 'card_safe_side', 'group' => 'background', 'label' => 'Space beside the content (% of the card width, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 40, 'step' => 1, 'admin_only' => true, 'feature' => 'cards'],
+        ['key' => 'card_frame_style', 'group' => 'background', 'label' => 'Card frame', 'type' => 'select', 'admin_only' => true, 'feature' => 'section_frame', 'options' => ['theme' => 'Follow the theme', 'image' => 'Its own frame', 'none' => 'No frame']],
+        ['key' => 'card_frame', 'group' => 'background', 'label' => 'Card frame image', 'type' => 'image', 'illustrations' => 'card', 'admin_only' => true, 'feature' => 'section_frame', 'shown_when' => ['card_frame_style', 'image']],
+        ['key' => 'card_safe_top', 'group' => 'background', 'label' => 'Space above the content (% of the card height, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 60, 'step' => 1, 'admin_only' => true, 'feature' => 'section_frame'],
+        ['key' => 'card_frame_band', 'group' => 'background', 'label' => 'Frame lengthened at (% of its height, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 90, 'step' => 1, 'admin_only' => true, 'feature' => 'section_frame'],
+        ['key' => 'card_safe_side', 'group' => 'background', 'label' => 'Space beside the content (% of the card width, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 40, 'step' => 1, 'admin_only' => true, 'feature' => 'section_frame'],
     ],
 
     /*

@@ -1317,6 +1317,50 @@ body [data-inv-heading-color] :is(
 [data-inv-layout='cards'] [data-inv-pages] > section[data-section] .inv-container { padding-inline: 0; }
 
 /*
+| Flowing layout: a section with a frame picture of its own (data-inv-own-frame, e.g. an event card with ribbons at
+| its corners) is still drawn in that frame, as tall as its content. card-layout.js sizes it as in the card layout.
+*/
+[data-inv-layout='flow'] [data-inv-pages] > section[data-inv-own-frame] {
+    position: relative;
+    margin: 0.75rem 6px;
+    padding:
+        calc(var(--inv-card-safe-top, 24) * var(--inv-card-unit, 1svh))
+        calc(var(--inv-card-safe-side, 16) * 1%)
+        calc(var(--inv-card-safe-bottom, var(--inv-card-safe-top, 24)) * var(--inv-card-unit, 1svh));
+    background-image: var(--inv-card-frame, none);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+[data-inv-layout='flow'] [data-inv-pages] > section[data-inv-own-frame].is-sliced {
+    min-height: var(--inv-card-natural, 0px);
+    padding-top: var(--inv-card-pad-top);
+    padding-bottom: var(--inv-card-pad-bottom);
+    background-image: none;
+}
+
+/* A screen-tall section ("height" = screen) stays screen-tall in its frame, so the frame is lengthened at its band. */
+[data-inv-layout='flow'] [data-inv-pages] > section[data-inv-own-frame].is-sliced.inv-section--screen {
+    min-height: max(var(--inv-screen-height, 100svh), var(--inv-card-natural, 0px));
+}
+
+[data-inv-layout='flow'] [data-inv-pages] > section[data-inv-own-frame].is-sliced::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-style: solid;
+    border-width: 0;
+    border-image-source: var(--inv-card-frame);
+    border-image-slice: var(--inv-card-slice-top) 0 var(--inv-card-slice-bottom) 0 fill;
+    border-image-width: var(--inv-card-cap-top) 0 var(--inv-card-cap-bottom) 0;
+    border-image-repeat: stretch;
+}
+
+[data-inv-layout='flow'] [data-inv-pages] > section[data-inv-own-frame] .inv-container { padding-inline: 0; }
+
+/*
 | The classic cover without a photo paints a soft gradient. The section content sits above the back ornament layer,
 | so on a cover with ornaments the gradient moves to the section itself: ornaments placed "behind the content" stay
 | visible over it in the flowing layout too (the card layout below drops the gradient for the card's own background).

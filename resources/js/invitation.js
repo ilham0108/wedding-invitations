@@ -455,6 +455,13 @@ function setupMusic() {
 
     if (root.dataset.autoplay === '1') {
         interactions.forEach((type) => document.addEventListener(type, firstInteraction, true));
+    } else {
+        // Editor preview: editing never starts the song, but opening the cover does, as on the real page.
+        document.addEventListener('click', (event) => {
+            if (! started && event.target.closest?.('[data-inv-open], [data-mg-open], section[data-section="cover"] [data-inv-next]')) {
+                play();
+            }
+        }, true);
     }
 
     // Pause while the tab is hidden and resume when the guest comes back.

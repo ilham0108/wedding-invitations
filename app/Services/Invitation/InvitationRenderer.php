@@ -291,6 +291,9 @@ class InvitationRenderer
             // Entrance animations of single elements, read by the @animate directive in the section views.
             'animations' => $this->sectionAnimations->clean($type, $animations),
             'section_style' => trim($this->sectionFonts->style($fonts).' '.$this->sectionColors->style($colors).' '.$this->cardStyle($config)),
+            // A frame picture of its own: the section is drawn framed in the flowing layout too (invitation.css "Card layout"),
+            // on the classic page, where the builder offers the section frame (DesignRegistry feature "section_frame").
+            'own_frame' => $this->designs->hasDesktopLayouts($design) && ($config['card_frame_style'] ?? null) === 'image' && $this->safeUrl($config['card_frame'] ?? null) !== null,
             'config' => $this->normalizeConfig($type, $config, $timezone),
             'ornaments' => $this->ornaments->clean($ornaments),
             // Only the cover uses these, on the desktop side panel of designs that have one.
@@ -328,7 +331,8 @@ class InvitationRenderer
         return trim($frame
             .($top > 0 ? " --inv-card-safe-top: {$top};" : '')
             .($side > 0 ? " --inv-card-safe-side: {$side};" : '')
-            .($band >= 10 ? " --inv-card-band: {$band};" : ''));
+            // 1 to 9 is as high as the band goes (10, as card-layout.js), rather than silently following the theme.
+            .($band > 0 ? " --inv-card-band: ".max(10, $band).';' : ''));
     }
 
     private function normalizeConfig(string $type, array $config, string $timezone): array

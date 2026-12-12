@@ -33,17 +33,24 @@ function frameUrl(style) {
 }
 
 export function setupCardLayout() {
-    if (document.body.dataset.invLayout !== 'cards') {
+    // In the flowing layout only sections with a frame picture of their own are framed (data-inv-own-frame).
+    const selector = document.body.dataset.invLayout === 'cards' ? '[data-inv-pages] > section[data-section]' : '[data-inv-pages] > section[data-inv-own-frame]';
+    const cards = [...document.querySelectorAll(selector)];
+
+    if (cards.length === 0) {
         return;
     }
-
-    const cards = [...document.querySelectorAll('[data-inv-pages] > section[data-section]')];
     const number = (style, name) => parseFloat(style.getPropertyValue(name)) || 0;
+    // The card layout sets every space on the page; a framed section in the flowing layout may only set the top one,
+    // and then keeps the same space below.
+    const safeBottom = (style) => (style.getPropertyValue('--inv-card-safe-bottom').trim() === '' ? number(style, '--inv-card-safe-top') : number(style, '--inv-card-safe-bottom'));
 
     const stretched = (card, style, body) => {
         card.classList.remove('is-sliced');
-        const screen = parseFloat(style.minHeight) || window.innerHeight;
-        const share = Math.min(MAX_SHARE, (number(style, '--inv-card-safe-top') + number(style, '--inv-card-safe-bottom')) / 100);
+        // A framed section in the flowing layout has no screen height (min-height 0): it is as tall as its content.
+        const minimum = parseFloat(style.minHeight);
+        const screen = Number.isFinite(minimum) ? minimum : window.innerHeight;
+        const share = Math.min(MAX_SHARE, (number(style, '--inv-card-safe-top') + safeBottom(style)) / 100);
         const height = Math.max(screen, body.offsetHeight / (1 - share));
 
         card.style.setProperty('--inv-card-unit', `${(height / 100).toFixed(2)}px`);
@@ -77,7 +84,7 @@ export function setupCardLayout() {
         card.style.setProperty('--inv-card-cap-top', `${(natural * above).toFixed(1)}px`);
         card.style.setProperty('--inv-card-cap-bottom', `${(natural * below).toFixed(1)}px`);
         card.style.setProperty('--inv-card-pad-top', `${(natural * number(style, '--inv-card-safe-top') / 100).toFixed(1)}px`);
-        card.style.setProperty('--inv-card-pad-bottom', `${(natural * number(style, '--inv-card-safe-bottom') / 100).toFixed(1)}px`);
+        card.style.setProperty('--inv-card-pad-bottom', `${(natural * safeBottom(style) / 100).toFixed(1)}px`);
         card.classList.add('is-sliced');
     };
 

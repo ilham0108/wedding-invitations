@@ -63,6 +63,24 @@ class CardLayoutTest extends TestCase
         $this->assertStringNotContainsString('javascript:alert', $html);
     }
 
+    public function test_a_section_with_its_own_frame_picture_stays_framed_in_the_flowing_layout(): void
+    {
+        $html = $this->page([], 'classic', [
+            'closing' => ['card_frame_style' => 'image', 'card_frame' => '/illustrations/card-arch-gold.svg', 'card_safe_top' => 9],
+            'quote' => ['card_frame_style' => 'none'],
+            'greeting' => ['card_frame_style' => 'image', 'card_frame' => 'javascript:alert(1)'],
+        ]);
+
+        $this->assertStringContainsString('data-inv-layout="flow"', $html);
+        $this->assertMatchesRegularExpression('/data-section="closing"[^>]*data-inv-own-frame/', $html);
+        // No frame, or an unsafe one, leaves the section as it is.
+        $this->assertDoesNotMatchRegularExpression('/data-section="(quote|greeting)"[^>]*data-inv-own-frame/', $html);
+        $this->assertSame(1, substr_count($html, 'data-inv-own-frame'));
+
+        // Designs with their own page frame do not offer section frames.
+        $this->assertStringNotContainsString('data-inv-own-frame', $this->page([], 'mocha-glass', ['closing' => ['card_frame_style' => 'image', 'card_frame' => '/illustrations/card-arch-gold.svg']]));
+    }
+
     public function test_motion_attributes_follow_the_decoration_and_still_pages_stay_still(): void
     {
         $decoration = ['section_layout' => 'cards', 'depth_motion' => 'tilt', 'card_tilt' => 'on', 'particles' => 'both', 'animation' => 'card3d'];
@@ -130,11 +148,11 @@ class CardLayoutTest extends TestCase
             ->assertSee('card-arch-gold.svg', false);
     }
 
-    public function test_section_card_fields_show_only_in_the_card_layout(): void
+    public function test_section_frame_fields_show_on_the_classic_page_in_either_layout(): void
     {
         $admin = User::factory()->superAdmin()->create();
 
-        foreach ([['cards', 'classic', true], ['flow', 'classic', false], ['cards', 'mocha-glass', false]] as [$layout, $design, $shown]) {
+        foreach ([['cards', 'classic', true], ['flow', 'classic', true], ['cards', 'mocha-glass', false]] as [$layout, $design, $shown]) {
             $component = Livewire::actingAs($admin)->test(TemplateSectionContent::class, [
                 'templateUlid' => $this->template(['section_layout' => $layout], $design)->ulid, 'type' => 'quote', 'group' => 'default_configuration',
             ]);

@@ -62,8 +62,9 @@ class DesktopLayoutTest extends TestCase
     {
         $designs = app(DesignRegistry::class);
 
-        $this->assertSame([], $designs->features('classic', ['desktop_layout' => 'column']));
-        $this->assertSame(['desktop_panel'], $designs->features('classic', ['desktop_layout' => 'split']));
+        // The classic page always offers section frames ("section_frame").
+        $this->assertSame(['section_frame'], $designs->features('classic', ['desktop_layout' => 'column']));
+        $this->assertSame(['desktop_panel', 'section_frame'], $designs->features('classic', ['desktop_layout' => 'split']));
         $this->assertSame(['desktop_panel'], $designs->features('mocha-glass', ['desktop_layout' => 'full']));
         $this->assertTrue($designs->hasDesktopLayouts('classic'));
         $this->assertFalse($designs->hasDesktopLayouts('mocha-glass'));

@@ -167,6 +167,11 @@ class DesignRegistry
             $features[] = 'cards';
         }
 
+        // A section's own frame picture shows in either layout of the classic page (cards, or framed in the flowing one).
+        if ($this->hasDesktopLayouts($design)) {
+            $features[] = 'section_frame';
+        }
+
         return array_values(array_unique($features));
     }
 
