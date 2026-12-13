@@ -179,7 +179,10 @@ class SiteContentTest extends TestCase
 
         $image = $this->manager()->get('form.image');
         $this->assertStringStartsWith('/storage/cms/', $image);
-        $this->get(route('home'))->assertSee($image, false)->assertDontSee('14 . 12 . 2026');
+        // The hero keeps its phone picture; the uploaded photo becomes the link-preview picture.
+        $this->get(route('home'))
+            ->assertSee('images/marketing/hero-phone.webp', false)
+            ->assertSee('<meta property="og:image"', false);
 
         // Saving the text keeps the photo.
         $this->manager()->set('form.title', 'Undangan Baru')->call('save')->assertSet('form.image', $image);

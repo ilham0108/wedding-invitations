@@ -9,6 +9,7 @@
     x-init="window.coverPhotoDrag.attach($refs.frame)"
     x-on:invitation-updated.window="refresh($event.detail.section)"
     x-on:section-selected.window="window.previewFrame.scrollTo($refs.frame, $event.detail.ulid)"
+    x-on:editor-tour-panel.window="mobilePanel = $event.detail"
     class="flex h-[calc(100svh-4.25rem)] flex-col overflow-clip">
 
     {{-- Toolbar --}}
@@ -47,9 +48,9 @@
 
             @if ($status === 'published')
                 <x-ui.button :href="$publicUrl" variant="ghost" size="sm" icon="fa-solid fa-arrow-up-right-from-square" target="_blank">{{ __('Open') }}</x-ui.button>
-                <x-ui.button type="button" variant="secondary" size="sm" wire:click="unpublish" wire:loading.attr="disabled">{{ __('Unpublish') }}</x-ui.button>
+                <x-ui.button type="button" variant="secondary" size="sm" data-tour="publish" wire:click="unpublish" wire:loading.attr="disabled">{{ __('Unpublish') }}</x-ui.button>
             @else
-                <x-ui.button type="button" variant="accent" size="sm" icon="fa-solid fa-paper-plane" wire:click="publish" wire:loading.attr="disabled" wire:target="publish">
+                <x-ui.button type="button" variant="accent" size="sm" icon="fa-solid fa-paper-plane" data-tour="publish" wire:click="publish" wire:loading.attr="disabled" wire:target="publish">
                     <span wire:loading.remove wire:target="publish">{{ __('Publish') }}</span>
                     <span wire:loading wire:target="publish">{{ __('Publishing…') }}</span>
                 </x-ui.button>
@@ -64,14 +65,14 @@
     {{-- Each panel is positioned so absolute children (sr-only inputs) stay inside its scroll area; otherwise they stretch the page and the editor scrolls up, leaving a blank strip below. --}}
     <div class="relative grid min-h-0 flex-1 lg:grid-cols-[260px_minmax(0,1fr)_380px]">
         {{-- Left: sections --}}
-        <aside class="relative min-h-0 overflow-y-auto border-r-2 border-dashed border-line bg-paper p-3 lg:block"
+        <aside data-tour="sections" class="relative min-h-0 overflow-y-auto border-r-2 border-dashed border-line bg-paper p-3 lg:block"
             x-bind:class="{ 'max-lg:hidden': mobilePanel !== 'sections' }">
             <livewire:section-manager :invitation-ulid="$invitationUlid" :selected="$selectedSection" wire:key="section-manager" />
         </aside>
 
         {{-- Center: live preview --}}
         {{-- Soft blush table under the phone, so the white invitation stands out from the cream panels. --}}
-        <div class="relative flex min-h-0 items-start justify-center overflow-auto bg-[#f5e4df] p-4 lg:p-6"
+        <div data-tour="preview" class="relative flex min-h-0 items-start justify-center overflow-auto bg-[#f5e4df] p-4 lg:p-6"
             x-bind:class="{ 'max-lg:hidden': mobilePanel !== 'preview' }">
             <div class="h-full w-full overflow-hidden rounded-[26px] border-2 border-ink bg-white shadow-[5px_5px_0_#3a2a2e] transition-all"
                 x-bind:style="{ maxWidth: { mobile: '400px', tablet: '780px', desktop: '100%' }[device] }">
@@ -80,9 +81,9 @@
         </div>
 
         {{-- Right: properties (bottom sheet on mobile) --}}
-        <aside class="min-h-0 overflow-y-auto border-l-2 border-dashed border-line bg-white lg:relative max-lg:fixed max-lg:inset-x-0 max-lg:bottom-14 max-lg:z-40 max-lg:max-h-[70svh] max-lg:rounded-t-2xl max-lg:shadow-2xl lg:block"
+        <aside data-tour="panel" class="min-h-0 overflow-y-auto border-l-2 border-dashed border-line bg-white lg:relative max-lg:fixed max-lg:inset-x-0 max-lg:bottom-14 max-lg:z-40 max-lg:max-h-[70svh] max-lg:rounded-t-2xl max-lg:shadow-2xl lg:block"
             x-bind:class="{ 'max-lg:hidden': mobilePanel !== 'edit' }">
-            <div class="sticky top-0 z-10 flex gap-1 border-b-[1.5px] border-dashed border-line bg-white p-2" role="tablist">
+            <div data-tour="tabs" class="sticky top-0 z-10 flex gap-1 border-b-[1.5px] border-dashed border-line bg-white p-2" role="tablist">
                 @foreach (array_filter(['section' => __('Section'), 'theme' => $canCustomizeTheme ? __('Theme') : null, 'music' => __('Music'), 'settings' => __('Settings')]) as $key => $label)
                     <button type="button" role="tab" wire:click="$set('panel', '{{ $key }}')" aria-selected="{{ $panel === $key ? 'true' : 'false' }}"
                         @class(['min-h-10 flex-1 rounded-full px-2 text-sm font-semibold transition', 'bg-ink text-white' => $panel === $key, 'text-ink-soft hover:bg-accent-soft hover:text-ink' => $panel !== $key])>{{ $label }}</button>
@@ -116,4 +117,6 @@
             @endforeach
         </nav>
     </div>
+
+    @include('livewire.partials.editor-tour')
 </div>

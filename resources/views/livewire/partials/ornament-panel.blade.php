@@ -77,7 +77,9 @@
 
                 {{-- Six columns: numbers take two (three per row), selects three (two per row) so their labels fit. --}}
                 <div x-show="open" x-cloak class="grid grid-cols-6 gap-2 border-t border-line p-2 text-[11px] text-muted">
-                    @foreach (['x' => [__('Horizontal (%)'), -50, 150, 1], 'y' => [__('Vertical (%)'), -50, 150, 1], 'width' => [__('Width (%)'), 2, config('invitation.ornament_options.max_width'), 1]] as $key => [$label, $min, $max, $step])
+                    {{-- A wide ornament may move further out, as long as part of it stays in the section (Ornaments::positionRange). --}}
+                    @php($range = app(\App\Services\Invitation\Ornaments::class)->positionRange((float) $ornament['width'], (string) $ornament['anchor']))
+                    @foreach (['x' => [__('Horizontal (%)'), ...$range['x'], 1], 'y' => [__('Vertical (%)'), ...$range['y'], 1], 'width' => [__('Width (%)'), 2, config('invitation.ornament_options.max_width'), 1]] as $key => [$label, $min, $max, $step])
                         <label class="col-span-2">{{ $label }}
                             <input type="number" min="{{ $min }}" max="{{ $max }}" step="{{ $step }}" value="{{ $ornament[$key] }}"
                                 x-on:change="$el.value = Math.min({{ $max }}, Math.max({{ $min }}, Number($el.value === '' ? {{ $ornament[$key] }} : $el.value))); $wire.updateOrnament({{ $index }}, '{{ $key }}', $el.value)" class="{{ $inputClass }} mt-0.5">

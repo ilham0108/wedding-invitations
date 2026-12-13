@@ -33,6 +33,26 @@ class Ornaments
     ];
 
     /**
+     * How far an ornament's anchor point may move (percent of the section) and still leave part of the
+     * picture inside the section. A small ornament keeps the usual -50..150; a wide one gets room in
+     * proportion to its width, so a 250% wide picture anchored on its right edge can slide across its whole
+     * width. The width also stands in for the height on the vertical axis (the picture's height in section
+     * percent is not known here); that only ever gives more room, never less.
+     *
+     * @return array{x: array{0: float, 1: float}, y: array{0: float, 1: float}}
+     */
+    public function positionRange(float $width, string $anchor): array
+    {
+        [$anchorX, $anchorY] = self::ANCHOR_POINTS[$anchor] ?? self::ANCHOR_POINTS['bottom-left'];
+        $range = fn (int $point): array => [
+            min(-50.0, -(1 - $point / 100) * $width),
+            max(150.0, 100 + ($point / 100) * $width),
+        ];
+
+        return ['x' => $range($anchorX), 'y' => $range($anchorY)];
+    }
+
+    /**
      * Inline style of a cleaned ornament's outer box. Shared by the ornaments partial and the
      * template builder's live preview, so both place an ornament identically.
      *
@@ -96,23 +116,29 @@ class Ornaments
 
         return collect(is_array($ornaments) ? $ornaments : [])
             ->filter(fn (mixed $ornament): bool => is_array($ornament) && SafeUrl::filter($ornament['image'] ?? null) !== null)
-            ->map(fn (array $ornament): array => [
-                'image' => SafeUrl::filter($ornament['image']),
-                'x' => $this->number($ornament['x'] ?? null, $defaults['x'], -50, 150),
-                'y' => $this->number($ornament['y'] ?? null, $defaults['y'], -50, 150),
-                'width' => $this->number($ornament['width'] ?? null, $defaults['width'], 2, $options['max_width']),
-                'anchor' => $this->choice($ornament['anchor'] ?? null, $options['anchors'], $defaults['anchor']),
-                'flip' => (bool) ($ornament['flip'] ?? false),
-                'flip_y' => (bool) ($ornament['flip_y'] ?? false),
-                'rotate' => $this->number($ornament['rotate'] ?? null, $defaults['rotate'], -180, 180),
-                'layer' => $this->choice($ornament['layer'] ?? null, $options['layers'], $defaults['layer']),
-                'enter' => $this->choice($ornament['enter'] ?? null, $options['enters'], $defaults['enter']),
-                'duration' => $this->number($ornament['duration'] ?? null, $defaults['duration'], 0.2, 8),
-                'delay' => $this->number($ornament['delay'] ?? null, $defaults['delay'], 0, 8),
-                'motion' => $this->choice($ornament['motion'] ?? null, $options['motions'], $defaults['motion']),
-                'opacity' => $this->number($ornament['opacity'] ?? null, $defaults['opacity'], 5, 100),
-                'depth' => (int) round($this->number($ornament['depth'] ?? null, $defaults['depth'], -$options['max_depth'], $options['max_depth'])),
-            ])
+            ->map(function (array $ornament) use ($options, $defaults): array {
+                $width = $this->number($ornament['width'] ?? null, $defaults['width'], 2, $options['max_width']);
+                $anchor = $this->choice($ornament['anchor'] ?? null, $options['anchors'], $defaults['anchor']);
+                $range = $this->positionRange($width, $anchor);
+
+                return [
+                    'image' => SafeUrl::filter($ornament['image']),
+                    'x' => $this->number($ornament['x'] ?? null, $defaults['x'], ...$range['x']),
+                    'y' => $this->number($ornament['y'] ?? null, $defaults['y'], ...$range['y']),
+                    'width' => $width,
+                    'anchor' => $anchor,
+                    'flip' => (bool) ($ornament['flip'] ?? false),
+                    'flip_y' => (bool) ($ornament['flip_y'] ?? false),
+                    'rotate' => $this->number($ornament['rotate'] ?? null, $defaults['rotate'], -180, 180),
+                    'layer' => $this->choice($ornament['layer'] ?? null, $options['layers'], $defaults['layer']),
+                    'enter' => $this->choice($ornament['enter'] ?? null, $options['enters'], $defaults['enter']),
+                    'duration' => $this->number($ornament['duration'] ?? null, $defaults['duration'], 0.2, 8),
+                    'delay' => $this->number($ornament['delay'] ?? null, $defaults['delay'], 0, 8),
+                    'motion' => $this->choice($ornament['motion'] ?? null, $options['motions'], $defaults['motion']),
+                    'opacity' => $this->number($ornament['opacity'] ?? null, $defaults['opacity'], 5, 100),
+                    'depth' => (int) round($this->number($ornament['depth'] ?? null, $defaults['depth'], -$options['max_depth'], $options['max_depth'])),
+                ];
+            })
             ->take($options['max_per_section'])
             ->values()
             ->all();

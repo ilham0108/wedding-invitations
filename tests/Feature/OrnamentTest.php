@@ -53,13 +53,27 @@ class OrnamentTest extends TestCase
         ]);
 
         $this->assertSame([
-            ['image' => '/illustrations/a.svg', 'x' => 120.46, 'y' => -50.0, 'width' => 300.0, 'anchor' => 'center', 'flip' => true, 'flip_y' => false, 'rotate' => 0.0, 'layer' => 'back',
+            ['image' => '/illustrations/a.svg', 'x' => 120.46, 'y' => -150.0, 'width' => 300.0, 'anchor' => 'center', 'flip' => true, 'flip_y' => false, 'rotate' => 0.0, 'layer' => 'back',
                 'enter' => 'zoom-in-up', 'duration' => 8.0, 'delay' => 0.0, 'motion' => 'float', 'opacity' => 100.0, 'depth' => 0],
             ['image' => '/illustrations/b.svg', 'x' => 0.0, 'y' => 100.0, 'width' => 35.0, 'anchor' => 'bottom-left', 'flip' => false, 'flip_y' => false, 'rotate' => 0.0, 'layer' => 'front',
                 'enter' => 'fade-up', 'duration' => 1.6, 'delay' => 0.0, 'motion' => 'sway', 'opacity' => 100.0, 'depth' => 0],
         ], $clean);
 
         $this->assertCount(60, app(Ornaments::class)->clean(array_fill(0, 80, ['image' => '/x.svg'])));
+    }
+
+    public function test_wide_ornaments_can_slide_across_their_whole_width(): void
+    {
+        $ornaments = app(Ornaments::class);
+
+        // 250% wide, anchored bottom-right: its right edge can go from 0% to 350% (the whole picture slides past).
+        $this->assertSame(['x' => [-50.0, 350.0], 'y' => [-50.0, 350.0]], $ornaments->positionRange(250, 'bottom-right'));
+        $this->assertSame(230.0, $ornaments->clean([['image' => '/x.svg', 'width' => 250, 'anchor' => 'bottom-right', 'x' => 230]])[0]['x']);
+        $this->assertSame(350.0, $ornaments->clean([['image' => '/x.svg', 'width' => 250, 'anchor' => 'bottom-right', 'x' => 900]])[0]['x']);
+
+        // Small ornaments keep the usual -50..150.
+        $this->assertSame(['x' => [-50.0, 150.0], 'y' => [-50.0, 150.0]], $ornaments->positionRange(35, 'bottom-left'));
+        $this->assertSame(150.0, $ornaments->clean([['image' => '/x.svg', 'width' => 35, 'x' => 200]])[0]['x']);
     }
 
     public function test_ornaments_flip_vertically_and_keep_their_entrance_direction(): void

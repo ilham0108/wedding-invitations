@@ -56,6 +56,18 @@ function documentOf(frame) {
 }
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/**
+ * How far an ornament's anchor point may move, in percent of the section: the same rule as
+ * Ornaments::positionRange() on the server. A wide picture gets room in proportion to its width, so one
+ * anchored on its right edge can slide across its whole width while part of it stays in the section.
+ */
+function positionRange(box, width) {
+    const [anchorX = 0, anchorY = 0] = (box.style.translate || '').split(' ').map((value) => Math.abs(parseFloat(value)) || 0);
+    const range = (point) => [Math.min(-50, -(1 - point / 100) * width), Math.max(150, 100 + (point / 100) * width)];
+
+    return { x: range(anchorX), y: range(anchorY) };
+}
 const round = (value) => Math.round(value * 10) / 10;
 // Any angle as -180..180.
 const normalize = (degrees) => ((((degrees + 180) % 360) + 360) % 360) - 180;
@@ -331,8 +343,9 @@ function startDrag(event, actions, labels) {
             value.rotate = Math.round(moveEvent.shiftKey ? Math.round(turned / 15) * 15 : turned);
             box.style.rotate = `${value.rotate}deg`;
         } else {
-            value.x = round(clamp(start.x + (dx / area.width) * 100, -50, 150));
-            value.y = round(clamp(start.y + (dy / area.height) * 100, -50, 150));
+            const range = positionRange(box, start.width);
+            value.x = round(clamp(start.x + (dx / area.width) * 100, ...range.x));
+            value.y = round(clamp(start.y + (dy / area.height) * 100, ...range.y));
             box.style.left = `${value.x}%`;
             box.style.top = `${value.y}%`;
         }
@@ -408,8 +421,9 @@ function onKey(event, actions, labels) {
     if (steps[event.key]) {
         event.preventDefault();
         const size = event.shiftKey ? 5 : 0.5;
-        const x = round(clamp((parseFloat(box.style.left) || 0) + steps[event.key][0] * size, -50, 150));
-        const y = round(clamp((parseFloat(box.style.top) || 0) + steps[event.key][1] * size, -50, 150));
+        const range = positionRange(box, parseFloat(box.style.width) || 10);
+        const x = round(clamp((parseFloat(box.style.left) || 0) + steps[event.key][0] * size, ...range.x));
+        const y = round(clamp((parseFloat(box.style.top) || 0) + steps[event.key][1] * size, ...range.y));
         box.style.left = `${x}%`;
         box.style.top = `${y}%`;
         placeToolbar(doc, labels);

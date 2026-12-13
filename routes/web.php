@@ -21,6 +21,7 @@ use App\Http\Controllers\Dashboard\HomeController as DashboardHomeController;
 use App\Http\Controllers\Dashboard\InvitationController;
 use App\Http\Controllers\Dashboard\InvitationStoryController;
 use App\Http\Controllers\Dashboard\NotificationController;
+use App\Http\Controllers\Dashboard\OnboardingController;
 use App\Http\Controllers\Dashboard\RsvpController;
 use App\Http\Controllers\Dashboard\SubscriptionController;
 use App\Http\Controllers\Dashboard\TemplateController;
@@ -102,6 +103,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
             Route::get('/whatsapp/campaigns/{campaign}', [WhatsAppController::class, 'show'])->name('whatsapp.campaigns.show');
 
             Route::post('/notifications/read', [NotificationController::class, 'markAllRead'])->name('notifications.read');
+            Route::post('/onboarding/{guide}/seen', [OnboardingController::class, 'seen'])->whereIn('guide', ['welcome', 'editor'])->name('onboarding.seen');
 
             Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
             Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->middleware('throttle:10,1')->name('subscription.checkout');

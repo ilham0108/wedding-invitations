@@ -140,6 +140,8 @@ class InvitationEditor extends Component
             'timezones' => timezone_identifiers_list(),
             // Only built while the Settings tab is open: it renders the invitation's share tags.
             'sharePreview' => $this->panel === 'settings' ? $this->sharePreview($invitation) : null,
+            // The editor tour starts by itself until this user has closed or finished it once.
+            'tourAutoStart' => Auth::user()?->editor_tour_seen_at === null,
         ]);
     }
 

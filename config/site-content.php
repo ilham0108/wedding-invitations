@@ -45,7 +45,7 @@ return [
                 'seo_description' => 'Buat undangan pernikahan digital dengan nama tiap tamu, kirim lewat WhatsApp, dan terima RSVP serta ucapan di satu dasbor. Gratis untuk 50 tamu.',
                 'secondary_label' => 'Coba demo undangan',
                 'primary_label' => 'Buat undangan gratis',
-                // Couple photo inside the arch behind the phone.
+                // Link-preview picture (og:image); the hero shows the bundled phone picture.
                 'image' => null,
                 'items' => [
                     ['icon' => 'fa-solid fa-mobile-screen', 'title' => 'Dibuka di browser, tanpa aplikasi'],

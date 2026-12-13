@@ -27,14 +27,6 @@
     );
     $categoryOf = fn ($template): string => (string) $template->category->slug;
 
-    // The hero sticker states the free plan's real guest limit, or is left out.
-    $freePlan = $plans->first(fn ($plan): bool => (bool) $plan->is_free);
-    $freeGuests = $freePlan ? ($planFeatures[$freePlan->id]['max_guests'] ?? null) : null;
-
-    // Sample invitation drawn in the hero phone: a Saturday a couple of months ahead, so it never shows a past date.
-    $sampleDate = now()->addMonths(2)->next(\Illuminate\Support\Carbon::SATURDAY)->translatedFormat('l, j F Y');
-    $sampleLink = preg_replace('#^https?://#', '', route('invitations.personal', ['slug' => 'raka-sinta', 'token' => 'h8Kq2']));
-
     // Falling petals: fixed positions and timings so the page renders the same every time; all done within 5 s.
     $petalColors = ['#f3c6c3', '#e58a8f', '#fbe3df', '#ffffff', '#ecaaa7'];
     $petals = collect(range(0, 21))->map(function (int $i) use ($petalColors): string {
@@ -67,8 +59,10 @@
         <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@graph' => $structuredData], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
     </x-slot:head>
 
-    {{-- Hero: copy on the left; on the right the guest's view, a phone in a wedding arch with the WhatsApp message they got. --}}
+    {{-- Hero: copy on the left on a satin cloth; on the right the guest's view, a phone on a podium. --}}
     <section class="relative overflow-hidden" x-data="{ petals: true, replay() { this.petals = false; setTimeout(() => this.petals = true, 40); } }">
+        {{-- Satin cloth behind the hero; it fades into the page colour at the bottom (.mk-hero-satin). --}}
+        <img src="{{ asset('images/marketing/hero-satin.webp') }}" alt="" width="1816" height="866" class="mk-hero-satin" aria-hidden="true">
         <template x-if="petals">
             <div class="mk-petals pointer-events-none absolute inset-0 z-[5] overflow-hidden" aria-hidden="true">
                 @foreach ($petals as $petal)
@@ -80,7 +74,7 @@
         <svg class="absolute left-[3%] top-10 h-8 w-8 fill-[#f3c6c3]" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $heart }}" /></svg>
         <svg class="absolute right-[4%] top-16 h-5 w-5 rotate-[20deg] fill-mk-petal" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $heart }}" /></svg>
 
-        <div class="relative mx-auto flex max-w-6xl flex-wrap items-center gap-12 px-4 pb-20 pt-12 sm:px-6 lg:pt-14">
+        <div class="relative mx-auto flex max-w-6xl flex-wrap items-center gap-12 px-4 pb-24 pt-12 sm:px-6 lg:pb-28 lg:pt-14">
             <div class="min-w-0 flex-[1_1_460px]">
                 @if (filled($hero['badge']))
                     <p class="mk-eyebrow mk-rise">{{ $hero['badge'] }}</p>
@@ -120,42 +114,19 @@
                 </button>
             </div>
 
-            <div class="relative flex min-w-0 flex-[1_1_400px] justify-center pb-32 pt-5" aria-hidden="true">
-                {{-- Wedding arch behind the phone; the admin's hero photo fills it when there is one. --}}
-                <div class="absolute top-0 h-[37.5rem] w-[21.25rem] max-w-full overflow-hidden rounded-[999px_999px_2rem_2rem] border-2 border-dashed border-[#ecaaa7] bg-mk-blush">
-                    @if ($hero['image'])
-                        <img src="{{ $hero['image'] }}" alt="" width="680" height="1200" class="h-full w-full object-cover" fetchpriority="high">
-                    @endif
-                </div>
-
-                <div class="relative w-[16.4rem] -rotate-3 rounded-[2.5rem] border-[10px] border-mk-ink bg-mk-ink shadow-[0_30px_50px_-30px_rgb(58_42_46/0.6)]">
-                    <div class="relative flex h-[31.9rem] flex-col items-center justify-center overflow-hidden rounded-[1.9rem] bg-[#fffaf5] px-5 py-7 text-center">
-                        <div class="absolute inset-3 rounded-[1.4rem] border-[1.5px] border-[#e9b8b4]"></div>
-                        <p class="text-xs text-mk-rose-dark">{{ __('Wedding') }}</p>
-                        <p class="mk-hand mt-1.5 text-[3.25rem] leading-[0.95] text-mk-ink">Raka<br><span class="text-3xl text-mk-petal">&amp;</span><br>Sinta</p>
-                        <p class="mt-3.5 text-xs text-mk-soft">{{ $sampleDate }}</p>
-                        <div class="mt-8 w-full">
-                            <p class="text-[11px] text-mk-soft">{{ __('Dear') }}</p>
-                            <p class="mk-serif mt-1 inline-block rounded-lg bg-mk-blush px-2.5 py-0.5 text-[1.4rem] text-mk-ink">{{ __('Mr. Hendra') }}</p>
-                            <span class="mx-auto mt-4 block w-max rounded-full bg-mk-rose px-5 py-2.5 text-xs font-semibold text-white">{{ __('Open Invitation') }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                @if ($freeGuests)
-                    <div class="mk-pop absolute right-[6%] top-9 flex h-[6.5rem] w-[6.5rem] rotate-12 flex-col items-center justify-center rounded-full bg-mk-rose text-center text-white shadow-[0_0_0_6px_#fbf6ef,0_0_0_8px_#b04a57]">
-                        <span class="mk-hand text-[1.65rem] leading-[0.9]">{{ __('free') }}</span>
-                        <span class="text-xs font-semibold">{{ __('for :count guests', ['count' => Number::format($freeGuests)]) }}</span>
-                    </div>
-                @endif
-
-                <p class="mk-hand absolute bottom-[16rem] right-0 z-10 hidden w-[8.5rem] -rotate-6 rounded-xl bg-mk-cream/95 px-2 py-1 text-[1.4rem] leading-[1.05] text-mk-rose-dark sm:block lg:-right-12">{{ __('their name shows up here!') }}</p>
-                <svg class="absolute bottom-[13.2rem] right-[6.5rem] z-10 hidden h-11 w-[3.75rem] sm:block lg:right-[3.5rem]" viewBox="0 0 60 44" fill="none" stroke="#8e3a46" stroke-width="2.2" stroke-linecap="round"><path d="M56 4C46 26 30 36 6 38" /><path d="M14 30L6 38l10 4" /></svg>
-
-                <div class="absolute bottom-0 left-0 w-60 rotate-2 rounded-[18px_18px_18px_4px] border-2 border-mk-ink bg-white px-4 py-3.5 shadow-[4px_4px_0_#3a2a2e]">
-                    <p class="text-[11px] font-semibold text-mk-soft">{{ __('WhatsApp message') }}</p>
-                    <p class="mt-1.5 text-[13px] leading-normal text-mk-ink">{{ __('Mr. Hendra, we would be honoured to have you at the wedding of Raka and Sinta.') }}</p>
-                    <p class="mt-1.5 break-all text-xs text-mk-rose underline">{{ $sampleLink }}</p>
+            {{--
+                The guest's view: a phone with an invitation cover on a podium, rendered as one transparent picture. The
+                floor shadow is drawn here, under the podium, so the picture sits on the satin instead of floating.
+            --}}
+            <div class="relative flex min-w-0 flex-[1_1_400px] justify-center lg:justify-end">
+                <div class="relative w-full max-w-[22rem] sm:max-w-[30rem] lg:-mr-10 lg:max-w-[37.5rem]">
+                    <span class="absolute left-[2%] top-[90.5%] h-[9.5%] w-[88%] rounded-[50%] bg-[rgb(150_90_92/0.37)] blur-[14px]" aria-hidden="true"></span>
+                    <span class="absolute left-[11%] top-[92.5%] h-[5%] w-[65%] rounded-[50%] bg-[rgb(120_70_72/0.47)] blur-[6px]" aria-hidden="true"></span>
+                    <img src="{{ asset('images/marketing/hero-phone.webp') }}"
+                        srcset="{{ asset('images/marketing/hero-phone-640.webp') }} 640w, {{ asset('images/marketing/hero-phone.webp') }} 1235w"
+                        sizes="(min-width: 1024px) 600px, (min-width: 640px) 480px, 352px"
+                        alt="{{ __('A digital invitation on a phone: the cover with the couple\'s photo and an Open Invitation button') }}"
+                        width="1235" height="1274" fetchpriority="high" class="relative block h-auto w-full">
                 </div>
             </div>
         </div>

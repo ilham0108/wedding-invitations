@@ -135,7 +135,7 @@ class SiteContentManager extends Component
                 : [],
             'demoTemplates' => $this->tab === 'demo' ? $catalog->publishedTemplates()->pluck('name', 'slug')->all() : [],
             'imageHelp' => [
-                'hero' => __('Photo filling the right side of the hero (e.g. a phone with flowers). Without one, an illustrated phone is shown.'),
+                'hero' => __('Picture shown when the link to the site is shared on WhatsApp or social media. The hero itself always shows the phone on the satin.'),
                 'cta' => __('Wide background photo behind the call to action. Without one, a soft background with leaves is shown.'),
             ][$this->tab] ?? null,
         ]);

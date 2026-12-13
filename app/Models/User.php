@@ -155,6 +155,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'status' => UserStatus::class,
             'suspended_at' => 'datetime',
+            'onboarding_seen_at' => 'datetime',
+            'editor_tour_seen_at' => 'datetime',
             'last_login_at' => 'datetime',
         ];
     }

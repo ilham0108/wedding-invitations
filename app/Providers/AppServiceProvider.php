@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\InvitationStatus;
 use App\Models\Page;
 use App\Models\Plan;
 use App\Models\User;
@@ -149,6 +150,7 @@ class AppServiceProvider extends ServiceProvider
                     'used' => $user->invitations()->count(),
                     'limit' => $limits->limit($user, 'max_invitations'),
                 ] : null,
+                'onboarding' => $user instanceof User ? $this->onboarding($user) : null,
             ]);
         });
     }
@@ -169,5 +171,53 @@ class AppServiceProvider extends ServiceProvider
             'app.name' => $settings['site_name'],
             'app.support_email' => $settings['support_email'],
         ]);
+    }
+
+    /**
+     * The dashboard welcome guide: four steps, each ticked from the account's real data. It opens by itself once,
+     * for an account that has no invitation yet; afterwards only from the help menu.
+     *
+     * @return array{open: bool, seenUrl: string, steps: list<array{title: string, text: string, done: bool, url: string, action: string}>}
+     */
+    private function onboarding(User $user): array
+    {
+        $latest = $user->invitations()->latest('updated_at')->first(['id', 'ulid']);
+        $editUrl = $latest ? route('dashboard.invitations.edit', $latest) : route('dashboard.invitations.create');
+
+        return [
+            'open' => $user->onboarding_seen_at === null && $latest === null,
+            'seenUrl' => route('dashboard.onboarding.seen', 'welcome'),
+            'steps' => [
+                [
+                    'title' => __('Create an invitation'),
+                    'text' => __('Pick a template, then fill in the names and the date.'),
+                    'done' => $latest !== null,
+                    'url' => route('dashboard.invitations.create'),
+                    'action' => __('Create Invitation'),
+                ],
+                [
+                    'title' => __('Fill it in and arrange it in the editor'),
+                    'text' => __('Edit each part, add photos and music. Everything saves automatically.'),
+                    // Opening the editor shows its tour; closing or finishing the tour counts as this step.
+                    'done' => $user->editor_tour_seen_at !== null,
+                    'url' => $editUrl,
+                    'action' => __('Open the editor'),
+                ],
+                [
+                    'title' => __('Add your guest list'),
+                    'text' => __('One by one or imported from Excel. Each guest gets a link with their own name.'),
+                    'done' => $user->invitations()->whereHas('guests')->exists(),
+                    'url' => route('dashboard.guests.index'),
+                    'action' => __('Add guests'),
+                ],
+                [
+                    'title' => __('Publish and send'),
+                    'text' => __('Publish from the editor, then send the link over WhatsApp from the Guests page.'),
+                    'done' => $user->invitations()->where('status', InvitationStatus::Published)->exists(),
+                    'url' => $editUrl,
+                    'action' => __('Publish'),
+                ],
+            ],
+        ];
     }
 }
