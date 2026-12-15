@@ -7,6 +7,7 @@ import './builder-preview';
 import './cover-photo-drag';
 import './marketing-demo';
 import './onboarding';
+import './preview-devices';
 
 // Listeners must exist before Livewire starts so early events are not missed.
 registerNotifications(Livewire);

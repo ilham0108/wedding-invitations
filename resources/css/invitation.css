@@ -11,6 +11,21 @@
         scroll-behavior: smooth;
     }
 
+    /*
+    | Fluid size on phones. Text, spacing and most boxes in every design are set in rem, while ornaments are
+    | sized in percent of the section's width. Templates are drawn at about 390 x 675 px; on a narrower or
+    | shorter phone the root size shrinks with the screen (whichever of width or height is tighter), so text
+    | keeps its proportion to the ornaments instead of growing into them. At 390 px wide and 675 px high or more
+    | nothing changes; 13px is the floor so text stays readable on the smallest phones (320 x 568 gives 13.1px).
+    | Wide screens keep 16px: there the invitation is a phone-width column (or a full-width layout) whose size
+    | does not follow the window.
+    */
+    @media (max-width: 500px) {
+        html {
+            font-size: clamp(13px, min(4.1vw, 2.37svh), 16px);
+        }
+    }
+
     body.inv-body {
         background: var(--inv-bg);
         color: var(--inv-text);
@@ -965,6 +980,35 @@ body [data-inv-heading-color] :is(
 }
 
 .inv-cover:has(> .inv-cover-bar) { padding-bottom: 12rem; }
+
+/*
+| Cover safe area (cover fields safe_top / safe_bottom / safe_side, App\Support\CoverSafeArea): edges the
+| text keeps clear of, for ornaments drawn there. The variables are plain numbers: top and bottom in % of the
+| screen height, the sides in % of the cover's width (Mocha Glass: its panel, since the layer is fixed).
+| Each edge keeps at least the design's own padding. Ornament layers are absolute, so they stay where they are.
+*/
+.inv-cover[data-inv-safe-area] {
+    padding-top: max(4rem, calc(var(--inv-cover-safe-top, 0) * 1svh));
+    padding-bottom: max(4rem, calc(var(--inv-cover-safe-bottom, 0) * 1svh));
+    padding-inline: max(1.5rem, calc(var(--inv-cover-safe-side, 0) * 1%));
+}
+.inv-cover[data-inv-safe-area]:has(> .inv-cover-bar) {
+    padding-bottom: max(12rem, calc(var(--inv-cover-safe-bottom, 0) * 1svh + 10rem));
+}
+.inv-cover[data-inv-safe-area] > .inv-cover-bar {
+    bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1rem), calc(var(--inv-cover-safe-bottom, 0) * 1svh));
+    padding-inline: max(1.5rem, calc(var(--inv-cover-safe-side, 0) * 1%));
+}
+.bc-cover[data-inv-safe-area] {
+    padding-top: calc(var(--inv-cover-safe-top, 0) * 1svh);
+    padding-bottom: max(calc(24px + env(safe-area-inset-bottom)), calc(var(--inv-cover-safe-bottom, 0) * 1svh));
+    padding-inline: max(24px, calc(var(--inv-cover-safe-side, 0) * 1%));
+}
+.mg-cover[data-inv-safe-area] {
+    padding-top: max(40px, calc(var(--inv-cover-safe-top, 0) * 1svh));
+    padding-bottom: max(30px, calc(var(--inv-cover-safe-bottom, 0) * 1svh));
+    padding-inline: max(24px, calc(var(--mg-panel, 100vw) * var(--inv-cover-safe-side, 0) / 100));
+}
 
 /*
 | "Kepada Yth." and the guest's name right above the cover button (invitation.partials.cover-guest), on the

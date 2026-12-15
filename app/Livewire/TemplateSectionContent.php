@@ -11,6 +11,7 @@ use App\Services\Invitation\DesignRegistry;
 use App\Services\Invitation\SectionRegistry;
 use App\Services\MediaService;
 use App\Services\Template\TemplateDraft;
+use App\Support\CoverSafeArea;
 use App\Support\CoverTitle;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -50,7 +51,7 @@ class TemplateSectionContent extends Component
     public string $variant = '';
 
     /** Cover fields the preview applies in place (data-inv-cover attributes); every other change reloads it. */
-    private const LIVE_COVER_FIELDS = ['title_position', 'title_offset'];
+    private const LIVE_COVER_FIELDS = ['title_position', 'title_offset', 'safe_top', 'safe_bottom', 'safe_side'];
 
     /** Set by updatedConfig() for one save: patch the preview instead of reloading it. */
     private bool $patchCoverTitle = false;
@@ -110,6 +111,7 @@ class TemplateSectionContent extends Component
                 'group' => $this->group,
                 'position' => CoverTitle::position($config['title_position'] ?? null),
                 'offset' => CoverTitle::offset($config['title_offset'] ?? 0),
+                'safe' => CoverSafeArea::variables($config),
             ]);
             $this->dispatch('template-draft-updated', patched: true);
 

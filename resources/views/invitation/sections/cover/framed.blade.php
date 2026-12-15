@@ -1,7 +1,7 @@
 @php($hasImage = filled($config['background_image']))
 
-<div @class(['inv-cover relative flex min-h-svh items-center justify-center overflow-hidden px-6 py-16', 'inv-cover--gradient' => ! $hasImage]) {!! \App\Support\CoverTitle::attributes($config['title_position'] ?? null) !!}
-    style="{{ \App\Support\CoverTitle::style($config['title_offset'] ?? 0) }}">
+<div @class(['inv-cover relative flex min-h-svh items-center justify-center overflow-hidden px-6 py-16', 'inv-cover--gradient' => ! $hasImage]) {!! \App\Support\CoverTitle::attributes($config['title_position'] ?? null) !!}{!! \App\Support\CoverSafeArea::attributes($config) !!}
+    style="{{ \App\Support\CoverTitle::style($config['title_offset'] ?? 0) }} {{ \App\Support\CoverSafeArea::style($config) }}">
     @if ($hasImage)
         <img src="{{ $config['background_image'] }}" alt="" fetchpriority="high" decoding="async"
             class="absolute inset-0 h-full w-full object-cover inv-bg-motion--{{ $config['background_motion'] }}"

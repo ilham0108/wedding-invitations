@@ -124,6 +124,12 @@ function applyPatch(frame, patch) {
         doc.querySelectorAll('[data-inv-cover]').forEach((cover) => {
             patch.position ? cover.setAttribute('data-inv-title-position', patch.position) : cover.removeAttribute('data-inv-title-position');
             patch.offset ? cover.style.setProperty('--inv-title-offset', patch.offset) : cover.style.removeProperty('--inv-title-offset');
+            // Cover safe area (App\Support\CoverSafeArea): the attribute only while an edge is set.
+            ['top', 'bottom', 'side'].forEach((edge) => {
+                const name = `--inv-cover-safe-${edge}`;
+                patch.safe?.[name] ? cover.style.setProperty(name, patch.safe[name]) : cover.style.removeProperty(name);
+            });
+            cover.toggleAttribute('data-inv-safe-area', Object.keys(patch.safe ?? {}).length > 0);
         });
     }
 

@@ -1,5 +1,6 @@
 <div x-data="{
-        device: 'mobile',
+        {{-- device, phone size and the overlap check: resources/js/preview-devices.js --}}
+        ...previewDevices(),
         mobilePanel: 'preview',
         base: @js($previewUrl),
         refresh(section) {
@@ -33,14 +34,7 @@
         <x-ui.badge :variant="$status === 'published' ? 'success' : 'neutral'">{{ __(\App\Enums\InvitationStatus::from($status)->label()) }}</x-ui.badge>
 
         <div class="ml-auto flex flex-wrap items-center gap-2">
-            <div class="hidden rounded-full border-2 border-ink bg-white p-0.5 lg:flex" role="group" aria-label="{{ __('Preview device') }}">
-                @foreach (['mobile' => 'fa-solid fa-mobile-screen', 'tablet' => 'fa-solid fa-tablet-screen-button', 'desktop' => 'fa-solid fa-desktop'] as $mode => $icon)
-                    <button type="button" x-on:click="device = '{{ $mode }}'" class="h-9 rounded-full px-3 text-sm"
-                        x-bind:class="device === '{{ $mode }}' ? 'bg-ink text-white' : 'text-ink-soft hover:bg-accent-soft'" x-bind:aria-pressed="(device === '{{ $mode }}').toString()" aria-label="{{ ucfirst($mode) }}">
-                        <i class="{{ $icon }}" aria-hidden="true"></i>
-                    </button>
-                @endforeach
-            </div>
+            @include('livewire.partials.preview-devices')
 
             <x-ui.button :href="route('dashboard.invitations.preview', $invitation)" variant="secondary" size="sm" icon="fa-regular fa-eye" target="_blank">{{ __('Preview') }}</x-ui.button>
             <x-ui.button :href="route('dashboard.invitations.story', $invitation)" variant="secondary" size="sm" icon="fa-brands fa-instagram">{{ __('IG Story') }}</x-ui.button>
@@ -72,11 +66,14 @@
 
         {{-- Center: live preview --}}
         {{-- Soft blush table under the phone, so the white invitation stands out from the cream panels. --}}
-        <div data-tour="preview" class="relative flex min-h-0 items-start justify-center overflow-auto bg-[#f5e4df] p-4 lg:p-6"
+        <div data-tour="preview" x-ref="stage" x-init="new ResizeObserver(() => fitStage()).observe($el)" class="relative flex min-h-0 items-start justify-center overflow-auto bg-[#f5e4df] p-4 lg:p-6"
             x-bind:class="{ 'max-lg:hidden': mobilePanel !== 'preview' }">
-            <div class="h-full w-full overflow-hidden rounded-[26px] border-2 border-ink bg-white shadow-[5px_5px_0_#3a2a2e] transition-all"
-                x-bind:style="{ maxWidth: { mobile: '400px', tablet: '780px', desktop: '100%' }[device] }">
-                <iframe x-ref="frame" src="{{ $previewUrl }}" title="{{ __('Live preview') }}" class="h-full w-full"></iframe>
+            {{-- A phone size shows the page at exactly that size, scaled to fit the panel (frameBoxStyle / frameInnerStyle). --}}
+            <div class="relative h-full w-full overflow-hidden rounded-[26px] border-2 border-ink bg-white shadow-[5px_5px_0_#3a2a2e]"
+                x-bind:style="frameBoxStyle()">
+                <div class="h-full w-full" x-bind:style="frameInnerStyle()">
+                    <iframe x-ref="frame" src="{{ $previewUrl }}" title="{{ __('Live preview') }}" class="h-full w-full" x-on:load="collisions = null"></iframe>
+                </div>
             </div>
         </div>
 

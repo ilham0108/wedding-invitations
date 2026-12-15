@@ -1,5 +1,6 @@
 <div x-data="{
-        device: 'mobile',
+        {{-- device, phone size and the overlap check: resources/js/preview-devices.js --}}
+        ...previewDevices(),
         mobilePanel: 'preview',
         {{-- Ruler over the preview, kept on across visits on this browser. --}}
         ruler: localStorage.getItem('builder.ruler') === '1',
@@ -66,14 +67,7 @@
         <x-ui.badge :variant="$template->isPublished() ? 'success' : 'neutral'">{{ $template->status->label() }}</x-ui.badge>
 
         <div class="ml-auto flex flex-wrap items-center gap-2">
-            <div class="hidden rounded-lg border border-line p-0.5 lg:flex" role="group" aria-label="{{ __('Preview device') }}">
-                @foreach (['mobile' => 'fa-solid fa-mobile-screen', 'tablet' => 'fa-solid fa-tablet-screen-button', 'desktop' => 'fa-solid fa-desktop'] as $mode => $icon)
-                    <button type="button" x-on:click="device = '{{ $mode }}'" class="rounded-md px-2.5 py-1.5 text-sm"
-                        x-bind:class="device === '{{ $mode }}' ? 'bg-ink text-white' : 'text-ink-soft hover:bg-paper'" aria-label="{{ ucfirst($mode) }}">
-                        <i class="{{ $icon }}" aria-hidden="true"></i>
-                    </button>
-                @endforeach
-            </div>
+            @include('livewire.partials.preview-devices')
 
             @if ($hasChanges)
                 <x-ui.button type="button" variant="ghost" size="sm" wire:click="discard" data-confirm="{{ __('Discard all unsaved changes?') }}">{{ __('Discard') }}</x-ui.button>
@@ -144,9 +138,9 @@
         </aside>
 
         {{-- Center: live preview of the draft --}}
-        <div class="relative flex min-h-0 flex-col items-center gap-3 overflow-auto bg-[#e9e7e1] p-4 lg:p-6"
+        <div x-ref="stage" x-init="new ResizeObserver(() => fitStage()).observe($el)" class="relative flex min-h-0 flex-col items-center gap-3 overflow-auto bg-[#e9e7e1] p-4 lg:p-6"
             x-bind:class="{ 'max-lg:hidden': mobilePanel !== 'preview' }">
-            <div class="flex flex-wrap items-center justify-center gap-2">
+            <div x-ref="stageBar" class="flex flex-wrap items-center justify-center gap-2">
                 <div class="flex rounded-lg border border-line bg-white p-0.5 text-xs" role="group" aria-label="{{ __('Preview content') }}">
                     @foreach (['default_configuration' => __('Default content'), 'sample_content' => __('Sample content')] as $group => $groupLabel)
                         <button type="button" wire:click="$set('content', '{{ $group }}')"
@@ -159,9 +153,12 @@
                     <i class="fa-solid fa-ruler-combined" aria-hidden="true"></i>{{ __('Ruler') }}
                 </button>
             </div>
-            <div class="relative w-full flex-1 overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition-all"
-                x-bind:style="{ maxWidth: { mobile: '400px', tablet: '780px', desktop: '100%' }[device] }">
-                <iframe x-ref="frame" src="{{ $previewUrl }}?content={{ $content }}" wire:ignore title="{{ __('Live preview') }}" class="h-full min-h-[60svh] w-full"></iframe>
+            {{-- A phone size shows the page at exactly that size, scaled to fit the panel (frameBoxStyle / frameInnerStyle). --}}
+            <div class="relative w-full flex-1 overflow-hidden rounded-2xl border border-line bg-white shadow-soft"
+                x-bind:style="frameBoxStyle()">
+                <div class="relative h-full w-full" x-bind:style="frameInnerStyle()">
+                <iframe x-ref="frame" src="{{ $previewUrl }}?content={{ $content }}" wire:ignore title="{{ __('Live preview') }}" class="h-full w-full"
+                    x-bind:class="fixedSize() ? '' : 'min-h-[60svh]'" x-on:load="collisions = null"></iframe>
 
                 {{--
                     Ruler: percent of the preview screen along the top and left edge (ticks every 5%, numbers every 25%;
@@ -185,6 +182,7 @@
                             <span class="absolute left-0 -translate-y-1/2 text-[9px] leading-[10px] text-ink" style="top: {{ $mark }}%">{{ $mark }}</span>
                         @endforeach
                     </div>
+                </div>
                 </div>
             </div>
         </div>

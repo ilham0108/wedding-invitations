@@ -111,6 +111,19 @@ class InvitationEditorTest extends TestCase
         $this->assertTrue($invitation->settings()->first()->allow_search_indexing);
     }
 
+    public function test_the_preview_offers_phone_sizes_and_the_overlap_check(): void
+    {
+        $invitation = $this->createInvitation();
+
+        Livewire::actingAs($invitation->user)
+            ->test(InvitationEditor::class, ['invitation' => $invitation])
+            ->assertSee('...previewDevices()', false)
+            ->assertSee('Small phone 320 × 568')
+            ->assertSee('Large phone 430 × 932')
+            ->assertSee('Check overlaps')
+            ->assertSee('data-section-labels', false);
+    }
+
     public function test_the_settings_tab_previews_the_shared_link(): void
     {
         $invitation = $this->createInvitation();

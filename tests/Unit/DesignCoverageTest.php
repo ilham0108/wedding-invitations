@@ -42,6 +42,7 @@ class DesignCoverageTest extends TestCase
      */
     private const READ_BY = [
         'guest_greeting' => 'CoverGuest::', 'guest_salutation' => 'CoverGuest::', 'guest_fallback' => 'CoverGuest::',
+        'safe_top' => 'CoverSafeArea::', 'safe_bottom' => 'CoverSafeArea::', 'safe_side' => 'CoverSafeArea::',
     ];
 
     public function test_design_packs_support_every_layout_of_the_sections_they_override(): void

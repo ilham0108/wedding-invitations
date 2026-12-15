@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\TemplateSectionContent;
 use App\Models\InvitationTemplate;
 use App\Models\User;
+use App\Support\CoverSafeArea;
 use App\Support\CoverTitle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -27,7 +28,32 @@ class CoverTitlePositionTest extends TestCase
             $this->assertStringContainsString('data-inv-cover', $html, "[{$design}]");
             $this->assertStringNotContainsString('data-inv-title-position', $html, "[{$design}]");
             $this->assertStringNotContainsString('--inv-title-offset', $html, "[{$design}]");
+            $this->assertStringNotContainsString('data-inv-safe-area', $html, "[{$design}]");
         }
+    }
+
+    public function test_every_design_renders_the_text_free_edges(): void
+    {
+        foreach (self::DESIGNS as $design) {
+            $template = InvitationTemplate::factory()->create([
+                'design' => $design,
+                'default_configuration' => ['cover' => ['safe_top' => 18, 'safe_bottom' => 0, 'safe_side' => 12]],
+            ]);
+
+            $html = $this->get(route('templates.preview', $template))->assertOk()->getContent();
+
+            $this->assertStringContainsString('data-inv-safe-area', $html, "[{$design}]");
+            $this->assertStringContainsString('--inv-cover-safe-top: 18; --inv-cover-safe-side: 12;', $html, "[{$design}]");
+            $this->assertStringNotContainsString('--inv-cover-safe-bottom', $html, "[{$design}]");
+        }
+    }
+
+    public function test_text_free_edges_are_whole_numbers_up_to_forty_five(): void
+    {
+        $this->assertSame(['--inv-cover-safe-top' => '45', '--inv-cover-safe-bottom' => '8'], CoverSafeArea::variables(['safe_top' => 90, 'safe_bottom' => '7.6', 'safe_side' => -5]));
+        $this->assertSame([], CoverSafeArea::variables(['safe_top' => '"><script>']));
+        $this->assertSame('', CoverSafeArea::attributes([]));
+        $this->assertSame('', CoverSafeArea::style(['safe_side' => 0]));
     }
 
     public function test_every_design_renders_the_chosen_position_and_nudge(): void
@@ -65,11 +91,15 @@ class CoverTitlePositionTest extends TestCase
         $editor->assertSeeHtml('type="range" min="-30" max="30"')
             ->set('config.title_offset', -10)
             ->assertDispatched('template-preview-patch', fn (string $name, array $params): bool => $params['patch'] === [
-                'kind' => 'cover-title', 'group' => 'default_configuration', 'position' => null, 'offset' => '-10svh',
+                'kind' => 'cover-title', 'group' => 'default_configuration', 'position' => null, 'offset' => '-10svh', 'safe' => [],
             ])
             ->assertDispatched('template-draft-updated', patched: true)
             ->set('config.title_position', 'center')
             ->assertDispatched('template-preview-patch', fn (string $name, array $params): bool => $params['patch']['position'] === 'center');
+
+        $editor->set('config.safe_bottom', 20)
+            ->assertDispatched('template-preview-patch', fn (string $name, array $params): bool => $params['patch']['safe'] === ['--inv-cover-safe-bottom' => '20']);
+        $editor->set('config.safe_side', 60)->assertHasErrors('config.safe_side');
 
         // Out of range is refused before anything is stored.
         $editor->set('config.title_offset', 90)->assertHasErrors('config.title_offset');
