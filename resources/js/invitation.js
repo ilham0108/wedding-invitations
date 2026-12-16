@@ -8,6 +8,8 @@ import { setupParticles } from './particles';
 import { setupPageSwipe } from './page-swipe';
 import { setupPhotoFrames } from './photo-frame';
 import { setupTitleFit } from './title-fit';
+import { setupCoverLock } from './cover-lock';
+import { pageReady, setupPageLoader } from './page-loader';
 
 const pad = (value) => String(Math.max(0, value)).padStart(2, '0');
 
@@ -127,6 +129,7 @@ function setupAnimations() {
     elements.forEach((element) => observer.observe(element));
 }
 
+setupPageLoader();
 setupPageSwipe();
 setupNav();
 
@@ -147,7 +150,8 @@ document.addEventListener('click', (event) => {
     }
 });
 
-setupAnimations();
+// Started once the loading screen is gone, so the cover's entrance plays in front of the guest.
+pageReady.then(setupAnimations);
 
 // Entrance of single elements in sections with their own animations (data-inv-anim, see invitation.css).
 // The design's block animation stays still in those sections, so the elements are not animated twice.
@@ -183,7 +187,7 @@ function setupElementAnimations() {
     elements.forEach((element) => observer.observe(element));
 }
 
-setupElementAnimations();
+pageReady.then(setupElementAnimations);
 
 // Preview wishes (PreviewGuestbook): send the form in the background, then swap in the wishes list of the freshly
 // rendered page, so every design keeps its own list markup. Without JavaScript the form posts and reloads as usual.
@@ -252,6 +256,7 @@ async function refreshWishesList(form) {
 setupPreviewWishes();
 setupPhotoFrames();
 setupTitleFit();
+setupCoverLock();
 
 // Background photos that change while scrolling (invitation.partials.scroll-backdrop): show the
 // photo of the last section that reached the middle of the screen; sections without one keep it.

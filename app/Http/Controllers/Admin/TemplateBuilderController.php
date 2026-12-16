@@ -32,6 +32,9 @@ class TemplateBuilderController extends Controller
                 withSamples: $request->query('content') !== 'default_configuration',
             ),
             'showBranding' => false,
+            // Reloaded on every edit: no loading screen, and it scrolls freely without opening the cover first.
+            'loader' => false,
+            'coverLock' => false,
         ]);
     }
 }

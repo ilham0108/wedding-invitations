@@ -16,6 +16,7 @@ use App\Services\Invitation\SectionAnimations;
 use App\Services\Invitation\SectionColors;
 use App\Services\Invitation\SectionFonts;
 use App\Services\Invitation\SectionRegistry;
+use App\Services\Invitation\TemplateSync;
 use App\Services\Invitation\ThemeResolver;
 use App\Services\MusicService;
 use App\Services\Template\TemplateDraft;
@@ -704,9 +705,27 @@ class TemplateBuilder extends Component
 
         $this->hasChanges = false;
         $this->notify('success', $template->isPublished()
-            ? __('Template saved. New invitations use this version; existing invitations are not affected.')
+            ? __('Template saved. New invitations use this version; existing ones change when you apply it to client invitations.')
             : __('Template saved.'));
         $this->dispatch('template-preview-refresh');
+    }
+
+    /**
+     * Carry the saved template's look over to the invitations made from it (TemplateSync); never unsaved changes.
+     */
+    public function applyToInvitations(TemplateSync $sync): void
+    {
+        Gate::authorize('templates.manage');
+
+        if ($this->hasChanges) {
+            $this->notify('error', __('Save the template first: only saved changes go to client invitations.'));
+
+            return;
+        }
+
+        $count = $sync->apply($this->template(), Auth::user());
+
+        $this->notify('success', trans_choice('Applied to :count client invitation.|Applied to :count client invitations.', $count, ['count' => $count]));
     }
 
     public function discard(TemplateDraft $draft): void
@@ -734,6 +753,7 @@ class TemplateBuilder extends Component
             'backgrounds' => ['default' => 'Continue previous', 'plain' => 'Plain', 'muted' => 'Muted', 'primary' => 'Primary'],
             'heights' => ['auto' => 'Fit content', 'screen-top' => 'Screen height, content at the top', 'screen-center' => 'Screen height, content in the middle', 'screen-bottom' => 'Screen height, content at the bottom'],
             'previewUrl' => route('admin.templates.builder.preview', $template),
+            'invitationCount' => app(TemplateSync::class)->count($template),
             'presets' => array_keys($themes->presets()),
             'fontsByCategory' => app(FontRegistry::class)->forPicker([$this->theme['font_heading'] ?? '', $this->theme['font_body'] ?? '', ...array_values(array_intersect_key($selected['fonts'] ?? [], array_flip(SectionFonts::FONTS)))]),
             'sectionFontWeights' => $selected ? $this->sectionWeights($selected['fonts'] ?? []) : [],

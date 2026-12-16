@@ -68,8 +68,9 @@ function setupCover() {
 
     opener?.addEventListener('click', open);
 
-    // An icon-only button promises scrolling, so a wheel turn or an upward swipe on the cover opens it too.
-    if (opener?.classList.contains('inv-cue')) {
+    // An icon-only button promises scrolling, so a wheel turn or an upward swipe on the cover opens it too. The editors'
+    // frames (data-inv-cover-lock="off") do the same whatever the button, so their preview scrolls without it.
+    if (opener?.classList.contains('inv-cue') || document.body.dataset.invCoverLock === 'off') {
         const cover = document.querySelector('[data-mg-cover]');
         let touchY = null;
 

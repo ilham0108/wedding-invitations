@@ -42,7 +42,7 @@ class InvitationAnimationTest extends TestCase
         $html = $this->get(route('templates.preview', $template))->assertOk()->getContent();
 
         $this->assertStringContainsString('data-inv-animation="zoom" data-inv-speed="fast"', $html);
-        $this->assertStringContainsString("document.documentElement.classList.add('inv-js')", $html);
+        $this->assertStringContainsString("document.documentElement.classList.add('inv-js', 'inv-loading')", $html);
         $this->assertMatchesRegularExpression('/data-section="event"\s+class="[^"]*inv-animate/', $html);
         $this->assertDoesNotMatchRegularExpression('/data-section="cover"\s+class="[^"]*inv-animate/', $html);
     }

@@ -616,6 +616,74 @@ body[data-inv-scroll='vertical'] [data-inv-pages]:has([data-inv-anim='fade-left'
 .inv-section--screen > .inv-section-body { width: 100%; }
 
 /*
+| Loading screen (invitation.partials.page-loader, resources/js/page-loader.js): over everything, the preview bar
+| included, in the theme's colors, until the pictures and fonts are in. Only while html.inv-loading is set.
+*/
+.inv-loader { display: none; }
+
+html.inv-loading { overflow: hidden; }
+
+html.inv-loading .inv-loader,
+.inv-loader.is-done {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: var(--inv-bg);
+    color: var(--inv-text);
+    font-family: var(--inv-font-body);
+    text-align: center;
+    transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+.inv-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.inv-loader__spinner {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 3px solid color-mix(in srgb, var(--inv-primary) 22%, transparent);
+    border-top-color: var(--inv-primary);
+    border-radius: 50%;
+    animation: inv-loader-spin 0.9s linear infinite;
+}
+
+.inv-loader__label { font-size: 0.95rem; }
+
+.inv-loader__progress {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+}
+
+@keyframes inv-loader-spin { to { transform: rotate(360deg); } }
+
+/* The spinner is the only sign the page is working, so it keeps turning, slower. */
+@media (prefers-reduced-motion: reduce) {
+    .inv-loader__spinner { animation-duration: 2.4s; }
+}
+
+/*
+| Cover lock (resources/js/cover-lock.js): until the open button is tapped the page stays on the cover. A cover
+| taller than the screen scrolls inside itself, so its button stays within reach.
+*/
+html.inv-locked,
+html.inv-locked body,
+html.inv-locked [data-inv-pages] {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+html.inv-locked section[data-section='cover'] {
+    max-height: var(--inv-screen-height, 100svh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/*
 | Section safe area (section fields safe_top / safe_bottom / safe_side, InvitationRenderer::safeAreaStyle()): extra
 | room around the content for ornaments at the section's edges. Bare numbers in % of the section width; padding in %
 | is measured against that width, as the ornaments are, so the room grows and shrinks with them on every screen.

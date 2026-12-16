@@ -72,6 +72,12 @@
             @if ($hasChanges)
                 <x-ui.button type="button" variant="ghost" size="sm" wire:click="discard" data-confirm="{{ __('Discard all unsaved changes?') }}">{{ __('Discard') }}</x-ui.button>
             @endif
+            {{-- Existing invitations keep their copy of the template until this carries the saved look over (TemplateSync). --}}
+            @if ($invitationCount > 0)
+                <x-ui.button type="button" variant="secondary" size="sm" icon="fa-solid fa-arrows-rotate" wire:click="applyToInvitations" wire:loading.attr="disabled" wire:target="applyToInvitations" :disabled="$hasChanges"
+                    :title="$hasChanges ? __('Save the template first: only saved changes go to client invitations.') : null"
+                    :data-confirm="trans_choice('Apply this template\'s look to :count client invitation? Ornaments, fonts, colors, animations and template-only settings are replaced; names, dates, photos, texts and the client\'s own colors stay.|Apply this template\'s look to :count client invitations? Ornaments, fonts, colors, animations and template-only settings are replaced; names, dates, photos, texts and the client\'s own colors stay.', $invitationCount, ['count' => $invitationCount])">{{ trans_choice('Apply to :count client invitation|Apply to :count client invitations', $invitationCount, ['count' => $invitationCount]) }}</x-ui.button>
+            @endif
             <x-ui.button type="button" size="sm" icon="fa-regular fa-floppy-disk" wire:click="save" wire:loading.attr="disabled" wire:target="save" :disabled="! $hasChanges"
                 :data-confirm="$template->isPublished() ? __('This template is published. Save the changes for new invitations?') : null">{{ __('Save template') }}</x-ui.button>
         </div>

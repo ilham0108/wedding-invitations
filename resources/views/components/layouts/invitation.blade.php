@@ -1,5 +1,7 @@
-{{-- $static: a still page without JavaScript or motion (template cards, TemplateCardController). --}}
-@props(['invitation', 'static' => false])
+{{-- $static: a still page without JavaScript or motion (template cards, TemplateCardController).
+     $loader: the loading screen until pictures and fonts are in (guests and the public template preview, not the editors' frames).
+     $coverLock: false in the editors' frames, which scroll without the open button (cover-lock.js, mocha-glass.js). --}}
+@props(['invitation', 'static' => false, 'loader' => false, 'coverLock' => true])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -37,7 +39,7 @@
 
     {{-- Entrance animations only hide content once JavaScript is known to run. --}}
     @unless ($static)
-        <script>document.documentElement.classList.add('inv-js')</script>
+        <script>document.documentElement.classList.add('inv-js'{!! $loader && ! $static ? ", 'inv-loading'" : '' !!})</script>
     @endunless
 
     {{-- Values are whitelisted/validated by ThemeResolver before reaching this block. --}}
@@ -81,6 +83,7 @@
     @endif
     data-inv-particles="{{ $static ? 'none' : ($invitation->decoration['particles'] ?? 'none') }}"
     data-inv-crayon="{{ $invitation->decoration['crayon'] ?? 'none' }}"
+    @unless ($coverLock) data-inv-cover-lock="off" @endunless
     @php($ornamentImages = array_filter([
         '--inv-heading-ornament' => $invitation->decoration['heading_ornament_url'] ?? null,
         '--inv-divider-image' => $invitation->decoration['divider_url'] ?? null,
@@ -107,6 +110,9 @@
             <feComposite in="rough" in2="grain-mask" operator="in" />
         </filter>
     </svg>
+    @if ($loader && ! $static)
+        @include('invitation.partials.page-loader')
+    @endif
     {{ $slot }}
 </body>
 

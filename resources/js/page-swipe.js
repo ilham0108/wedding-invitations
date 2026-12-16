@@ -56,8 +56,8 @@ export function setupPageSwipe() {
         }
     };
 
-    // The Mocha Glass cover layer lies over the pages until the guest opens the invitation.
-    const blocked = (target) => document.body.classList.contains('mg-locked') || Boolean(target.closest?.(IGNORED));
+    // Until the guest opens the invitation: the Mocha Glass cover layer, or the cover lock of the others (cover-lock.js).
+    const blocked = (target) => document.body.classList.contains('mg-locked') || document.documentElement.classList.contains('inv-locked') || Boolean(target.closest?.(IGNORED));
 
     const edges = () => {
         const section = sections[current];

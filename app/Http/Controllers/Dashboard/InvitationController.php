@@ -59,7 +59,8 @@ class InvitationController extends Controller
         $rendered = $renderer->forInvitation($invitation, isPreview: true);
 
         if ($request->boolean('embed')) {
-            return view('invitation.show', ['invitation' => $rendered, 'embedded' => true]);
+            // The editor's frame: scrolls freely, the cover lock is for guests (and the full-page preview).
+            return view('invitation.show', ['invitation' => $rendered, 'embedded' => true, 'coverLock' => false]);
         }
 
         return view('invitation.show', [

@@ -30,6 +30,31 @@ class InvitationService
     ) {}
 
     /**
+     * A section's presentation from the template's blueprint (InvitationTemplate::sectionBlueprint()): its background,
+     * height, font sizes, fonts, colors, element animations and ornaments. Clients never edit it, so a template update
+     * (TemplateSync) may replace it whole.
+     *
+     * @param  array<string, mixed>  $blueprint
+     * @return array<string, mixed>|null
+     */
+    public function sectionTheme(array $blueprint): ?array
+    {
+        return array_filter([
+            'background' => in_array($blueprint['background'], [null, 'default'], true) ? null : $blueprint['background'],
+            'height' => in_array($blueprint['height'], [null, 'auto'], true) ? null : $blueprint['height'],
+            'heading_size' => in_array($blueprint['heading_size'], [null, 'default'], true) ? null : $blueprint['heading_size'],
+            'heading_align' => in_array($blueprint['heading_align'], [null, 'default'], true) ? null : $blueprint['heading_align'],
+            'divider' => in_array($blueprint['divider'] ?? null, [null, 'default'], true) ? null : $blueprint['divider'],
+            'text_size' => in_array($blueprint['text_size'], [null, 'default'], true) ? null : $blueprint['text_size'],
+            'fonts' => $this->sectionFonts->clean($blueprint['fonts']) ?: null,
+            'colors' => $this->sectionColors->clean($blueprint['colors']) ?: null,
+            'animations' => $this->sectionAnimations->clean($blueprint['type'], $blueprint['animations']) ?: null,
+            'ornaments' => $this->ornaments->clean($blueprint['ornaments']) ?: null,
+            'desktop_ornaments' => $this->ornaments->clean($blueprint['desktop_ornaments']) ?: null,
+        ]) ?: null;
+    }
+
+    /**
      * Create a draft invitation whose sections are copied from the template blueprint.
      * Template defaults, design, theme, decoration and music are copied once; afterwards the invitation
      * owns its data, so later template edits never change existing invitations.
@@ -74,20 +99,7 @@ class InvitationService
                         $templateDefaults[$blueprint['type']] ?? [],
                         $this->prefill($blueprint['type'], $data, $templateDefaults[$blueprint['type']] ?? []),
                     ),
-                    // Section presentation: its background, height, font sizes, fonts, colors, element animations and the template's ornaments for it.
-                    'theme' => array_filter([
-                        'background' => in_array($blueprint['background'], [null, 'default'], true) ? null : $blueprint['background'],
-                        'height' => in_array($blueprint['height'], [null, 'auto'], true) ? null : $blueprint['height'],
-                        'heading_size' => in_array($blueprint['heading_size'], [null, 'default'], true) ? null : $blueprint['heading_size'],
-                        'heading_align' => in_array($blueprint['heading_align'], [null, 'default'], true) ? null : $blueprint['heading_align'],
-                        'divider' => in_array($blueprint['divider'] ?? null, [null, 'default'], true) ? null : $blueprint['divider'],
-                        'text_size' => in_array($blueprint['text_size'], [null, 'default'], true) ? null : $blueprint['text_size'],
-                        'fonts' => $this->sectionFonts->clean($blueprint['fonts']) ?: null,
-                        'colors' => $this->sectionColors->clean($blueprint['colors']) ?: null,
-                        'animations' => $this->sectionAnimations->clean($blueprint['type'], $blueprint['animations']) ?: null,
-                        'ornaments' => $this->ornaments->clean($blueprint['ornaments']) ?: null,
-                        'desktop_ornaments' => $this->ornaments->clean($blueprint['desktop_ornaments']) ?: null,
-                    ]) ?: null,
+                    'theme' => $this->sectionTheme($blueprint),
                 ]);
             }
 
