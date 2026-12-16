@@ -1110,8 +1110,18 @@ body:has(.inv-preview-bar) .mg-home { min-height: calc(100svh - 40px - 40px); }
 
 .mg-dresscode__grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(var(--mg-dress-count, 4), minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+/* Three or four items side by side need about 18.5rem; a narrower card (small phones) sets them two by two. */
+.mg-dresscode { container-type: inline-size; }
+
+@container (max-width: 18.5rem) {
+    .mg-dresscode__grid--many {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 1rem;
+    }
 }
 
 .mg-dresscode__grid > div {
@@ -1123,9 +1133,9 @@ body:has(.inv-preview-bar) .mg-home { min-height: calc(100svh - 40px - 40px); }
 .mg-dresscode__icon {
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
-    margin: 0 auto 8px;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: 0 auto 0.5rem;
     border-radius: 50%;
     background: color-mix(in srgb, var(--mg-ink) 8%, transparent);
     font-size: 1.3rem;

@@ -16,13 +16,14 @@
     | sized in percent of the section's width. Templates are drawn at about 390 x 675 px; on a narrower or
     | shorter phone the root size shrinks with the screen (whichever of width or height is tighter), so text
     | keeps its proportion to the ornaments instead of growing into them. At 390 px wide and 675 px high or more
-    | nothing changes; 13px is the floor so text stays readable on the smallest phones (320 x 568 gives 13.1px).
+    | nothing changes. Below that the whole page scales as one drawing (owner's choice, 2026-12-16): 320 x 568 gives
+    | 13.1px, a 280 px folding-phone cover screen 11.5px. 8px only stops it at sizes no phone has.
     | Wide screens keep 16px: there the invitation is a phone-width column (or a full-width layout) whose size
     | does not follow the window.
     */
     @media (max-width: 500px) {
         html {
-            font-size: clamp(13px, min(4.1vw, 2.37svh), 16px);
+            font-size: clamp(8px, min(4.1vw, 2.37svh), 16px);
         }
     }
 
@@ -615,6 +616,18 @@ body[data-inv-scroll='vertical'] [data-inv-pages]:has([data-inv-anim='fade-left'
 .inv-section--screen > .inv-section-body { width: 100%; }
 
 /*
+| Section safe area (section fields safe_top / safe_bottom / safe_side, InvitationRenderer::safeAreaStyle()): extra
+| room around the content for ornaments at the section's edges. Bare numbers in % of the section width; padding in %
+| is measured against that width, as the ornaments are, so the room grows and shrinks with them on every screen.
+| It adds to the design's own spacing (and to the card layout's frame padding, which sits on the section).
+*/
+section[data-inv-safe-area] > .inv-section-body {
+    padding-top: calc(var(--inv-section-safe-top, 0) * 1%);
+    padding-bottom: calc(var(--inv-section-safe-bottom, 0) * 1%);
+    padding-inline: calc(var(--inv-section-safe-side, 0) * 1%);
+}
+
+/*
 | The preview bar (template and editor previews, invitation.show) sticks 40px at the top and takes that room. Screen-tall
 | cards, sections and the classic cover are made 40px shorter there, so what sits at their bottom edge (a garden, a
 | house, the open button) stays on the first screen instead of being pushed below it. Guests never see the bar.
@@ -1055,7 +1068,7 @@ body [data-inv-heading-color] :is(
 /*
 | Curved text (cover fields "title_curve" / "subtitle_curve", App\Support\CurvedText::html). Each letter is
 | moved onto the arc by an inline transform; the padding CurvedText sets keeps the dropped ends clear of the
-| next line. The letters never wrap, so a long title on a narrow phone may need a smaller curve or font.
+| next line. The letters never wrap: on a narrow phone title-fit.js shrinks the text until it fits its column.
 */
 .inv-curve { display: inline-block; max-width: 100%; white-space: nowrap; }
 .inv-curve__letters { display: inline-block; }

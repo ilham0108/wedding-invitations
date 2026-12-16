@@ -291,7 +291,9 @@ class InvitationRenderer
             'colors' => $colors,
             // Entrance animations of single elements, read by the @animate directive in the section views.
             'animations' => $this->sectionAnimations->clean($type, $animations),
-            'section_style' => trim($this->sectionFonts->style($fonts).' '.$this->sectionColors->style($colors).' '.$this->cardStyle($config)),
+            'section_style' => trim($this->sectionFonts->style($fonts).' '.$this->sectionColors->style($colors).' '.$this->cardStyle($config).' '.$this->safeAreaStyle($type, $config)),
+            // Text-free edges (invitation.partials.section-style prints data-inv-safe-area).
+            'safe_area' => $this->safeAreaStyle($type, $config) !== '',
             // A frame picture of its own: the section is drawn framed in the flowing layout too (invitation.css "Card layout"),
             // on the classic page, where the builder offers the section frame (DesignRegistry feature "section_frame").
             'own_frame' => $this->designs->hasDesktopLayouts($design) && ($config['card_frame_style'] ?? null) === 'image' && $this->safeUrl($config['card_frame'] ?? null) !== null,
@@ -334,6 +336,30 @@ class InvitationRenderer
             .($side > 0 ? " --inv-card-safe-side: {$side};" : '')
             // 1 to 9 is as high as the band goes (10, as card-layout.js), rather than silently following the theme.
             .($band > 0 ? ' --inv-card-band: '.max(10, $band).';' : ''));
+    }
+
+    /**
+     * The section's text-free edges (section fields "safe_top", "safe_bottom", "safe_side") as bare numbers, percent of
+     * the section width, which invitation.css ("Section safe area") turns into padding. Empty when none is set, and
+     * always for the cover, whose fields of the same name are read by App\Support\CoverSafeArea.
+     */
+    private function safeAreaStyle(string $type, array $config): string
+    {
+        if ($type === 'cover') {
+            return '';
+        }
+
+        $style = '';
+
+        foreach (['top' => 60, 'bottom' => 60, 'side' => 30] as $edge => $max) {
+            $percent = (int) round($this->clampNumber($config["safe_{$edge}"] ?? null, 0, 0, $max));
+
+            if ($percent > 0) {
+                $style .= " --inv-section-safe-{$edge}: {$percent};";
+            }
+        }
+
+        return trim($style);
     }
 
     private function normalizeConfig(string $type, array $config, string $timezone): array

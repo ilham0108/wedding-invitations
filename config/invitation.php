@@ -329,6 +329,12 @@ return [
         ['key' => 'card_safe_top', 'group' => 'background', 'label' => 'Space above the content (% of the card height, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 60, 'step' => 1, 'admin_only' => true, 'feature' => 'section_frame'],
         ['key' => 'card_frame_band', 'group' => 'background', 'label' => 'Frame lengthened at (% of its height, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 90, 'step' => 1, 'admin_only' => true, 'feature' => 'section_frame'],
         ['key' => 'card_safe_side', 'group' => 'background', 'label' => 'Space beside the content (% of the card width, 0 = theme)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 40, 'step' => 1, 'admin_only' => true, 'feature' => 'section_frame'],
+        // Extra room around the content, for ornaments drawn at the section's edges (InvitationRenderer::safeAreaStyle(),
+        // invitation.css "Section safe area"). In % of the section width, as ornaments are sized, so it keeps up with them
+        // on every screen. The cover has its own fields (App\Support\CoverSafeArea).
+        ['key' => 'safe_top', 'group' => 'layout', 'label' => 'Text-free area at the top (% of the section width)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 60, 'step' => 1, 'admin_only' => true, 'except' => ['cover']],
+        ['key' => 'safe_bottom', 'group' => 'layout', 'label' => 'Text-free area at the bottom (% of the section width)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 60, 'step' => 1, 'admin_only' => true, 'except' => ['cover']],
+        ['key' => 'safe_side', 'group' => 'layout', 'label' => 'Text-free area on each side (% of the section width)', 'type' => 'number', 'slider' => true, 'min' => 0, 'max' => 30, 'step' => 1, 'admin_only' => true, 'except' => ['cover']],
     ],
 
     /*

@@ -22,7 +22,7 @@
         @endif
 
         @if ($details)
-            <div class="mg-dresscode__grid">
+            <div @class(['mg-dresscode__grid', 'mg-dresscode__grid--many' => count($details) > 2]) style="--mg-dress-count: {{ count($details) }};">
                 @foreach ($details as $icon => [$label, $value])
                     <div @animate('attire', $loop->index)>
                         <span class="mg-dresscode__icon"><i class="{{ $icon }}" aria-hidden="true"></i></span>

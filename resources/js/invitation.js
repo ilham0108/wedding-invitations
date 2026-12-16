@@ -7,6 +7,7 @@ import { setupNav } from './invitation-nav';
 import { setupParticles } from './particles';
 import { setupPageSwipe } from './page-swipe';
 import { setupPhotoFrames } from './photo-frame';
+import { setupTitleFit } from './title-fit';
 
 const pad = (value) => String(Math.max(0, value)).padStart(2, '0');
 
@@ -250,6 +251,7 @@ async function refreshWishesList(form) {
 
 setupPreviewWishes();
 setupPhotoFrames();
+setupTitleFit();
 
 // Background photos that change while scrolling (invitation.partials.scroll-backdrop): show the
 // photo of the last section that reached the middle of the screen; sections without one keep it.
