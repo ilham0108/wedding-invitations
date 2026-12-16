@@ -26,6 +26,7 @@ class DesignCoverageTest extends TestCase
         'instagram' => ['socials'], 'tiktok' => ['socials'], 'facebook' => ['socials'], 'x' => ['socials'], 'youtube' => ['socials'],
         'date' => ['date_label'],
         'add_to_calendar' => ['calendar_url'],
+        'until_finished' => ['end_label'], 'end_time' => ['end_label'],
         'icon' => ['icon_class'],
         'deadline' => ['deadline_label'],
         'url' => ['embed_url'],
@@ -43,6 +44,7 @@ class DesignCoverageTest extends TestCase
     private const READ_BY = [
         'guest_greeting' => 'CoverGuest::', 'guest_salutation' => 'CoverGuest::', 'guest_fallback' => 'CoverGuest::',
         'safe_top' => 'CoverSafeArea::', 'safe_bottom' => 'CoverSafeArea::', 'safe_side' => 'CoverSafeArea::',
+        'target_event' => '->countdownTarget',
     ];
 
     public function test_design_packs_support_every_layout_of_the_sections_they_override(): void

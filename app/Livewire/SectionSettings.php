@@ -91,6 +91,11 @@ class SectionSettings extends Component
             'fields' => $registry->clientFields($this->type),
             'variants' => $registry->variants($this->type),
             'designFeatures' => app(DesignRegistry::class)->features($this->invitation()->settings?->design, $this->invitation()->settings?->decoration ?? []),
+            // For the countdown's "Count down to": the events of the invitation's Events section, by title.
+            'eventTitles' => $this->type === 'countdown' ? array_values(array_map(
+                fn (mixed $event): string => is_array($event) ? trim((string) ($event['title'] ?? '')) : '',
+                $this->invitation()->sections()->where('type', 'event')->where('is_enabled', true)->orderBy('sort_order')->value('configuration')['events'] ?? [],
+            )) : [],
             ...$this->pickerViewData($illustrations),
         ]);
     }

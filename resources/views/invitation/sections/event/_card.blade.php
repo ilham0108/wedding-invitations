@@ -10,7 +10,7 @@
     @endif
     @if (filled($event['start_time'] ?? null))
         <p class="mt-1 text-sm inv-muted">
-            {{ $event['start_time'] }}@if (filled($event['end_time'] ?? null)) – {{ $event['end_time'] }}@endif
+            {{ $event['start_time'] }}@if (filled($event['end_label'] ?? null)) – {{ $event['end_label'] }}@endif
             ({{ $invitation->timezone }})
         </p>
     @endif

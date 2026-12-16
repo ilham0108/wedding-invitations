@@ -8,7 +8,7 @@
             <li><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ $event['date_label'] }}</li>
         @endif
         @if (filled($event['start_time'] ?? null))
-            <li><i class="fa-regular fa-clock" aria-hidden="true"></i>{{ $event['start_time'] }}@if (filled($event['end_time'] ?? null)) &ndash; {{ $event['end_time'] }}@endif</li>
+            <li><i class="fa-regular fa-clock" aria-hidden="true"></i>{{ $event['start_time'] }}@if (filled($event['end_label'] ?? null)) &ndash; {{ $event['end_label'] }}@endif</li>
         @endif
         @if (filled($event['venue'] ?? null) || filled($event['address'] ?? null))
             <li>

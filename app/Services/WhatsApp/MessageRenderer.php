@@ -60,7 +60,11 @@ class MessageRenderer
         return [
             'event_name' => $invitation->title,
             'event_date' => $date,
-            'event_time' => trim(($event['start_time'] ?? '').(! empty($event['end_time']) ? ' – '.$event['end_time'] : '')),
+            'event_time' => trim(($event['start_time'] ?? '').match (true) {
+                ! empty($event['until_finished']) => ' – '.__('Until finished'),
+                ! empty($event['end_time']) => ' – '.$event['end_time'],
+                default => '',
+            }),
             'venue' => (string) ($event['venue'] ?? ''),
         ];
     }

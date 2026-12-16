@@ -35,7 +35,13 @@
         @case('select')
             <select id="{{ $inputId }}" wire:model.live="config.{{ $path }}" class="{{ $inputClass }}">
                 @foreach ($field['options'] as $optionValue => $optionLabel)
-                    <option value="{{ $optionValue }}">{{ __($optionLabel) }}</option>
+                    {{-- "options_from" events: the numbered choices are the events of the Events section, by title ($eventTitles); the chosen one stays listed. --}}
+                    @if (($field['options_from'] ?? null) === 'events' && is_numeric($optionValue) && isset($eventTitles))
+                        @continue(! array_key_exists($optionValue - 1, $eventTitles) && (string) data_get($config, $path) !== (string) $optionValue)
+                        <option value="{{ $optionValue }}">{{ filled($eventTitles[$optionValue - 1] ?? null) ? $eventTitles[$optionValue - 1] : __('Event :number', ['number' => $optionValue]) }}</option>
+                    @else
+                        <option value="{{ $optionValue }}">{{ __($optionLabel, ['number' => $optionValue]) }}</option>
+                    @endif
                 @endforeach
             </select>
             @break

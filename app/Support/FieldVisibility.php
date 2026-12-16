@@ -5,7 +5,8 @@ namespace App\Support;
 /**
  * Whether an editor field applies right now (livewire.partials.section-field, livewire.partials.section-fields).
  * Field definitions can limit themselves to layouts ("variants"), to a design feature ("feature"), to a sibling field
- * being empty ("hidden_when") or set to a value ("shown_when"); a focal point ("focus") needs its photo.
+ * being empty ("hidden_when"), set to a value ("shown_when") or not set to one ("hidden_if"); a focal point ("focus")
+ * needs its photo.
  */
 final class FieldVisibility
 {
@@ -23,6 +24,7 @@ final class FieldVisibility
             && (! isset($field['feature']) || in_array($field['feature'], $features, true))
             && (! isset($field['hidden_when']) || blank($sibling($field['hidden_when'])))
             && (! isset($field['shown_when']) || $sibling($field['shown_when'][0]) === $field['shown_when'][1])
+            && (! isset($field['hidden_if']) || $sibling($field['hidden_if'][0]) !== $field['hidden_if'][1])
             && ($field['type'] !== 'focus' || filled($sibling($field['image'])));
     }
 }

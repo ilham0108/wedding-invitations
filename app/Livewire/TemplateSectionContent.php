@@ -182,6 +182,7 @@ class TemplateSectionContent extends Component
             'hasSampleValues' => $this->group === 'sample_content'
                 && ($this->draft()->definition($this->template(), Auth::user())['sample_content'][$this->type] ?? []) !== [],
             'designFeatures' => $this->designFeatures(),
+            'eventTitles' => $this->eventTitles(),
             ...$this->pickerViewData($illustrations),
         ]);
     }
@@ -228,6 +229,20 @@ class TemplateSectionContent extends Component
     private function overrides(array $config, array $base): array
     {
         return array_filter($config, fn (mixed $value, string $key): bool => ! array_key_exists($key, $base) || $base[$key] !== $value, ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
+     * Titles of the events this content group shows (sample content falls back to the defaults), for the countdown's
+     * "Count down to" choice.
+     *
+     * @return array<int, string>
+     */
+    private function eventTitles(): array
+    {
+        $definition = $this->draft()->definition($this->template(), Auth::user());
+        $events = $definition[$this->group]['event']['events'] ?? $definition['default_configuration']['event']['events'] ?? [];
+
+        return array_values(array_map(fn (mixed $event): string => is_array($event) ? trim((string) ($event['title'] ?? '')) : '', is_array($events) ? $events : []));
     }
 
     /**

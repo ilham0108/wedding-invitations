@@ -144,6 +144,9 @@ return [
         ],
         'countdown' => [
             $heading,
+            // Which event of the Events section the countdown (and its calendar) counts to: the earliest, or the nth
+            // in the list (InvitationRenderer::countdownTarget()). The editors label the numbers with the event titles.
+            ['key' => 'target_event', 'label' => 'Count down to', 'type' => 'select', 'options_from' => 'events', 'options' => ['earliest' => 'Earliest event', ...array_fill_keys(array_map('strval', range(1, 10)), 'Event :number')]],
             ['key' => 'expired_message', 'label' => 'Message after the event starts', 'type' => 'textarea'],
             // Layout "calendar": the month of the event with its date marked (App\Support\EventCalendar,
             // invitation.partials.countdown-calendar). Colors follow the theme.
@@ -165,7 +168,9 @@ return [
                 ]],
                 ['key' => 'date', 'label' => 'Date', 'type' => 'date'],
                 ['key' => 'start_time', 'label' => 'Start time', 'type' => 'time'],
-                ['key' => 'end_time', 'label' => 'End time', 'type' => 'time'],
+                // "08.00 – Until finished" instead of an end time (InvitationRenderer::events()).
+                ['key' => 'until_finished', 'label' => 'Until finished (no end time)', 'type' => 'toggle'],
+                ['key' => 'end_time', 'label' => 'End time', 'type' => 'time', 'hidden_if' => ['until_finished', true]],
                 ['key' => 'venue', 'label' => 'Venue', 'type' => 'text'],
                 ['key' => 'address', 'label' => 'Address', 'type' => 'textarea'],
                 ['key' => 'description', 'label' => 'Description', 'type' => 'textarea'],
@@ -398,7 +403,7 @@ return [
             'label' => 'Countdown',
             'icon' => 'fa-regular fa-clock',
             'variants' => ['default', 'calendar'],
-            'defaults' => ['heading' => 'Counting Down', 'expired_message' => 'The celebration has begun. Thank you for being part of it.', 'calendar_mark' => 'heart', 'calendar_frame' => 'dashed', 'calendar_week_start' => 'sunday', 'calendar_day_names' => 'id', 'calendar_sunday' => true, 'calendar_timer' => false],
+            'defaults' => ['target_event' => 'earliest', 'heading' => 'Counting Down', 'expired_message' => 'The celebration has begun. Thank you for being part of it.', 'calendar_mark' => 'heart', 'calendar_frame' => 'dashed', 'calendar_week_start' => 'sunday', 'calendar_day_names' => 'id', 'calendar_sunday' => true, 'calendar_timer' => false],
         ],
         'event' => [
             'label' => 'Event',

@@ -7,7 +7,7 @@
     <h3>{{ $event['title'] ?? '' }}</h3>
     @if ($event['date_label'])
         <p class="mg-event__when">
-            {{ $event['date_label'] }}@if (filled($event['start_time'] ?? null)) | {{ $event['start_time'] }}@if (filled($event['end_time'] ?? null)) &ndash; {{ $event['end_time'] }}@endif @endif
+            {{ $event['date_label'] }}@if (filled($event['start_time'] ?? null)) | {{ $event['start_time'] }}@if (filled($event['end_label'] ?? null)) &ndash; {{ $event['end_label'] }}@endif @endif
         </p>
     @endif
     @if (filled($event['venue'] ?? null))

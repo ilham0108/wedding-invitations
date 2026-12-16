@@ -516,7 +516,7 @@ class InvitationRenderer
         try {
             if (filled($event['start_time'] ?? null)) {
                 $start = CarbonImmutable::parse($event['date'].' '.$event['start_time'], $timezone)->utc();
-                $end = filled($event['end_time'] ?? null)
+                $end = filled($event['end_time'] ?? null) && empty($event['until_finished'])
                     ? CarbonImmutable::parse($event['date'].' '.$event['end_time'], $timezone)->utc()
                     : $start->addHours(2);
                 $end = $end->greaterThan($start) ? $end : $start->addHours(2);
@@ -599,7 +599,8 @@ class InvitationRenderer
     }
 
     /**
-     * Events with their icon, a readable time ("08.00 – 14.00 WIB") and safe links. "shared_place" holds the
+     * Events with their icon, a readable time ("08.00 – 14.00 WIB", or "08.00 WIB – Until finished"), the end as the
+     * designs print it ("end_label": the end time, "Until finished", or null) and safe links. "shared_place" holds the
      * venue when every event (two or more) takes place at the same one, so a list can show it once.
      *
      * @param  array<string, mixed>  $config
@@ -611,7 +612,8 @@ class InvitationRenderer
             ...$event,
             'icon_class' => $this->eventIcon($event),
             'icon_chosen' => isset(config('invitation.event_icons')[$event['icon'] ?? '']),
-            'time_label' => $this->timeLabel($event['start_time'] ?? null, $event['end_time'] ?? null, $timezone),
+            'end_label' => ! empty($event['until_finished']) ? __('Until finished') : (filled($event['end_time'] ?? null) ? $event['end_time'] : null),
+            'time_label' => $this->timeLabel($event['start_time'] ?? null, ! empty($event['until_finished']) ? null : ($event['end_time'] ?? null), $timezone, ! empty($event['until_finished'])),
             'maps_url' => $this->safeUrl($event['maps_url'] ?? null),
             'date_label' => $this->dateLabel($event['date'] ?? null),
             'calendar_url' => ! empty($event['add_to_calendar']) ? $this->calendarUrl($event, $timezone) : null,
@@ -653,7 +655,7 @@ class InvitationRenderer
     /**
      * "08.00 – 14.00 WIB": times as written in the invitation's language, with the Indonesian zone name.
      */
-    private function timeLabel(mixed $start, mixed $end, string $timezone): ?string
+    private function timeLabel(mixed $start, mixed $end, string $timezone, bool $untilFinished = false): ?string
     {
         if (! is_string($start) || $start === '') {
             return null;
@@ -661,6 +663,10 @@ class InvitationRenderer
 
         $format = fn (string $time): string => app()->getLocale() === 'id' ? str_replace(':', '.', $time) : $time;
         $zone = ['Asia/Jakarta' => 'WIB', 'Asia/Pontianak' => 'WIB', 'Asia/Makassar' => 'WITA', 'Asia/Jayapura' => 'WIT'][$timezone] ?? $timezone;
+
+        if ($untilFinished) {
+            return $format($start).' '.$zone.' – '.__('Until finished');
+        }
 
         return $format($start).(is_string($end) && $end !== '' ? ' – '.$format($end) : '').' '.$zone;
     }
@@ -699,25 +705,33 @@ class InvitationRenderer
     }
 
     /**
-     * The countdown targets the earliest dated event, interpreted in the invitation timezone.
+     * The moment every countdown of the page counts to (the timer, its calendar, a design's cover countdown), in the
+     * invitation timezone: the event the countdown section names ("target_event", its place in the Events list), or
+     * the earliest dated event when it names none, or the one it names has no usable date.
      *
      * @param  array<int, array<string, mixed>>  $sections
      */
     private function countdownTarget(array $sections, string $timezone): ?CarbonImmutable
     {
-        $events = $this->firstConfig($sections, 'event')['events'] ?? [];
+        $moments = collect($this->firstConfig($sections, 'event')['events'] ?? [])
+            ->map(function (mixed $event) use ($timezone): ?CarbonImmutable {
+                if (! is_array($event) || empty($event['date'])) {
+                    return null;
+                }
 
-        return collect($events)
-            ->filter(fn (array $event): bool => ! empty($event['date']))
-            ->map(function (array $event) use ($timezone): ?CarbonImmutable {
                 try {
                     return CarbonImmutable::parse(trim($event['date'].' '.($event['start_time'] ?? '00:00')), $timezone);
                 } catch (Throwable) {
                     return null;
                 }
-            })
-            ->filter()
-            ->sort()
-            ->first();
+            });
+
+        $chosen = $this->firstConfig($sections, 'countdown')['target_event'] ?? 'earliest';
+
+        if (is_numeric($chosen) && ($moment = $moments->get((int) $chosen - 1)) !== null) {
+            return $moment;
+        }
+
+        return $moments->filter()->sort()->first();
     }
 }
