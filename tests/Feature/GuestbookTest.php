@@ -101,4 +101,36 @@ class GuestbookTest extends TestCase
 
         $this->assertSame(0, GuestMessage::query()->count());
     }
+
+    public function test_wishes_can_be_sorted_searched_and_counted(): void
+    {
+        $invitation = $this->publishedInvitation();
+        GuestMessage::factory()->for($invitation)->approved()->create(['name' => 'Rina', 'message' => 'Oldest approved', 'created_at' => now()->subDays(3)]);
+        GuestMessage::factory()->for($invitation)->create(['name' => 'Budi', 'message' => 'Waiting wish', 'created_at' => now()->subDays(2)]);
+        GuestMessage::factory()->for($invitation)->approved()->create(['name' => 'Sari', 'message' => 'Newest approved 100%', 'created_at' => now()->subDay()]);
+
+        $guestbook = Livewire::actingAs($invitation->user)->test(GuestbookModeration::class, ['invitationUlid' => $invitation->ulid]);
+
+        $guestbook->assertSeeInOrder(['Newest approved', 'Waiting wish', 'Oldest approved'])
+            ->assertSee('Approved (2)')
+            ->assertSee('Pending (1)')
+            ->assertSee('All wishes (3)')
+            ->set('sort', 'oldest')
+            ->assertSeeInOrder(['Oldest approved', 'Waiting wish', 'Newest approved'])
+            ->set('sort', 'waiting')
+            ->assertSeeInOrder(['Waiting wish', 'Newest approved', 'Oldest approved'])
+            ->set('sort', 'newest')
+            ->set('search', 'sari')
+            ->assertSee('Newest approved')
+            ->assertDontSee('Waiting wish')
+            ->set('search', '100%')
+            ->assertSee('Newest approved')
+            ->assertDontSee('Oldest approved')
+            ->set('search', 'nobody')
+            ->assertSee('No wishes match this filter.')
+            ->set('search', '')
+            ->set('status', 'pending')
+            ->assertSee('Waiting wish')
+            ->assertDontSee('Oldest approved');
+    }
 }

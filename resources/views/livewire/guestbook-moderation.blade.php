@@ -2,11 +2,21 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-2">
             <select wire:model.live="status" aria-label="{{ __('Filter wishes') }}" class="h-9 rounded-lg border-line text-sm focus:border-sage focus:ring-sage">
-                <option value="">{{ __('All wishes') }}</option>
+                <option value="">{{ __('All wishes') }} ({{ $total }})</option>
                 @foreach ($statuses as $statusOption)
-                    <option value="{{ $statusOption->value }}">{{ __($statusOption->label()) }}</option>
+                    <option value="{{ $statusOption->value }}">{{ __($statusOption->label()) }} ({{ $counts[$statusOption->value] }})</option>
                 @endforeach
             </select>
+            <select wire:model.live="sort" aria-label="{{ __('Sort wishes') }}" class="h-9 rounded-lg border-line text-sm focus:border-sage focus:ring-sage">
+                <option value="newest">{{ __('Newest first') }}</option>
+                <option value="oldest">{{ __('Oldest first') }}</option>
+                <option value="waiting">{{ __('Waiting for approval first') }}</option>
+            </select>
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted" aria-hidden="true"></i>
+                <input type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Search name or message') }}" aria-label="{{ __('Search name or message') }}"
+                    class="h-9 w-56 max-w-full rounded-lg border-line pl-8 text-sm focus:border-sage focus:ring-sage">
+            </div>
             @if ($pendingCount)
                 <x-ui.badge variant="warning" class="self-center">{{ trans_choice(':count waiting for approval|:count waiting for approval', $pendingCount) }}</x-ui.badge>
             @endif
@@ -18,7 +28,9 @@
     </div>
 
     <x-ui.card padding="p-0">
-        @if ($messages->isEmpty())
+        @if ($messages->isEmpty() && $filtered)
+            <x-ui.empty-state icon="fa-solid fa-magnifying-glass" :title="__('No wishes match this filter.')" :description="__('Change the status or the search to see more.')" />
+        @elseif ($messages->isEmpty())
             <x-ui.empty-state icon="fa-regular fa-comment-dots" :title="__('No wishes yet.')" :description="__('Wishes from your guests will appear here.')" />
         @else
             <ul class="divide-y divide-line">
