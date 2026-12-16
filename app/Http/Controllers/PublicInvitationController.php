@@ -86,6 +86,8 @@ class PublicInvitationController extends Controller
             'invitation' => $rendered,
             'showBranding' => $this->limits()->showsBranding($invitation->user),
             'story' => app(StoryCard::class)->forGuests($rendered, $invitation),
+            // Guests' pages report what they do (resources/js/analytics.js); a personal link counts as a guest open.
+            'track' => ['url' => route('invitations.track', $invitation->slug), 'guest' => $guest !== null],
         ]);
 
         // Personalized pages must never be cached by shared proxies.

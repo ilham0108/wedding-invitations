@@ -1,7 +1,8 @@
 {{-- $static: a still page without JavaScript or motion (template cards, TemplateCardController).
      $loader: the loading screen until pictures and fonts are in (guests and the public template preview, not the editors' frames).
-     $coverLock: false in the editors' frames, which scroll without the open button (cover-lock.js, mocha-glass.js). --}}
-@props(['invitation', 'static' => false, 'loader' => false, 'coverLock' => true])
+     $coverLock: false in the editors' frames, which scroll without the open button (cover-lock.js, mocha-glass.js).
+     $track: only on guests' pages (PublicInvitationController): where resources/js/analytics.js reports events. --}}
+@props(['invitation', 'static' => false, 'loader' => false, 'coverLock' => true, 'track' => null])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -84,6 +85,7 @@
     data-inv-particles="{{ $static ? 'none' : ($invitation->decoration['particles'] ?? 'none') }}"
     data-inv-crayon="{{ $invitation->decoration['crayon'] ?? 'none' }}"
     @unless ($coverLock) data-inv-cover-lock="off" @endunless
+    @if ($track && ! $static) data-inv-track="{{ $track['url'] }}" @if ($track['guest']) data-inv-track-guest @endif @endif
     @php($ornamentImages = array_filter([
         '--inv-heading-ornament' => $invitation->decoration['heading_ornament_url'] ?? null,
         '--inv-divider-image' => $invitation->decoration['divider_url'] ?? null,

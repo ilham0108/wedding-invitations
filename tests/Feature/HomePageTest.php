@@ -34,9 +34,16 @@ class HomePageTest extends TestCase
 
     public function test_unbuilt_plan_features_are_labelled_coming_soon(): void
     {
+        Plan::factory()->features(['custom_domain' => true])->create(['name' => 'Business']);
+
+        $this->get('/')->assertOk()->assertSee('Custom domain')->assertSee('Coming soon');
+    }
+
+    public function test_built_plan_features_are_not_labelled_coming_soon(): void
+    {
         Plan::factory()->features(['analytics' => true])->create(['name' => 'Business']);
 
-        $this->get('/')->assertOk()->assertSee('Analytics')->assertSee('Coming soon');
+        $this->get('/')->assertOk()->assertSee('Analytics')->assertDontSee('Coming soon');
     }
 
     public function test_the_live_demo_embeds_a_published_template_and_hides_without_one(): void

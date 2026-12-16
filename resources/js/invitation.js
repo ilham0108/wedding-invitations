@@ -10,6 +10,7 @@ import { setupPhotoFrames } from './photo-frame';
 import { setupTitleFit } from './title-fit';
 import { setupCoverLock } from './cover-lock';
 import { pageReady, setupPageLoader } from './page-loader';
+import { setupAnalytics } from './analytics';
 
 const pad = (value) => String(Math.max(0, value)).padStart(2, '0');
 
@@ -130,6 +131,7 @@ function setupAnimations() {
 }
 
 setupPageLoader();
+setupAnalytics();
 setupPageSwipe();
 setupNav();
 

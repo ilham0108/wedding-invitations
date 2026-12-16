@@ -19,7 +19,7 @@ return [
         ['label' => 'Guests', 'icon' => 'fa-solid fa-user-group', 'route' => 'dashboard.guests.index'],
         ['label' => 'WhatsApp', 'icon' => 'fa-brands fa-whatsapp', 'route' => 'dashboard.whatsapp.index', 'active' => 'dashboard.whatsapp.*'],
         ['label' => 'RSVP', 'icon' => 'fa-regular fa-circle-check', 'route' => 'dashboard.rsvp.index'],
-        ['label' => 'Analytics', 'icon' => 'fa-solid fa-chart-line', 'route' => null],
+        ['label' => 'Analytics', 'icon' => 'fa-solid fa-chart-line', 'route' => 'dashboard.analytics.index'],
         ['label' => 'Subscription', 'icon' => 'fa-regular fa-gem', 'route' => 'dashboard.subscription.index', 'active' => 'dashboard.subscription.*'],
         ['label' => 'Settings', 'icon' => 'fa-solid fa-gear', 'route' => 'profile.edit'],
     ],

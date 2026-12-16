@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AnalyticsEvent;
 use App\Http\Requests\SubmitRsvpRequest;
 use App\Models\Invitation;
+use App\Services\Analytics\AnalyticsTracker;
 use App\Services\Rsvp\RsvpService;
 use App\Services\Subscription\SubscriptionLimitService;
 use Illuminate\Http\RedirectResponse;
@@ -11,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class InvitationRsvpController extends Controller
 {
-    public function __invoke(SubmitRsvpRequest $request, string $slug, RsvpService $rsvps, SubscriptionLimitService $limits): RedirectResponse
+    public function __invoke(SubmitRsvpRequest $request, string $slug, RsvpService $rsvps, SubscriptionLimitService $limits, AnalyticsTracker $tracker): RedirectResponse
     {
         $invitation = Invitation::query()->publiclyVisible()->where('slug', $slug)->with('user')->firstOrFail();
         abort_unless($limits->isInvitationActive($invitation), 404);
@@ -29,6 +31,8 @@ class InvitationRsvpController extends Controller
         } catch (ValidationException $exception) {
             return back()->withErrors($exception->errors(), 'rsvp')->withInput()->withFragment('rsvp-form');
         }
+
+        $tracker->record($invitation, AnalyticsEvent::RsvpSubmit, $request);
 
         return back()->with('rsvp_saved', true)->withFragment('rsvp-form');
     }

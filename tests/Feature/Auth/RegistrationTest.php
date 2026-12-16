@@ -23,15 +23,16 @@ class RegistrationTest extends TestCase
     {
         $this->get('/register')->assertOk()->assertDontSee('What the free plan includes');
 
-        Plan::factory()->features(['max_guests' => 50, 'remove_branding' => false, 'analytics' => true])->create(['name' => 'Gratis', 'is_free' => true]);
+        Plan::factory()->features(['max_guests' => 50, 'remove_branding' => false, 'analytics' => true, 'custom_domain' => true])->create(['name' => 'Gratis', 'is_free' => true]);
 
         $this->get('/register')
             ->assertOk()
             ->assertSee('What the free plan includes')
             ->assertSee('Guests per invitation')
+            ->assertSee('Analytics')
             ->assertDontSee('Remove branding')
             // Unbuilt features are never presented as included.
-            ->assertDontSee('Analytics');
+            ->assertDontSee('Custom domain');
     }
 
     public function test_new_users_can_register(): void

@@ -75,6 +75,14 @@ class Invitation extends Model
         return $this->hasMany(Rsvp::class);
     }
 
+    /**
+     * Public page events (rules.md section 53), read by App\Services\Analytics\InvitationAnalytics.
+     */
+    public function analyticsEvents(): HasMany
+    {
+        return $this->hasMany(AnalyticsEventRecord::class);
+    }
+
     public function guestMessages(): HasMany
     {
         return $this->hasMany(GuestMessage::class);

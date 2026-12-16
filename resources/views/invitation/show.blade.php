@@ -1,4 +1,4 @@
-<x-layouts.invitation :invitation="$invitation" :static="$static ?? false" :loader="$loader ?? ! ($embedded ?? false)" :cover-lock="$coverLock ?? true">
+<x-layouts.invitation :invitation="$invitation" :static="$static ?? false" :loader="$loader ?? ! ($embedded ?? false)" :cover-lock="$coverLock ?? true" :track="$track ?? null">
     @isset($previewLabel)
         {{-- Exactly 40px tall: invitation.css shortens screen-tall sections by that much while it shows. --}}
         {{-- Invitefully's own bar, not the template's: cream with the dashed line of the app. Stays 40px tall (designs such as Mocha Glass leave room for it). --}}

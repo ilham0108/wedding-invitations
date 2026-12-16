@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\TemplatePackageController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\Admin\WhatsAppProviderController;
+use App\Http\Controllers\Dashboard\AnalyticsController;
 use App\Http\Controllers\Dashboard\GuestController;
 use App\Http\Controllers\Dashboard\HomeController as DashboardHomeController;
 use App\Http\Controllers\Dashboard\InvitationController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Dashboard\WhatsAppController;
 use App\Http\Controllers\FontStylesheetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvitationRsvpController;
+use App\Http\Controllers\InvitationTrackController;
 use App\Http\Controllers\InvitationWishController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentWebhookController;
@@ -57,6 +59,7 @@ Route::get('/templates/{template}/card', TemplateCardController::class)->name('t
 Route::post('/templates/{template}/preview/wishes', [PreviewWishController::class, 'template'])->middleware('throttle:5,1')->name('templates.preview.wishes');
 Route::get('/invitation/{slug}', [PublicInvitationController::class, 'show'])->name('invitations.public');
 Route::post('/invitation/{slug}/rsvp', InvitationRsvpController::class)->middleware('throttle:10,1')->name('invitations.rsvp');
+Route::post('/invitation/{slug}/track', InvitationTrackController::class)->middleware('throttle:120,1')->name('invitations.track');
 Route::post('/invitation/{slug}/wishes', InvitationWishController::class)->middleware('throttle:5,1')->name('invitations.wishes');
 Route::get('/invitation/{slug}/{token}', [PublicInvitationController::class, 'personal'])
     ->middleware('throttle:60,1')
@@ -95,6 +98,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
             Route::get('/invitations/{invitation}/guests/export', [GuestController::class, 'export'])->name('guests.export');
 
             Route::get('/rsvp', [RsvpController::class, 'index'])->name('rsvp.index');
+            Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
 
             Route::get('/whatsapp', [WhatsAppController::class, 'index'])->name('whatsapp.index');
             Route::get('/whatsapp/create', [WhatsAppController::class, 'create'])->name('whatsapp.create');

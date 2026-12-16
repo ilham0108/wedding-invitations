@@ -19,8 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => EnsureUserIsActive::class,
         ]);
 
-        // Provider webhooks authenticate with their own signatures instead of CSRF tokens.
-        $middleware->validateCsrfTokens(except: ['webhooks/*']);
+        // Provider webhooks authenticate with their own signatures instead of CSRF tokens. The invitation's analytics
+        // beacon is anonymous and only adds a count (InvitationTrackController).
+        $middleware->validateCsrfTokens(except: ['webhooks/*', 'invitation/*/track']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

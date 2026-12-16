@@ -54,6 +54,8 @@
 .viz-root {
     --viz-series-1: #2a78d6;
     --viz-series-2: #eb6834;
+    /* Slot 3 (devices chart): validated with 1–2 (CVD ΔE 11.6), below 3:1, so its chart always prints its numbers. */
+    --viz-series-3: #00b894;
     --viz-neutral: #c3c2b7;
     --viz-sequential: #2a78d6;
     --viz-grid: #ecebe6;
