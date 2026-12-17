@@ -78,6 +78,33 @@ class LogoService
         return $base.'/images/email-logo.png';
     }
 
+    /**
+     * The logo as a PNG data URI for PDFs (invoices): read from disk, so the PDF never fetches a URL.
+     * The uploaded logo is WebP, which dompdf cannot always decode, so GD re-encodes it.
+     */
+    public function pdfDataUri(): ?string
+    {
+        $path = $this->path();
+
+        if ($path !== null && Storage::disk(MediaService::DISK)->exists($path)) {
+            $image = @imagecreatefromstring((string) Storage::disk(MediaService::DISK)->get($path));
+
+            if ($image !== false) {
+                imagesavealpha($image, true);
+                ob_start();
+                imagepng($image);
+                $png = (string) ob_get_clean();
+                imagedestroy($image);
+
+                return 'data:image/png;base64,'.base64_encode($png);
+            }
+        }
+
+        $bundled = public_path('images/email-logo.png');
+
+        return is_file($bundled) ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($bundled)) : null;
+    }
+
     private function path(): ?string
     {
         $path = (string) $this->settings->get('logo');

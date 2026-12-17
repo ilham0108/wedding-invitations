@@ -39,4 +39,18 @@
             <x-ui.button :href="route('dashboard.subscription.index')" variant="secondary" class="mt-4">{{ __('See plans') }}</x-ui.button>
         @endif
     </x-ui.card>
+
+    <x-ui.card :title="__('Invoice')">
+        <p class="text-sm text-ink-soft">
+            {{ $order->status->value === 'paid'
+                ? __('Your invoice as a PDF, for your records or your accounting.')
+                : __('The invoice shows the amount to pay. Once paid, a new copy marked paid is emailed to you.') }}
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2">
+            <x-ui.button :href="route('dashboard.subscription.orders.invoice', $order)" variant="secondary" icon="fa-solid fa-download">{{ __('Download PDF') }}</x-ui.button>
+            @if ($canEmailInvoice)
+                <x-ui.button type="button" variant="ghost" icon="fa-regular fa-envelope" wire:click="emailInvoice" wire:loading.attr="disabled" wire:target="emailInvoice">{{ __('Send to my email') }}</x-ui.button>
+            @endif
+        </div>
+    </x-ui.card>
 </div>

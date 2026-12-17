@@ -113,6 +113,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
             Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->middleware('throttle:10,1')->name('subscription.checkout');
             Route::get('/subscription/checkout/{price}/method', [SubscriptionController::class, 'chooseMethod'])->name('subscription.method');
             Route::get('/subscription/orders/{order}', [SubscriptionController::class, 'showOrder'])->name('subscription.orders.show');
+            Route::get('/subscription/orders/{order}/invoice', [SubscriptionController::class, 'invoice'])->middleware('throttle:30,1')->name('subscription.orders.invoice');
         });
 
         Route::get('/settings', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -140,6 +141,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
         Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
         Route::get('/payments', [OrderController::class, 'payments'])->name('payments.index');
     });
 });

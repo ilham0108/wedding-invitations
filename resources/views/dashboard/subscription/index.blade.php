@@ -147,13 +147,17 @@
             @else
                 <ul class="divide-y divide-line">
                     @foreach ($orders as $order)
-                        <li>
-                            <a href="{{ route('dashboard.subscription.orders.show', $order) }}" class="flex flex-wrap items-center gap-3 px-5 py-3 hover:bg-paper/60">
+                        <li class="flex items-center hover:bg-paper/60">
+                            <a href="{{ route('dashboard.subscription.orders.show', $order) }}" class="flex min-w-0 flex-1 flex-wrap items-center gap-3 py-3 pl-5 pr-2">
                                 <div class="min-w-0 basis-full sm:basis-0 sm:flex-1">
                                     <p class="font-medium text-ink">{{ $order->plan->name }} <span class="font-normal text-muted">· {{ $order->number }}</span></p>
                                     <p class="text-xs text-muted">{{ $order->created_at->translatedFormat('d M Y, H:i') }} · {{ \App\Support\Money::format($order->amount, $order->currency) }}</p>
                                 </div>
                                 <x-ui.badge :variant="$order->status->badgeVariant()">{{ $order->status->label() }}</x-ui.badge>
+                            </a>
+                            <a href="{{ route('dashboard.subscription.orders.invoice', $order) }}" class="mr-3 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-accent-soft hover:text-ink"
+                                aria-label="{{ __('Download invoice :number', ['number' => $order->number]) }}" title="{{ __('Download invoice') }}">
+                                <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
                             </a>
                         </li>
                     @endforeach

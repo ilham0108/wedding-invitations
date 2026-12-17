@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Livewire\Concerns\Notifies;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Services\Billing\InvoiceService;
 use App\Services\Payment\PaymentService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -64,6 +65,21 @@ class OrderManager extends Component
         $payments->cancel($order, Auth::user());
 
         $this->notify('success', __('Order :number cancelled.', ['number' => $order->number]));
+    }
+
+    public function emailInvoice(string $orderUlid, InvoiceService $invoices): void
+    {
+        Gate::authorize('orders.manage');
+
+        $order = Order::query()->where('ulid', $orderUlid)->with('user:id,email')->firstOrFail();
+
+        if (! $invoices->email($order)) {
+            $this->notify('error', __('The invoice was emailed a few times already. Try again in 10 minutes.'));
+
+            return;
+        }
+
+        $this->notify('success', __('Invoice sent to :email.', ['email' => $order->user->email]));
     }
 
     public function render(): View

@@ -99,6 +99,7 @@ Desember 2026, atas permintaan pemilik ("ceria penuh", berlaku juga untuk panel 
 - Tema: terang saja. Belum ada toggle tema, jadi tidak boleh ada toggle setengah jadi (R-34).
 - Gerak: hanya transisi hover dan kemiringan kartu; mati saat `prefers-reduced-motion`.
 - Email notifikasi (`resources/views/vendor/mail/html/themes/default.css`): palet yang sama, kartu putih bergaris tinta 2px tanpa bayangan (kebanyakan aplikasi email membuangnya), garis putus-putus merah muda, tombol pil mawar. Judul Georgia sebagai pengganti Fraunces, karena font web tidak andal di email.
+- Invoice PDF (`resources/views/invoices/invoice.blade.php`, `InvoiceService`): desain A "Korporat" dari canvas desain. Kepalanya berisi logo dan data penjual di kiri, judul "Invoice" (Fraunces) di kanan, dan garis tinta 2px di bawahnya. Di bawahnya ada strip empat kolom (tanggal, tanggal bayar atau batas bayar, metode, status dengan ikon), tabel rincian (Deskripsi, Periode, Qty, Harga, Jumlah), lalu detail pembayaran di kiri dan ringkasan di kanan dengan kotak total berwarna. Font Figtree dan Fraunces Soft disisipkan dari `resources/fonts/invoice` (TTF statis, lisensi OFL ikut disimpan), di-subset, dan metriknya di-cache di `storage/fonts`. Warna judul, warna kotak total, logo, dan catatan penutup diatur di Pengaturan admin, kartu "Desain invoice". Warna dicek kontrasnya terhadap putih: judul 3:1, kotak total 4,5:1 karena teksnya putih. Tabel dipakai karena dompdf tidak mendukung flex/grid.
 
 ## 3. Undangan publik (template)
 

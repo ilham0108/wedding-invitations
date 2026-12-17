@@ -43,15 +43,27 @@
                         </div>
                         <span class="tabular-nums text-ink">{{ \App\Support\Money::format($order->amount, $order->currency) }}</span>
                         <x-ui.badge :variant="$order->status->badgeVariant()">{{ $order->status->label() }}</x-ui.badge>
-                        @if ($order->status->value === 'pending')
-                            <div class="flex gap-1">
+                        <div class="flex flex-wrap items-center gap-1">
+                            <a href="{{ route('admin.orders.invoice', $order) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-accent-soft hover:text-ink"
+                                aria-label="{{ __('Download invoice :number', ['number' => $order->number]) }}" title="{{ __('Download invoice') }}">
+                                <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
+                            </a>
+                            @if (in_array($order->status->value, ['paid', 'pending'], true))
+                                <button type="button" wire:click="emailInvoice('{{ $order->ulid }}')" wire:loading.attr="disabled" wire:target="emailInvoice('{{ $order->ulid }}')"
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-accent-soft hover:text-ink"
+                                    aria-label="{{ __('Email invoice :number to :email', ['number' => $order->number, 'email' => $order->user->email]) }}" title="{{ __('Email invoice to customer') }}"
+                                    data-confirm-variant="default" data-confirm-button="{{ __('Send') }}" data-confirm="{{ __('Email invoice :number to :email?', ['number' => $order->number, 'email' => $order->user->email]) }}">
+                                    <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                                </button>
+                            @endif
+                            @if ($order->status->value === 'pending')
                                 @if ($order->latestPayment?->gateway === 'manual')
                                     <x-ui.button type="button" size="sm" wire:click="confirmPayment('{{ $order->ulid }}')"
                                         data-confirm-variant="default" data-confirm-button="{{ __('Confirm payment') }}" data-confirm="{{ __('Confirm that :amount was received for :number? The plan will be activated.', ['amount' => \App\Support\Money::format($order->amount), 'number' => $order->number]) }}">{{ __('Confirm payment') }}</x-ui.button>
                                 @endif
                                 <x-ui.button type="button" variant="ghost" size="sm" class="text-red-600" wire:click="cancelOrder('{{ $order->ulid }}')" data-confirm-button="{{ __('Yes, cancel') }}" data-confirm="{{ __('Cancel this order?') }}">{{ __('Cancel') }}</x-ui.button>
-                            </div>
-                        @endif
+                            @endif
+                        </div>
                     </li>
                 @endforeach
             </ul>

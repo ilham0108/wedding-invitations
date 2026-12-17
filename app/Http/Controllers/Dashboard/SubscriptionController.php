@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Plan;
 use App\Models\PlanPrice;
 use App\Models\Voucher;
+use App\Services\Billing\InvoiceService;
 use App\Services\Payment\PaymentService;
 use App\Services\Payment\VoucherService;
 use App\Services\Subscription\SubscriptionLimitService;
@@ -162,5 +163,12 @@ class SubscriptionController extends Controller
         abort_unless($order->user_id === $request->user()->id, 404);
 
         return view('dashboard.subscription.order', ['order' => $order->load('plan:id,name')]);
+    }
+
+    public function invoice(Request $request, Order $order, InvoiceService $invoices): Response
+    {
+        abort_unless($order->user_id === $request->user()->id, 404);
+
+        return $invoices->download($order);
     }
 }

@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Enums\OrderStatus as OrderStatusEnum;
+use App\Livewire\Concerns\Notifies;
 use App\Models\Order;
+use App\Services\Billing\InvoiceService;
 use App\Services\Payment\PaymentService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -16,6 +18,8 @@ use Livewire\Component;
  */
 class OrderStatus extends Component
 {
+    use Notifies;
+
     private const SYNC_EVERY_SECONDS = 5;
 
     #[Locked]
@@ -51,7 +55,20 @@ class OrderStatus extends Component
         $payments->cancel($this->order(), Auth::user());
     }
 
-    public function render(): View
+    public function emailInvoice(InvoiceService $invoices): void
+    {
+        $order = $this->order();
+
+        if (! $invoices->email($order)) {
+            $this->notify('error', __('The invoice was emailed a few times already. Try again in 10 minutes.'));
+
+            return;
+        }
+
+        $this->notify('success', __('Invoice sent to :email.', ['email' => Auth::user()->email]));
+    }
+
+    public function render(InvoiceService $invoices): View
     {
         $order = $this->order()->load('plan:id,name', 'latestPayment', 'subscription:id,ends_at');
 
@@ -61,6 +78,7 @@ class OrderStatus extends Component
             'pending' => $order->status === OrderStatusEnum::Pending,
             'manualInstructions' => $order->latestPayment?->gateway === 'manual' ? config('payment.gateways.manual.instructions') : null,
             'timezone' => Auth::user()->timezone ?? config('app.timezone'),
+            'canEmailInvoice' => $invoices->canEmail($order),
         ]);
     }
 
