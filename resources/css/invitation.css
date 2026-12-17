@@ -11,6 +11,11 @@
         scroll-behavior: smooth;
     }
 
+    /* Lenis (resources/js/smooth-scroll.js) eases the scroll itself; the browser's own easing on top would fight it. */
+    html.lenis {
+        scroll-behavior: auto;
+    }
+
     /*
     | Fluid size on phones. Text, spacing and most boxes in every design are set in rem, while ornaments are
     | sized in percent of the section's width. Templates are drawn at about 390 x 675 px; on a narrower or

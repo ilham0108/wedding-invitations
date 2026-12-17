@@ -71,11 +71,15 @@ function setupScrollDown() {
         if (next && window.invPages) {
             window.invPages.go(next);
         } else if (next) {
+            const top = next.getBoundingClientRect().top + window.scrollY - 58;
+
+            // Through the invitation's smooth scroll (resources/js/smooth-scroll.js), slower when leaving the cover.
             // window.scrollTo, not scrollIntoView(): inside the editor preview iframe the latter also scrolls the editor page.
-            window.scrollTo({
-                top: next.getBoundingClientRect().top + window.scrollY - 58,
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            });
+            if (window.invScrollPageTo) {
+                window.invScrollPageTo(top, { opening: event.currentTarget.closest('[data-section]')?.dataset.section === 'cover' });
+            } else {
+                window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            }
         }
     });
 }

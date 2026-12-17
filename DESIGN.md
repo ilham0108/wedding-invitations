@@ -158,6 +158,8 @@ Aturan bersama semua template:
 - Kontrol ornamen di pratinjau builder (`builder-preview.js`): geser, ubah ukuran, putar lewat pegangan (Shift = kelipatan 15 derajat); klik memunculkan toolbar (putar 15 derajat, cermin, pindah lapisan, duplikat, hapus) dan tombol panah untuk geser presisi. Toolbar 44 px per tombol, ikon Font Awesome dengan label.
 - Rotasi ornamen (`rotate`, -180 sampai 180 derajat, R-19 bukan animasi): satu ilustrasi bisa dipakai di sudut dan sisi berbeda tanpa admin membuat file baru. Berputar di titik tengah gambar, terpisah dari cermin (`flip`), jadi sudutnya terbaca sama di layar.
 
+- Scroll meluncur (`resources/js/smooth-scroll.js`, Lenis): roda mouse dan trackpad menggeser halaman dengan perlambatan halus (lerp 0,09), lompatan dari menu dan panah memakai 1,2 detik, dan tombol buka undangan 1,6 detik. Keduanya dengan easing pelan-cepat-pelan, karena tanpa animasi pembuka tidak ada yang menutupi perpindahan satu layar penuh. Sentuhan di ponsel tetap memakai scroll bawaan ponsel. Tidak aktif di pratinjau editor (iframe), di tata letak geser ke samping, di Mocha Glass, dan saat perangkat meminta gerakan dikurangi. Lenis berhenti selama sampul terkunci. Kotak yang punya scroll sendiri (daftar ucapan, menu) tetap memakai scroll bawaan browser.
+
 ### Botanical Cream
 
 Dial: ENERGY 2 / RHYTHM 2 / MOTION 2

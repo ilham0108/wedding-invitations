@@ -11,6 +11,7 @@ import { setupTitleFit } from './title-fit';
 import { setupCoverLock } from './cover-lock';
 import { pageReady, setupPageLoader } from './page-loader';
 import { setupAnalytics } from './analytics';
+import { scrollPageTo, setupSmoothScroll } from './smooth-scroll';
 
 const pad = (value) => String(Math.max(0, value)).padStart(2, '0');
 
@@ -137,7 +138,8 @@ setupNav();
 
 // Imported designs: data-inv-effect="next" moves to the following section.
 document.addEventListener('click', (event) => {
-    const next = event.target.closest?.('[data-inv-next]')?.closest('section')?.nextElementSibling;
+    const from = event.target.closest?.('[data-inv-next]')?.closest('section');
+    const next = from?.nextElementSibling;
 
     if (! next) {
         return;
@@ -148,7 +150,7 @@ document.addEventListener('click', (event) => {
     if (window.invPages) {
         window.invPages.go(next);
     } else {
-        window.scrollTo({ top: next.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+        scrollPageTo(next.getBoundingClientRect().top + window.scrollY, { opening: from.dataset.section === 'cover' });
     }
 });
 
@@ -259,6 +261,7 @@ setupPreviewWishes();
 setupPhotoFrames();
 setupTitleFit();
 setupCoverLock();
+setupSmoothScroll();
 
 // Background photos that change while scrolling (invitation.partials.scroll-backdrop): show the
 // photo of the last section that reached the middle of the screen; sections without one keep it.
