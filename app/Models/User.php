@@ -157,6 +157,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'suspended_at' => 'datetime',
             'onboarding_seen_at' => 'datetime',
             'editor_tour_seen_at' => 'datetime',
+            'tours_seen' => 'array',
             'last_login_at' => 'datetime',
         ];
     }

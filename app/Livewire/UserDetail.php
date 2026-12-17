@@ -4,11 +4,14 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\Notifies;
 use App\Models\AuditLog;
+use App\Models\Plan;
 use App\Models\User;
 use App\Services\AccountDeletionService;
+use App\Services\Subscription\SubscriptionService;
 use App\Services\UserManagementService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -30,6 +33,11 @@ class UserDetail extends Component
 
     /** The "I understand this is permanent" box in the delete dialog. */
     public bool $confirmPermanent = false;
+
+    /** "Give a plan" form: the plan (ulid) and for how many days. */
+    public string $grantPlan = '';
+
+    public int $grantDays = 30;
 
     public function mount(User $user): void
     {
@@ -56,6 +64,40 @@ class UserDetail extends Component
 
         $users->activate($this->user(), Auth::user());
         $this->notify('success', __('Account activated.'));
+    }
+
+    /**
+     * Give the user a paid plan without payment, replacing the current one (support, partners, refunds by credit).
+     */
+    public function grantSubscription(SubscriptionService $subscriptions): void
+    {
+        Gate::authorize('subscriptions.manage');
+
+        $this->validate([
+            'grantPlan' => ['required', Rule::exists(Plan::class, 'ulid')->where('is_free', false)],
+            'grantDays' => ['required', 'integer', 'between:1,3650'],
+        ]);
+
+        $plan = Plan::query()->where('ulid', $this->grantPlan)->firstOrFail();
+        $subscriptions->grant($this->user(), $plan, $this->grantDays, Auth::user());
+
+        $this->reset('grantPlan');
+        $this->notify('success', __(':plan given for :days days.', ['plan' => $plan->name, 'days' => $this->grantDays]));
+    }
+
+    /**
+     * End the current subscription now; the user is on the free plan from then on.
+     */
+    public function cancelSubscription(SubscriptionService $subscriptions): void
+    {
+        Gate::authorize('subscriptions.manage');
+
+        $current = $this->user()->subscriptions()->current()->with('plan:id,name')->first();
+
+        if ($current !== null) {
+            $subscriptions->cancel($current, Auth::user());
+            $this->notify('success', __('Subscription ended. The user is on the free plan now.'));
+        }
     }
 
     public function delete(UserManagementService $users): void
@@ -86,6 +128,7 @@ class UserDetail extends Component
             'current' => $user->subscriptions->first(fn ($subscription): bool => $subscription->isCurrent()),
             'activity' => AuditLog::query()->where('user_id', $user->getKey())->latest('created_at')->limit(10)->get(['action', 'metadata', 'ip_address', 'created_at']),
             'isSelf' => $user->is(Auth::user()),
+            'grantablePlans' => Gate::allows('subscriptions.manage') ? Plan::query()->where('is_free', false)->ordered()->get(['ulid', 'name', 'is_active']) : collect(),
             // Real counts for the delete dialog; only needed where the delete action is offered.
             'deletion' => $user->is(Auth::user()) || $user->isSuperAdmin() ? null : $accounts->summary($user),
         ]);

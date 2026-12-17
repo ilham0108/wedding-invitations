@@ -151,6 +151,7 @@ class AppServiceProvider extends ServiceProvider
                     'limit' => $limits->limit($user, 'max_invitations'),
                 ] : null,
                 'onboarding' => $user instanceof User ? $this->onboarding($user) : null,
+                'pageTour' => $user instanceof User ? $this->pageTour($user) : null,
             ]);
         });
     }
@@ -171,6 +172,29 @@ class AppServiceProvider extends ServiceProvider
             'app.name' => $settings['site_name'],
             'app.support_email' => $settings['support_email'],
         ]);
+    }
+
+    /**
+     * The tooltip tour of the current page (config/tours.php), with its texts translated; it starts by itself until
+     * the user has closed or finished it once.
+     *
+     * @return array{name: string, autoStart: bool, seenUrl: string, steps: list<array<string, string>>}|null
+     */
+    private function pageTour(User $user): ?array
+    {
+        $route = request()->route()?->getName();
+        $name = collect(config('tours'))->search(fn (array $tour): bool => $tour['route'] === $route);
+
+        if (! is_string($name)) {
+            return null;
+        }
+
+        return [
+            'name' => $name,
+            'autoStart' => ! in_array($name, $user->tours_seen ?? [], true),
+            'seenUrl' => route('dashboard.onboarding.seen', $name),
+            'steps' => array_map(fn (array $step): array => [...$step, 'title' => __($step['title']), 'text' => __($step['text'])], config("tours.{$name}.steps")),
+        ];
     }
 
     /**

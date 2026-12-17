@@ -18,11 +18,42 @@
         @endif
     </section>
 
-    <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        <x-ui.stat-card :label="__('Users')" :value="Number::format($stats['users'])" :href="route('admin.users.index')" />
-        <x-ui.stat-card :label="__('Clients')" :value="Number::format($stats['clients'])" :href="route('admin.users.index', ['role' => \App\Enums\RoleSlug::Client->value])" />
-        <x-ui.stat-card :label="__('New this month')" :value="Number::format($stats['newThisMonth'])" />
+    {{-- Figures (rules.md section 63); the links open the list behind a figure. --}}
+    <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <x-ui.stat-card :label="__('Users')" :value="Number::format($totals['users'])" :href="route('admin.users.index')">
+            {{ __(':clients clients · :new new this month', ['clients' => Number::format($clients), 'new' => Number::format($totals['new_users_this_month'])]) }}
+        </x-ui.stat-card>
+        <x-ui.stat-card :label="__('Active subscriptions')" :value="Number::format($totals['active_subscriptions'])">{{ __('Paid plans running now') }}</x-ui.stat-card>
+        <x-ui.stat-card :label="__('Invitations')" :value="Number::format($totals['invitations'])" />
+        <x-ui.stat-card :label="__('Published invitations')" :value="Number::format($totals['published'])" />
+        <x-ui.stat-card :label="__('Guests')" :value="Number::format($totals['guests'])" />
+        <x-ui.stat-card :label="__('RSVP')" :value="Number::format($totals['rsvps'])" />
+        <x-ui.stat-card :label="__('WhatsApp messages')" :value="Number::format($totals['whatsapp_sent'])">{{ __('Sent by campaigns') }}</x-ui.stat-card>
+        <x-ui.stat-card :label="__('Revenue')" :value="\App\Support\Money::format($totals['revenue'])" :href="route('admin.orders.index', ['status' => \App\Enums\OrderStatus::Paid->value])">
+            {{ __('This month: :amount', ['amount' => \App\Support\Money::format($totals['revenue_this_month'])]) }}
+        </x-ui.stat-card>
     </div>
+
+    {{-- Charts of the last twelve months, one series each (partials.column-chart). --}}
+    @php
+        $monthShort = fn (string $month): string => \Carbon\CarbonImmutable::createFromFormat('!Y-m', $month)->translatedFormat('M y');
+        $monthLong = fn (string $month): string => \Carbon\CarbonImmutable::createFromFormat('!Y-m', $month)->translatedFormat('F Y');
+    @endphp
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <x-ui.card :title="__('New users')">
+            @include('partials.column-chart', ['points' => $monthly['new_users'], 'name' => __('New users'), 'short' => $monthShort, 'long' => $monthLong])
+        </x-ui.card>
+        <x-ui.card :title="__('New invitations')">
+            @include('partials.column-chart', ['points' => $monthly['new_invitations'], 'name' => __('New invitations'), 'short' => $monthShort, 'long' => $monthLong])
+        </x-ui.card>
+        <x-ui.card :title="__('Revenue')">
+            @include('partials.column-chart', ['points' => $monthly['revenue'], 'name' => __('Revenue'), 'short' => $monthShort, 'long' => $monthLong, 'format' => fn (int|float $amount): string => \App\Support\Money::format((int) $amount)])
+        </x-ui.card>
+        <x-ui.card :title="__('Subscriptions')">
+            @include('partials.column-chart', ['points' => $monthly['subscriptions'], 'name' => __('New paid subscriptions'), 'short' => $monthShort, 'long' => $monthLong])
+        </x-ui.card>
+    </div>
+    <p class="mt-2 text-xs text-muted">{{ __('Charts show the last 12 months. Revenue counts paid orders; subscriptions count paid plans that started in the month.') }}</p>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-5">
         <x-ui.card :title="__('Newest users')" class="lg:col-span-3" padding="p-0">

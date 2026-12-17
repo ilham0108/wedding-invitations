@@ -10,7 +10,7 @@
         </x-ui.card>
     @else
         <x-slot:actions>
-            <form method="GET" action="{{ route('dashboard.guests.index') }}" class="flex items-center gap-2">
+            <form method="GET" action="{{ route('dashboard.guests.index') }}" class="flex items-center gap-2" data-tour="invitation-picker">
                 <label for="invitation" class="text-sm text-muted">{{ __('Invitation') }}</label>
                 <select id="invitation" name="invitation" onchange="this.form.submit()" class="rounded-lg border-line text-sm focus:border-sage focus:ring-sage">
                     @foreach ($invitations as $invitation)
@@ -21,7 +21,7 @@
         </x-slot:actions>
 
         <div class="space-y-6">
-            <livewire:guest-import :invitation-ulid="$selected->ulid" :key="'import-'.$selected->ulid" />
+            <div data-tour="guest-import"><livewire:guest-import :invitation-ulid="$selected->ulid" :key="'import-'.$selected->ulid" /></div>
             <livewire:guest-table :invitation-ulid="$selected->ulid" :key="'table-'.$selected->ulid" />
         </div>
     @endif

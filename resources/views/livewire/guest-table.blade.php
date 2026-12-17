@@ -8,7 +8,7 @@
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
         {{-- The pager scrolls back here after a page change; scroll-mt clears the sticky header. --}}
-        <x-ui.card padding="p-0" class="min-w-0 scroll-mt-20" data-pagination-anchor>
+        <x-ui.card padding="p-0" class="min-w-0 scroll-mt-20" data-pagination-anchor data-tour="guest-table">
             {{-- Toolbar. Row 1: search and the two actions; row 2: filters, so "Add Guest" never wraps on its own. --}}
             <div class="space-y-2 border-b border-line p-4">
                 <div class="flex flex-wrap items-center gap-2">
@@ -25,7 +25,7 @@
                             <a href="{{ route('dashboard.guests.export', ['invitation' => $invitation, 'format' => 'xlsx', ...$exportQuery]) }}" class="block px-4 py-2 text-sm text-ink-soft hover:bg-paper">{{ __('Excel (.xlsx)') }}</a>
                             <a href="{{ route('dashboard.guests.export', ['invitation' => $invitation, 'format' => 'csv', ...$exportQuery]) }}" class="block px-4 py-2 text-sm text-ink-soft hover:bg-paper">{{ __('CSV') }}</a>
                         </x-ui.dropdown>
-                        <x-ui.button type="button" size="sm" icon="fa-solid fa-plus" wire:click="create">{{ __('Add Guest') }}</x-ui.button>
+                        <x-ui.button type="button" size="sm" icon="fa-solid fa-plus" wire:click="create" data-tour="add-guest">{{ __('Add Guest') }}</x-ui.button>
                     </div>
                 </div>
 
@@ -153,7 +153,7 @@
         </x-ui.card>
 
         {{-- Groups --}}
-        <x-ui.card :title="__('Groups')">
+        <x-ui.card :title="__('Groups')" data-tour="guest-groups">
             <ul class="space-y-1 text-sm">
                 @forelse ($groups as $groupItem)
                     <li wire:key="group-{{ $groupItem->ulid }}" class="group flex items-center justify-between rounded-lg px-2 py-1.5 hover:bg-paper">

@@ -79,6 +79,37 @@
                 <p class="text-sm text-ink">{{ __('Free plan') }}</p>
             @endif
 
+            {{-- Admin support: give or replace a paid plan without payment, or end the current one (SubscriptionService). --}}
+            @if ($grantablePlans->isNotEmpty())
+                <form wire:submit="grantSubscription" class="mt-4 space-y-2 border-t border-line pt-4">
+                    <p class="text-xs font-medium uppercase tracking-wide text-muted">{{ $current ? __('Replace the plan') : __('Give a plan') }}</p>
+                    <div class="flex flex-wrap gap-2">
+                        <select wire:model="grantPlan" aria-label="{{ __('Plan') }}" class="h-9 min-w-0 flex-1 rounded-lg border-line text-sm focus:border-sage focus:ring-sage">
+                            <option value="">{{ __('Choose a plan') }}</option>
+                            @foreach ($grantablePlans as $plan)
+                                <option value="{{ $plan->ulid }}">{{ $plan->name }}{{ $plan->is_active ? '' : ' ('.__('inactive').')' }}</option>
+                            @endforeach
+                        </select>
+                        <label class="flex items-center gap-1.5 text-sm text-ink-soft">
+                            <input type="number" wire:model="grantDays" min="1" max="3650" aria-label="{{ __('Days') }}" class="h-9 w-20 rounded-lg border-line text-sm focus:border-sage focus:ring-sage">
+                            {{ __('days') }}
+                        </label>
+                    </div>
+                    @error('grantPlan')<p class="text-xs font-medium text-red-600">{{ $message }}</p>@enderror
+                    @error('grantDays')<p class="text-xs font-medium text-red-600">{{ $message }}</p>@enderror
+                    <div class="flex flex-wrap gap-2">
+                        <x-ui.button type="submit" size="sm" variant="secondary" icon="fa-regular fa-gem" wire:loading.attr="disabled" wire:target="grantSubscription"
+                            :data-confirm="$current ? __('Replace the current plan? It ends now and the new one starts today, without payment.') : __('Give this plan without payment?')"
+                            data-confirm-variant="default">{{ $current ? __('Replace plan') : __('Give plan') }}</x-ui.button>
+                        @if ($current)
+                            <x-ui.button type="button" size="sm" variant="ghost" class="text-red-600" wire:click="cancelSubscription"
+                                data-confirm="{{ __('End :plan now? The user moves to the free plan at once; nothing is refunded here.', ['plan' => $current->plan->name]) }}"
+                                data-confirm-button="{{ __('Yes, end it') }}">{{ __('End subscription') }}</x-ui.button>
+                        @endif
+                    </div>
+                </form>
+            @endif
+
             @if ($user->subscriptions->isNotEmpty())
                 <p class="mb-2 mt-5 text-xs font-medium uppercase tracking-wide text-muted">{{ __('History') }}</p>
                 <ul class="space-y-2 text-sm">

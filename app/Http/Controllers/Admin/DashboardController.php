@@ -12,11 +12,12 @@ use App\Models\AuditLog;
 use App\Models\InvitationTemplate;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Analytics\PlatformMetrics;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(PlatformMetrics $metrics): View
     {
         // What the admin may need to act on, each linking to its filtered list. Empty ones are left out.
         $attention = array_filter([
@@ -43,11 +44,10 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'pageTitle' => 'Admin Dashboard',
             'attention' => $attention,
-            'stats' => [
-                'users' => User::query()->count(),
-                'clients' => User::query()->withRole(RoleSlug::Client)->count(),
-                'newThisMonth' => User::query()->where('created_at', '>=', now()->startOfMonth())->count(),
-            ],
+            // Figures and monthly charts for the whole platform (rules.md section 63).
+            'totals' => $metrics->totals(),
+            'clients' => User::query()->withRole(RoleSlug::Client)->count(),
+            'monthly' => $metrics->monthly(),
             'recentUsers' => User::query()
                 ->with('roles:id,name,slug')
                 ->latest()

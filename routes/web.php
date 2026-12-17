@@ -107,7 +107,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
             Route::get('/whatsapp/campaigns/{campaign}', [WhatsAppController::class, 'show'])->name('whatsapp.campaigns.show');
 
             Route::post('/notifications/read', [NotificationController::class, 'markAllRead'])->name('notifications.read');
-            Route::post('/onboarding/{guide}/seen', [OnboardingController::class, 'seen'])->whereIn('guide', ['welcome', 'editor'])->name('onboarding.seen');
+            Route::post('/onboarding/{guide}/seen', [OnboardingController::class, 'seen'])->where('guide', '[a-z-]+')->name('onboarding.seen');
 
             Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
             Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->middleware('throttle:10,1')->name('subscription.checkout');

@@ -44,6 +44,8 @@
     x-on:template-preview-refresh.window="refresh()"
     x-on:builder-section-selected.window="window.previewFrame.scrollTo($refs.frame, $event.detail.anchor)"
     x-on:template-draft-updated.window="$event.detail.patched || refresh()"
+    {{-- The page tour (config/tours.php) shows the phone panel of the part it explains. --}}
+    x-on:page-tour-panel.window="mobilePanel = $event.detail"
     class="flex h-[calc(100svh-4.25rem)] flex-col overflow-clip">
 
     {{-- Toolbar --}}
@@ -74,11 +76,11 @@
             @endif
             {{-- Existing invitations keep their copy of the template until this carries the saved look over (TemplateSync). --}}
             @if ($invitationCount > 0)
-                <x-ui.button type="button" variant="secondary" size="sm" icon="fa-solid fa-arrows-rotate" wire:click="applyToInvitations" wire:loading.attr="disabled" wire:target="applyToInvitations" :disabled="$hasChanges"
+                <x-ui.button type="button" variant="secondary" size="sm" icon="fa-solid fa-arrows-rotate" data-tour="builder-apply" wire:click="applyToInvitations" wire:loading.attr="disabled" wire:target="applyToInvitations" :disabled="$hasChanges"
                     :title="$hasChanges ? __('Save the template first: only saved changes go to client invitations.') : null"
                     :data-confirm="trans_choice('Apply this template\'s look to :count client invitation? Ornaments, fonts, colors, animations and template-only settings are replaced; names, dates, photos, texts and the client\'s own colors stay.|Apply this template\'s look to :count client invitations? Ornaments, fonts, colors, animations and template-only settings are replaced; names, dates, photos, texts and the client\'s own colors stay.', $invitationCount, ['count' => $invitationCount])">{{ trans_choice('Apply to :count client invitation|Apply to :count client invitations', $invitationCount, ['count' => $invitationCount]) }}</x-ui.button>
             @endif
-            <x-ui.button type="button" size="sm" icon="fa-regular fa-floppy-disk" wire:click="save" wire:loading.attr="disabled" wire:target="save" :disabled="! $hasChanges"
+            <x-ui.button type="button" size="sm" icon="fa-regular fa-floppy-disk" data-tour="builder-save" wire:click="save" wire:loading.attr="disabled" wire:target="save" :disabled="! $hasChanges"
                 :data-confirm="$template->isPublished() ? __('This template is published. Save the changes for new invitations?') : null">{{ __('Save template') }}</x-ui.button>
         </div>
     </div>
@@ -86,7 +88,7 @@
     {{-- Each panel is positioned so absolute children (sr-only inputs) stay inside its scroll area; otherwise they stretch the page and the editor scrolls up, leaving a blank strip below. --}}
     <div class="relative grid min-h-0 flex-1 lg:grid-cols-[260px_minmax(0,1fr)_380px]">
         {{-- Left: section structure --}}
-        <aside class="relative min-h-0 overflow-y-auto border-r border-line bg-paper p-3 lg:block"
+        <aside data-tour="builder-sections" class="relative min-h-0 overflow-y-auto border-r border-line bg-paper p-3 lg:block"
             x-bind:class="{ 'max-lg:hidden': mobilePanel !== 'sections' }">
             <div class="mb-2 flex items-center justify-between px-1">
                 <p class="text-xs font-semibold uppercase tracking-wide text-muted">{{ __('Sections') }}</p>
@@ -144,7 +146,7 @@
         </aside>
 
         {{-- Center: live preview of the draft --}}
-        <div x-ref="stage" x-init="new ResizeObserver(() => fitStage()).observe($el)" class="relative flex min-h-0 flex-col items-center gap-3 overflow-auto bg-[#e9e7e1] p-4 lg:p-6"
+        <div data-tour="builder-preview" x-ref="stage" x-init="new ResizeObserver(() => fitStage()).observe($el)" class="relative flex min-h-0 flex-col items-center gap-3 overflow-auto bg-[#e9e7e1] p-4 lg:p-6"
             x-bind:class="{ 'max-lg:hidden': mobilePanel !== 'preview' }">
             <div x-ref="stageBar" class="flex flex-wrap items-center justify-center gap-2">
                 <div class="flex rounded-lg border border-line bg-white p-0.5 text-xs" role="group" aria-label="{{ __('Preview content') }}">
@@ -194,7 +196,7 @@
         </div>
 
         {{-- Right: properties --}}
-        <aside class="min-h-0 overflow-y-auto border-l border-line bg-white lg:relative max-lg:fixed max-lg:inset-x-0 max-lg:bottom-14 max-lg:z-40 max-lg:max-h-[70svh] max-lg:rounded-t-2xl max-lg:shadow-2xl lg:block"
+        <aside data-tour="builder-panel" class="min-h-0 overflow-y-auto border-l border-line bg-white lg:relative max-lg:fixed max-lg:inset-x-0 max-lg:bottom-14 max-lg:z-40 max-lg:max-h-[70svh] max-lg:rounded-t-2xl max-lg:shadow-2xl lg:block"
             x-data="{ open: {}, toggle(id) { this.open[id] = ! this.open[id] } }"
             x-bind:class="{ 'max-lg:hidden': mobilePanel !== 'edit' }">
             <div class="sticky top-0 z-10 flex border-b border-line bg-white" role="tablist">

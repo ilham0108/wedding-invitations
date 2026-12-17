@@ -1,6 +1,6 @@
 <x-layouts.app area="dashboard" :title="__('My Invitations')">
     <x-slot:actions>
-        <x-ui.button :href="route('dashboard.invitations.create')" variant="accent" icon="fa-solid fa-plus">{{ __('Create Invitation') }}</x-ui.button>
+        <x-ui.button :href="route('dashboard.invitations.create')" variant="accent" icon="fa-solid fa-plus" data-tour="create-invitation">{{ __('Create Invitation') }}</x-ui.button>
     </x-slot:actions>
 
     @if ($invitations->isEmpty())
@@ -8,14 +8,14 @@
             <x-ui.empty-state icon="fa-regular fa-envelope-open" :title="__('You haven\'t created an invitation yet.')"
                 :description="__('Choose a template and have your first invitation ready in minutes.')">
                 <x-slot:action>
-                    <x-ui.button :href="route('dashboard.invitations.create')" variant="accent" icon="fa-solid fa-plus">{{ __('Create your first invitation') }}</x-ui.button>
+                    <x-ui.button :href="route('dashboard.invitations.create')" variant="accent" icon="fa-solid fa-plus" data-tour="create-invitation">{{ __('Create your first invitation') }}</x-ui.button>
                 </x-slot:action>
             </x-ui.empty-state>
         </x-ui.card>
     @else
         <div class="space-y-3">
             @foreach ($invitations as $invitation)
-                <x-ui.card padding="p-4 sm:p-5">
+                <x-ui.card padding="p-4 sm:p-5" :data-tour="$loop->first ? 'invitation-card' : null">
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
@@ -33,7 +33,7 @@
                             </p>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2" @if ($loop->first) data-tour="invitation-actions" @endif>
                             <x-ui.button :href="route('dashboard.invitations.edit', $invitation)" size="sm" icon="fa-solid fa-pen">{{ __('Edit') }}</x-ui.button>
                             <x-ui.button :href="route('dashboard.guests.index', ['invitation' => $invitation->ulid])" variant="secondary" size="sm" icon="fa-solid fa-user-group">{{ __('Guests') }}</x-ui.button>
                             <x-ui.button :href="route('dashboard.invitations.preview', $invitation)" variant="secondary" size="sm" icon="fa-regular fa-eye">{{ __('Preview') }}</x-ui.button>

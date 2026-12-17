@@ -106,7 +106,7 @@
                         @endif
                     </x-ui.dropdown>
 
-                    {{-- Help: the guides (client dashboard) and the support email. --}}
+                    {{-- Help: the guides (client dashboard, the current page's tour) and the support email. --}}
                     <x-ui.dropdown width="w-64">
                         <x-slot:trigger>
                             <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full border-2 border-line bg-white text-ink hover:bg-accent-soft" aria-label="{{ __('Help') }}" title="{{ __('Help') }}">
@@ -122,6 +122,11 @@
                                     <i class="fa-solid fa-hand-pointer w-4 text-center text-accent-hover" aria-hidden="true"></i>{{ __('Guide: this editor') }}
                                 </button>
                             @endif
+                        @endif
+                        @if ($pageTour)
+                            <button type="button" x-on:click="open = false; $dispatch('start-page-tour')" class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ink-soft hover:bg-accent-soft">
+                                <i class="fa-solid fa-hand-pointer w-4 text-center text-accent-hover" aria-hidden="true"></i>{{ __('Guide: this page') }}
+                            </button>
                         @endif
                         <a href="mailto:{{ config('app.support_email', config('mail.from.address')) }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-ink-soft hover:bg-accent-soft">
                             <i class="fa-regular fa-envelope w-4 text-center text-accent-hover" aria-hidden="true"></i>{{ __('Contact support') }}
@@ -169,6 +174,11 @@
 
             @if ($area === 'dashboard' && $onboarding)
                 @include('dashboard.partials.onboarding-welcome')
+            @endif
+
+            {{-- The current page's tooltip tour (config/tours.php). --}}
+            @if ($pageTour)
+                @include('partials.tour', ['factory' => 'pageTour', 'startEvent' => 'start-page-tour', 'autoStart' => $pageTour['autoStart'], 'seenUrl' => $pageTour['seenUrl'], 'steps' => $pageTour['steps']])
             @endif
         </div>
     </div>

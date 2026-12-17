@@ -13,7 +13,7 @@
 
         {{-- Current plan and usage --}}
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <x-ui.card :title="__('Current plan')">
+            <x-ui.card data-tour="sub-current" :title="__('Current plan')">
                 <p class="font-display text-3xl text-ink">{{ $currentPlan?->name ?? __('Free') }}</p>
                 @if ($subscription)
                     <p class="mt-1 text-sm text-ink-soft">
@@ -25,7 +25,7 @@
                 @endif
             </x-ui.card>
 
-            <x-ui.card :title="__('Usage')">
+            <x-ui.card data-tour="sub-usage" :title="__('Usage')">
                 <ul class="space-y-4">
                     @foreach ($usage as $meter)
                         <li>
@@ -48,7 +48,7 @@
         </div>
 
         {{-- Plans --}}
-        <section aria-labelledby="plans-heading">
+        <section data-tour="sub-plans" aria-labelledby="plans-heading">
             <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
                 <h2 id="plans-heading" class="font-display text-2xl text-ink">{{ __('Plans') }}</h2>
 
@@ -141,7 +141,7 @@
         </section>
 
         {{-- Orders --}}
-        <x-ui.card :title="__('Order history')" padding="p-0">
+        <x-ui.card data-tour="sub-orders" :title="__('Order history')" padding="p-0">
             @if ($orders->isEmpty())
                 <x-ui.empty-state icon="fa-solid fa-receipt" :title="__('No orders yet.')" />
             @else

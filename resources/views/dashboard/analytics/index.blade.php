@@ -44,7 +44,7 @@
 
         <div class="viz-root space-y-6">
             {{-- Filters: one row above everything they scope (dataviz interaction rules). --}}
-            <nav class="flex flex-wrap items-center gap-2" aria-label="{{ __('Period') }}">
+            <nav class="flex flex-wrap items-center gap-2" aria-label="{{ __('Period') }}" data-tour="analytics-period">
                 {{-- PHP turns the numeric keys into integers: compare as strings. --}}
                 @foreach (['7' => __('Last 7 days'), '30' => __('Last 30 days'), '90' => __('Last 90 days'), 'all' => __('Since the invitation was made')] as $key => $label)
                     @php($key = (string) $key)
@@ -56,7 +56,7 @@
             </nav>
 
             {{-- KPI row (rules.md section 54). --}}
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-tour="analytics-figures">
                 <x-ui.stat-card :label="__('Views')" :value="Number::format($totals['invitation_view'])">
                     {{ trans_choice(':count from personal links|:count from personal links', $totals['guest_open'], ['count' => Number::format($totals['guest_open'])]) }}
                 </x-ui.stat-card>
@@ -71,12 +71,12 @@
                 <x-ui.stat-card :label="__('Gallery views')" :value="Number::format($totals['gallery_view'])" />
             </div>
 
-            <div class="grid gap-6 lg:grid-cols-2">
+            <div class="grid gap-6 lg:grid-cols-2" data-tour="analytics-charts">
                 <x-ui.card :title="__('Views by date')">
-                    @include('dashboard.analytics._columns', ['days' => $summary['views_by_day'], 'name' => __('Views')])
+                    @include('partials.column-chart', ['points' => $summary['views_by_day'], 'name' => __('Views')])
                 </x-ui.card>
                 <x-ui.card :title="__('RSVP by date')">
-                    @include('dashboard.analytics._columns', ['days' => $summary['rsvps_by_day'], 'name' => __('RSVP')])
+                    @include('partials.column-chart', ['points' => $summary['rsvps_by_day'], 'name' => __('RSVP')])
                 </x-ui.card>
             </div>
 

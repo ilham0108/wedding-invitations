@@ -20,7 +20,7 @@
             </form>
         </x-slot:actions>
 
-        <div class="mb-8 flex flex-wrap items-center gap-3 rounded-3xl border-2 border-ink bg-white px-5 py-4 shadow-[4px_4px_0_#3a2a2e]">
+        <div class="mb-8 flex flex-wrap items-center gap-3 rounded-3xl border-2 border-ink bg-white px-5 py-4 shadow-[4px_4px_0_#3a2a2e]" data-tour="wa-connection">
             <span @class(['flex h-10 w-10 items-center justify-center rounded-full', 'bg-emerald-50 text-emerald-600' => $ownConnection, 'bg-paper text-muted' => ! $ownConnection])>
                 <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i>
             </span>
@@ -44,7 +44,7 @@
             </div>
         @endif
 
-        <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" data-tour="wa-usage">
             <x-ui.stat-card :label="__('Platform messages this month')" :value="Number::format($usage['used'])" />
             <x-ui.stat-card :label="__('Monthly limit')" :value="$usage['limit'] === null ? __('Unlimited') : Number::format($usage['limit'])" />
             <x-ui.stat-card :label="__('Remaining')" :value="$usage['remaining'] === null ? __('Unlimited') : Number::format($usage['remaining'])" />
@@ -53,8 +53,8 @@
         <x-ui.card :title="__('Campaigns')" padding="p-0">
             <x-slot:actions>
                 <div class="flex gap-2">
-                    <x-ui.button :href="route('dashboard.whatsapp.templates')" variant="secondary" size="sm" icon="fa-regular fa-message">{{ __('Templates') }}</x-ui.button>
-                    <x-ui.button :href="route('dashboard.whatsapp.create', ['invitation' => $selected->ulid])" size="sm" icon="fa-solid fa-plus">{{ __('New campaign') }}</x-ui.button>
+                    <x-ui.button :href="route('dashboard.whatsapp.templates')" variant="secondary" size="sm" icon="fa-regular fa-message" data-tour="wa-templates">{{ __('Templates') }}</x-ui.button>
+                    <x-ui.button :href="route('dashboard.whatsapp.create', ['invitation' => $selected->ulid])" size="sm" icon="fa-solid fa-plus" data-tour="wa-new-campaign">{{ __('New campaign') }}</x-ui.button>
                 </div>
             </x-slot:actions>
 

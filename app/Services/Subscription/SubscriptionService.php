@@ -64,20 +64,37 @@ class SubscriptionService
     }
 
     /**
-     * Grant a plan without payment (seeding, support gestures). Feature values are frozen like a purchase.
+     * Grant a plan without payment (seeding, support gestures, the admin's user page). It replaces the current
+     * subscription, and feature values are frozen like a purchase. $actor: who did it, for the audit log (the
+     * user themselves when left out).
      */
-    public function grant(User $user, Plan $plan, int $days): Subscription
+    public function grant(User $user, Plan $plan, int $days, ?User $actor = null): Subscription
     {
-        return DB::transaction(function () use ($user, $plan, $days): Subscription {
+        return DB::transaction(function () use ($user, $plan, $days, $actor): Subscription {
             $user->subscriptions()->current()->update(['status' => SubscriptionStatus::Cancelled, 'ends_at' => now()]);
 
             $subscription = $this->start($user, $plan, BillingPeriod::OneTime, CarbonImmutable::now(), CarbonImmutable::now()->addDays($days));
             app(SubscriptionLimitService::class)->forget($user);
 
-            $this->auditLogger->record('subscription.granted', $user, $subscription, ['plan' => $plan->name, 'days' => $days]);
+            $this->auditLogger->record('subscription.granted', $actor ?? $user, $subscription, array_filter([
+                'plan' => $plan->name, 'days' => $days, 'user' => $actor !== null && ! $actor->is($user) ? $user->email : null,
+            ]));
 
             return $subscription;
         });
+    }
+
+    /**
+     * End a subscription now (admin's user page); the user falls back to the free plan. No refund is made here.
+     */
+    public function cancel(Subscription $subscription, User $actor): void
+    {
+        $subscription->update(['status' => SubscriptionStatus::Cancelled, 'ends_at' => now()]);
+        app(SubscriptionLimitService::class)->forget($subscription->user);
+
+        $this->auditLogger->record('subscription.cancelled', $actor, $subscription, [
+            'plan' => $subscription->plan->name, 'user' => $subscription->user->email,
+        ]);
     }
 
     /**
