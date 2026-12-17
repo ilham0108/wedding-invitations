@@ -161,6 +161,8 @@ class InvoiceService
             'logo' => $this->logo->pdfDataUri(),
             'seller' => [
                 'name' => filled($settings['billing_name']) ? $settings['billing_name'] : $settings['site_name'],
+                // Without a business name of its own, the name is the site name the logo already shows.
+                'named' => filled($settings['billing_name']),
                 'address' => (string) $settings['billing_address'],
                 'tax_id' => (string) $settings['billing_tax_id'],
                 'email' => (string) $settings['support_email'],

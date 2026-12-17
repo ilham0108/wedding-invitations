@@ -72,7 +72,10 @@
             <td>
                 @if ($design['show_logo'] && $logo)
                     <img src="{{ $logo }}" alt="{{ $seller['name'] }}" style="width: 168px; height: auto;">
-                    <p style="margin-top: 14px; font-size: 12px; font-weight: 600;">{{ $seller['name'] }}</p>
+                    <div style="height: 14px;"></div>
+                    @if ($seller['named'])
+                        <p style="font-size: 12px; font-weight: 600;">{{ $seller['name'] }}</p>
+                    @endif
                 @else
                     <p class="display" style="font-size: 20px;">{{ $seller['name'] }}</p>
                 @endif

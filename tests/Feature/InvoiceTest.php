@@ -105,6 +105,8 @@ class InvoiceTest extends TestCase
         $html = view('invoices.invoice', [...$data, 'design' => $invoices->design()])->render();
 
         $this->assertSame(config('app.name'), $data['seller']['name']);
+        $this->assertFalse($data['seller']['named']);
+        $this->assertStringNotContainsString('font-weight: 600;">'.config('app.name').'</p>', $html);
         $this->assertSame('Rp 149.000', $data['balance']);
         $this->assertNotNull($data['due_at']);
         $this->assertStringContainsString('Awaiting payment', $html);
