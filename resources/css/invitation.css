@@ -2436,9 +2436,13 @@ body[data-inv-texture]:not([data-inv-texture='none']) .inv-card {
     [data-section='maps'] iframe { height: min(70vw, 24rem); }
 }
 
-/* Without "overflow: clip" (before Chromium 90 and Safari 16) the whole page keeps sideways entrances in. */
+/*
+| Without "overflow: clip" (before Chromium 90 and Safari 16) the page keeps sideways entrances in. The pages too: on <html>
+| alone a phone still widens its view by the part that sticks out.
+*/
 @supports not (overflow: clip) {
-    html { overflow-x: hidden; }
+    html,
+    body[data-inv-scroll='vertical'] [data-inv-pages] { overflow-x: hidden; }
 }
 
 /* Font Awesome 7 draws its icons through :is(), which Chromium before 88 drops: without this every icon is empty there. */
