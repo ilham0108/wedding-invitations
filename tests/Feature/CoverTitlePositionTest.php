@@ -67,7 +67,7 @@ class CoverTitlePositionTest extends TestCase
             $html = $this->get(route('templates.preview', $template))->assertOk()->getContent();
 
             $this->assertStringContainsString('data-inv-title-position="top"', $html, "[{$design}]");
-            $this->assertStringContainsString('--inv-title-offset: -12svh;', $html, "[{$design}]");
+            $this->assertStringContainsString('--inv-title-offset: -12svh; --inv-title-offset-vh: -12vh;', $html, "[{$design}]");
         }
     }
 

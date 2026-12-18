@@ -1766,6 +1766,8 @@
     "style.css: nested rules are not supported (:selector).": "style.css: aturan bersarang belum didukung (:selector).",
     "style.css: a rule uses a value that is not allowed (:value).": "style.css: ada aturan dengan nilai yang tidak diizinkan (:value).",
     "style.css: \":url\" must be a file inside the package.": "style.css: \":url\" harus berupa file di dalam paket.",
+    "style.css: older phone browsers ignore \":feature\". Write a plain value before it, or check that the design works without it.": "style.css: browser HP lama mengabaikan \":feature\". Tulis nilai biasa sebelum baris itu, atau pastikan desain tetap rapi tanpanya.",
+    "Line :line: older phone browsers ignore part of this style. Move it to style.css, where a plain value is added by itself.": "Baris :line: browser HP lama mengabaikan sebagian style ini. Pindahkan ke style.css agar nilai biasanya ditambahkan otomatis.",
     "Import HTML": "Impor HTML",
     "1. Choose the package": "1. Pilih paket",
     "2. Check results": "2. Hasil pemeriksaan",

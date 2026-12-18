@@ -130,6 +130,20 @@ CSS otomatis dibatasi hanya berlaku di desain itu. Selector `body`, `html`, dan 
 - Nilai `expression(`, `behavior:`, `-moz-binding`, dan `javascript:` ditolak.
 - Setiap blok `{` harus ditutup dengan `}`.
 
+## Browser HP lama
+
+Saat diunggah, `style.css` otomatis mendapat nilai cadangan untuk browser HP lama (mulai Chrome 84 dan iOS 14.5). Yang ditangani: `svh`/`dvh`, `cqw`, `color-mix()`, `inset`, `padding-inline` dan sejenisnya, `translate`/`rotate`/`scale`, `overflow: clip`, serta `@media (width <= 500px)`.
+
+Yang tidak bisa digantikan muncul sebagai peringatan di hasil pemeriksaan, dan paket tetap bisa diimpor:
+
+- `:has()` dan `@container`: pastikan desain tetap rapi tanpanya.
+- `oklch()`, `lab()`, dan fungsi warna baru lain: tulis warna biasa pada baris sebelumnya, misalnya `color: #a33; color: oklch(60% 0.1 20);`.
+- Atribut `style` di HTML yang memakai fitur baru: pindahkan ke `style.css`.
+
+`aspect-ratio` tidak diberi peringatan. Di browser sebelum Chrome 88 dan iOS 15 foto mengikuti ukuran aslinya, jadi jangan memakainya sebagai satu-satunya penentu tinggi kotak yang isinya `position: absolute`.
+
+Desain yang diimpor sebelum fitur ini ada perlu diimpor ulang agar mendapat cadangan.
+
 ## Yang ditolak di HTML
 
 - Tag `script`, `style`, `iframe`, `object`, `embed`, `form`, `input`, `button`, `textarea`, `select`, `base`, `svg`, `math`, `template`, `link`, dan `meta`.

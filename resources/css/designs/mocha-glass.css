@@ -1132,9 +1132,9 @@ body[data-inv-preview-bar] .mg-home { min-height: calc(100svh - 40px - 40px); }
     }
 }
 
-/* Older browsers without container queries: the card is about the screen minus its margins. */
+/* Older browsers without container queries: the card is the screen minus 82px of margins. */
 @supports not (container-type: inline-size) {
-    @media (max-width: 340px) {
+    @media (max-width: 378px) {
         .mg-dresscode__grid--many {
             grid-template-columns: repeat(2, minmax(0, 1fr));
             row-gap: 1rem;

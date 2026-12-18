@@ -829,8 +829,8 @@ body[data-inv-scroll='horizontal'] [data-inv-pages] > section > .inv-section-bod
     body[data-inv-scroll='horizontal'] [data-inv-pages] > section > .inv-section-body { align-self: center; }
 }
 
-body[data-inv-scroll='horizontal'] [data-inv-pages] > .inv-section--screen-top > .inv-section-body { align-self: start; }
-body[data-inv-scroll='horizontal'] [data-inv-pages] > .inv-section--screen-bottom > .inv-section-body { align-self: end; }
+body[data-inv-scroll='horizontal'] [data-inv-pages] > .inv-section--screen-top > .inv-section-body { align-self: flex-start; }
+body[data-inv-scroll='horizontal'] [data-inv-pages] > .inv-section--screen-bottom > .inv-section-body { align-self: flex-end; }
 
 body[data-inv-scroll='horizontal'] [data-inv-pages] > section > .inv-ornaments {
     position: relative;
@@ -2387,9 +2387,25 @@ body[data-inv-texture]:not([data-inv-texture='none']) .inv-card {
     /* The free cover photo is centred on its point through its content, which is as large as the photo box. */
     .inv-cover-photo--free > * { transform: translate(-50%, -50%); }
 
+    /* The cover title's nudge: "top" moves the same blocks, and their entrance animations keep "transform". */
+    .mg-cover > .inv-cover-arabic,
+    [data-inv-cover] :is(.inv-cover__content, .bc-cover__text),
+    .mg-cover > :is(.mg-names, .mg-date, .mg-btn-open, .mg-framebox, .mg-guest) {
+        position: relative;
+        top: var(--inv-title-offset, 0);
+    }
+
+    .bc-cover[data-inv-title-position='top'] .bc-cover__text,
+    .mg-cover > .mg-btn-open.inv-cover-button--bottom { top: 0; }
+
     .inv-collage--tape .inv-collage__item::before { transform: translateX(-50%) rotate(3deg); }
     .inv-collage--tape .inv-collage__item:nth-child(even)::before { transform: translateX(-50%) rotate(-4deg); }
     .inv-collage--tape .inv-collage__item:nth-child(3n)::before { transform: translateX(-50%) rotate(1deg); }
+}
+
+/* Without svh (before Chromium 108) the cover title's nudge, written on the cover itself, counts in plain vh. */
+@supports not (height: 1svh) {
+    [data-inv-cover] { --inv-title-offset: var(--inv-title-offset-vh) !important; }
 }
 
 /* Without container queries (before Chromium 105) the couple's names follow the screen width instead of their column. */
@@ -2415,9 +2431,19 @@ body[data-inv-texture]:not([data-inv-texture='none']) .inv-card {
     .inv-photo.inv-photo--circle:not(.inv-photo--framed)::before { padding-top: 100%; }
     .inv-cover-photo :is(.inv-photo--oval, .inv-photo--arch):not(.inv-photo--framed)::before { padding-top: 133.33%; }
     [data-section='video'] .aspect-video::before { padding-top: 56.25%; }
+
+    /* A frame has no content to take its height from and cannot hold a ::before. */
+    [data-section='maps'] iframe { height: min(70vw, 24rem); }
 }
 
 /* Without "overflow: clip" (before Chromium 90 and Safari 16) the whole page keeps sideways entrances in. */
 @supports not (overflow: clip) {
     html { overflow-x: hidden; }
+}
+
+/* Font Awesome 7 draws its icons through :is(), which Chromium before 88 drops: without this every icon is empty there. */
+@supports not selector(:is(a)) {
+    .fa-solid::before,
+    .fa-regular::before,
+    .fa-brands::before { content: var(--fa); }
 }

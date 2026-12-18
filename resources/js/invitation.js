@@ -206,7 +206,8 @@ function setupPreviewWishes() {
         const button = form.querySelector('button[type="submit"]');
 
         const showErrors = (messages) => {
-            errors.replaceChildren(...messages.map((text) => Object.assign(document.createElement('li'), { textContent: text })));
+            errors.textContent = '';
+            errors.append(...messages.map((text) => Object.assign(document.createElement('li'), { textContent: text })));
             errors.classList.toggle('hidden', messages.length === 0);
         };
 

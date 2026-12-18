@@ -95,6 +95,20 @@ class HtmlDesignImportTest extends TestCase
         $this->assertStringContainsString('@media (min-width: 600px){.inv-design-html-test .hero{', $css);
     }
 
+    public function test_older_phone_browsers_get_plain_values_and_the_rest_is_reported(): void
+    {
+        $result = $this->inspect(['style.css' => '.hero { min-height: 100svh; background: url("assets/bg.png"); } .card:has(p) { color: red; }']);
+
+        $this->assertSame([], $result['errors']);
+        $this->assertStringContainsString('.inv-design-html-test .hero{min-height: 100vh;background: url("/storage/designs/html-test/assets/bg.png");}', $result['css']);
+        $this->assertStringContainsString('@supports (height: 1svh){.inv-design-html-test .hero{min-height: 100svh;}}', $result['css']);
+        $this->assertStringContainsString(':has()', implode(' ', $result['warnings']));
+
+        $html = str_replace('<h2 ', '<h2 style="min-height: 90dvh" ', self::HTML);
+        $this->assertStringContainsString('style.css', implode(' ', $this->inspect(['index.html' => $html])['warnings']));
+        $this->assertStringNotContainsString('style.css', implode(' ', $this->inspect()['warnings']));
+    }
+
     /**
      * @return array<string, array{0: string, 1: string}>
      */

@@ -64,12 +64,13 @@ final class CoverTitle
     }
 
     /**
-     * Inline style declaration for the nudge, or an empty string.
+     * Inline style declarations for the nudge, or an empty string. The "-vh" twin is for browsers without svh
+     * (invitation.css "Older browsers").
      */
     public static function style(mixed $offset): string
     {
         $offset = self::offset($offset);
 
-        return $offset === null ? '' : "--inv-title-offset: {$offset};";
+        return $offset === null ? '' : "--inv-title-offset: {$offset}; --inv-title-offset-vh: ".str_replace('svh', 'vh', $offset).';';
     }
 }

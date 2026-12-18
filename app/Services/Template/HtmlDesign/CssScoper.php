@@ -5,6 +5,7 @@ namespace App\Services\Template\HtmlDesign;
 /**
  * Checks an uploaded design's stylesheet and limits every rule to that design's pages (.inv-design-{key}).
  * External files are refused; url() may only point at files of the package, which are rewritten to where they are stored.
+ * Older phone browsers get plain values beside the newer ones (OlderBrowserCss).
  */
 final class CssScoper
 {
@@ -18,19 +19,31 @@ final class CssScoper
     /** @var array<string, true> */
     public array $usedAssets = [];
 
+    private OlderBrowserCss $olderBrowsers;
+
+    /** Inside an @supports block only browsers with the feature read along. */
+    private bool $isGuarded = false;
+
     /**
      * @param  array<int, string>  $assets  Package paths ("assets/photo.jpg").
      */
     public function __construct(private string $scope, private array $assets, private string $assetBase) {}
 
     /**
-     * @return array{css: string, errors: array<int, string>}
+     * @return array{css: string, errors: array<int, string>, warnings: array<int, string>}
      */
     public function process(string $css): array
     {
         $css = preg_replace('#/\*.*?\*/#s', '', $css) ?? '';
 
-        return ['css' => $this->block($css), 'errors' => array_values(array_unique($this->errors))];
+        $this->olderBrowsers = new OlderBrowserCss($css);
+        $scoped = $this->block($css);
+
+        return [
+            'css' => $scoped,
+            'errors' => array_values(array_unique($this->errors)),
+            'warnings' => array_map(fn (string $feature): string => __('style.css: older phone browsers ignore ":feature". Write a plain value before it, or check that the design works without it.', ['feature' => mb_strimwidth($feature, 0, 60, '...')]), array_keys($this->olderBrowsers->ignored)),
+        ];
     }
 
     private function block(string $css): string
@@ -98,11 +111,13 @@ final class CssScoper
         $name = strtolower((string) strtok($prelude, " \t\r\n("));
 
         if (in_array($name, self::GROUPING, true)) {
-            return $prelude.'{'.$this->block($body).'}';
+            return $this->grouping($name, $prelude, $body);
         }
 
         if (in_array($name, self::KEPT, true)) {
-            return $prelude.'{'.$this->declarations($body).'}';
+            $body = $this->declarations($body);
+
+            return $name === '@font-face' || $this->isGuarded ? $prelude.'{'.$body.'}' : $this->olderBrowsers->keyframes($prelude, $body);
         }
 
         if (str_starts_with($name, '@')) {
@@ -117,7 +132,29 @@ final class CssScoper
             return '';
         }
 
-        return $this->selectors($prelude).'{'.$this->declarations($body).'}';
+        $selectors = $this->selectors($prelude);
+        $body = $this->declarations($body);
+
+        return $this->isGuarded ? $selectors.'{'.$body.'}' : $this->olderBrowsers->rule($selectors, $body);
+    }
+
+    private function grouping(string $name, string $prelude, string $body): string
+    {
+        $wasGuarded = $this->isGuarded;
+        $this->isGuarded = $wasGuarded || ($name === '@supports' && preg_match('/^@supports\s+not\b/i', $prelude) !== 1);
+
+        if (! $this->isGuarded) {
+            if ($name === '@media') {
+                $prelude = $this->olderBrowsers->media($prelude);
+            } elseif ($name === '@container') {
+                $this->olderBrowsers->ignored['@container'] = true;
+            }
+        }
+
+        $css = $prelude.'{'.$this->block($body).'}';
+        $this->isGuarded = $wasGuarded;
+
+        return $css;
     }
 
     private function selectors(string $selectors): string

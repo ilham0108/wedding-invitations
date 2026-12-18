@@ -375,3 +375,20 @@
     from { transform: translateX(-100%); }
     to { transform: translateX(300%); }
 }
+
+/*
+| Without "aspect-ratio" (before Chromium 88 and iOS 15) a box with only positioned content has no height. The template
+| cards and the phone on the landing page get theirs from a padded ::before; photos just keep their own proportions.
+*/
+@supports not (aspect-ratio: 1) {
+    .aspect-\[9\/14\]::before,
+    .aspect-\[9\/18\.5\]::before { content: ''; display: block; padding-top: 155.56%; }
+    .aspect-\[9\/18\.5\]::before { padding-top: 205.56%; }
+}
+
+/* Font Awesome 7 draws its icons through :is(), which Chromium before 88 drops: without this every icon is empty there. */
+@supports not selector(:is(a)) {
+    .fa-solid::before,
+    .fa-regular::before,
+    .fa-brands::before { content: var(--fa); }
+}

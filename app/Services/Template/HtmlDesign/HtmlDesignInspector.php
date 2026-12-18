@@ -87,6 +87,7 @@ class HtmlDesignInspector
         $scoper = new CssScoper('.inv-design-'.$key, $this->assets, $this->assetBase);
         $css = $scoper->process($files['style.css']);
         array_push($this->errors, ...$css['errors']);
+        array_push($this->warnings, ...$css['warnings']);
         $this->usedAssets += $scoper->usedAssets;
 
         foreach (array_diff($this->assets, array_keys($this->usedAssets)) as $unused) {
@@ -438,6 +439,10 @@ class HtmlDesignInspector
                 $this->errors[] = __('Line :line: this style value is not allowed. Move it to style.css.', ['line' => $element->getLineNo()]);
 
                 continue;
+            }
+
+            if ($name === 'style' && OlderBrowserCss::isNewer($value)) {
+                $this->warnings[] = __('Line :line: older phone browsers ignore part of this style. Move it to style.css, where a plain value is added by itself.', ['line' => $element->getLineNo()]);
             }
 
             if ($name === 'class') {

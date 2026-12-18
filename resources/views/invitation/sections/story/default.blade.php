@@ -4,7 +4,7 @@
 
     {{-- The left padding keeps the icons, which hang outside the list, on the page margin. --}}
     <div class="mx-auto mt-12 max-w-xl pl-3.5">
-        <ol class="relative space-y-10 border-l pl-8" style="border-color: color-mix(in srgb, var(--inv-text) 15%, transparent);">
+        <ol class="relative space-y-10 border-l pl-8" style="border-color: rgba(var(--inv-text-rgb), 0.15);">
             @foreach ($config['entries'] as $entry)
                 <li class="relative" @animate('entries', $loop->index)>
                     @if ($entry['icon_class'])
