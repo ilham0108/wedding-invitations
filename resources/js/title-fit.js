@@ -64,4 +64,6 @@ export function setupTitleFit(root = document) {
     new Set(lines.map((line) => (line.classList.contains('inv-curve') ? line.parentElement : line))).forEach((box) => observer.observe(box));
     fitAll();
     document.fonts?.ready.then(fitAll);
+    // A font that only starts loading after "ready" (a slow phone, a face first used later) widens the line again.
+    document.fonts?.addEventListener?.('loadingdone', fitAll);
 }

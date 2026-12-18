@@ -7,6 +7,8 @@
     @class([
         $sectionClass ?? '',
         'inv-has-ornaments' => ! empty($section['ornaments']),
+        // The classic cover without a photo draws a gradient (.inv-cover--gradient), which the section takes over when it has ornaments.
+        'inv-cover-host--gradient' => $section['type'] === 'cover' && ($classic ?? true) && blank($section['config']['background_image'] ?? null),
         'inv-section--screen inv-section--'.($section['height'] ?? 'auto') => ($section['height'] ?? 'auto') !== 'auto',
         'inv-heading-size--'.($section['heading_size'] ?? 'default') => ($section['heading_size'] ?? 'default') !== 'default',
         'inv-heading-align--'.($section['heading_align'] ?? 'default') => ($section['heading_align'] ?? 'default') !== 'default',

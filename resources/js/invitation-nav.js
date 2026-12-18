@@ -4,7 +4,7 @@
 // page when guests swipe sideways). window.scrollTo, not scrollIntoView(): inside the editor preview iframe the
 // latter also scrolls the editor page.
 
-import { scrollPageTo } from './smooth-scroll';
+import { scrollToSection } from './smooth-scroll';
 
 const ACTIVE_LINE = 0.4;
 const COVER_LEFT = 0.35;
@@ -100,9 +100,7 @@ export function setupNav() {
             return;
         }
 
-        const margin = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
-
-        scrollPageTo(target.getBoundingClientRect().top + window.scrollY - margin);
+        scrollToSection(target);
     }));
 
     update();

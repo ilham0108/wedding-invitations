@@ -11,7 +11,7 @@
     @if (filled($event['start_time'] ?? null))
         <p class="mt-1 text-sm inv-muted">
             {{ $event['start_time'] }}@if (filled($event['end_label'] ?? null)) – {{ $event['end_label'] }}@endif
-            ({{ $invitation->timezone }})
+            {{ \App\Support\EventTime::zone($invitation->timezone) }}
         </p>
     @endif
     @if (filled($event['venue'] ?? null))

@@ -398,6 +398,9 @@ body[data-inv-scroll='vertical'] [data-inv-pages]:has([data-inv-anim='fade-left'
     overflow-x: clip;
 }
 
+/* The same, marked by invitation.js, for older browsers without :has(). */
+body[data-inv-scroll='vertical'] [data-inv-pages].inv-clip-sides { overflow-x: clip; }
+
 @media (prefers-reduced-motion: reduce) {
     .inv-js [data-inv-anim]:not(.is-in) { opacity: 1; transform: none; }
 }
@@ -1065,7 +1068,7 @@ body [data-inv-heading-color] :is(
     padding-inline: 1.5rem;
 }
 
-.inv-cover:has(> .inv-cover-bar) { padding-bottom: 12rem; }
+.inv-cover.inv-cover--with-bar { padding-bottom: 12rem; }
 
 /*
 | Cover safe area (cover fields safe_top / safe_bottom / safe_side, App\Support\CoverSafeArea): edges the
@@ -1078,7 +1081,7 @@ body [data-inv-heading-color] :is(
     padding-bottom: max(4rem, calc(var(--inv-cover-safe-bottom, 0) * 1svh));
     padding-inline: max(1.5rem, calc(var(--inv-cover-safe-side, 0) * 1%));
 }
-.inv-cover[data-inv-safe-area]:has(> .inv-cover-bar) {
+.inv-cover.inv-cover--with-bar[data-inv-safe-area] {
     padding-bottom: max(12rem, calc(var(--inv-cover-safe-bottom, 0) * 1svh + 10rem));
 }
 .inv-cover[data-inv-safe-area] > .inv-cover-bar {
@@ -1496,7 +1499,7 @@ body [data-inv-heading-color] :is(
 | visible over it in the flowing layout too (the card layout below drops the gradient for the card's own background).
 */
 .inv-cover--gradient,
-[data-inv-layout='flow'] section[data-section='cover'].inv-has-ornaments:has(.inv-cover--gradient) {
+[data-inv-layout='flow'] section[data-section='cover'].inv-has-ornaments.inv-cover-host--gradient {
     background: radial-gradient(ellipse at top, var(--inv-surface), var(--inv-bg) 70%);
 }
 
@@ -1990,8 +1993,8 @@ button.inv-collage__item:focus-visible { outline: 2px solid var(--inv-secondary)
 | page the room goes under the text only (--inv-page-margin): the page's background and ornaments still reach the
 | bottom edge and the menu floats over them. Mocha Glass and Botanical Cream set their own bottom margin.
 */
-body:has([data-inv-nav]):not([data-inv-scroll='horizontal']) .inv-page [data-inv-pages] { padding-bottom: 72px; }
-body[data-inv-scroll='horizontal']:has([data-inv-nav]) [data-inv-pages] > section.inv-section { --inv-page-margin: min(var(--inv-spacing), 2.5rem) 0 calc(min(var(--inv-spacing), 1.5rem) + 72px); }
+body[data-inv-has-nav]:not([data-inv-scroll='horizontal']) .inv-page [data-inv-pages] { padding-bottom: 72px; }
+body[data-inv-scroll='horizontal'][data-inv-has-nav] [data-inv-pages] > section.inv-section { --inv-page-margin: min(var(--inv-spacing), 2.5rem) 0 calc(min(var(--inv-spacing), 1.5rem) + 72px); }
 
 @media (prefers-reduced-motion: reduce) {
     .inv-nav,
@@ -2272,7 +2275,7 @@ body[data-inv-scroll='horizontal']:has([data-inv-nav]) [data-inv-pages] > sectio
     top: 50%;
     width: 2.3rem;
     height: 2.3rem;
-    translate: -50% -52%;
+    transform: translate(-50%, -52%);
     overflow: visible;
     fill: none;
     stroke: var(--inv-calendar-accent);
@@ -2280,7 +2283,7 @@ body[data-inv-scroll='horizontal']:has([data-inv-nav]) [data-inv-pages] > sectio
     pointer-events: none;
 }
 
-.inv-calendar__mark--heart { height: 2.1rem; translate: -50% -44%; }
+.inv-calendar__mark--heart { height: 2.1rem; transform: translate(-50%, -44%); }
 
 /*
 | Decoration "crayon" (body data-inv-crayon, filters #inv-crayon / #inv-crayon-soft in layouts.invitation): lines
@@ -2361,4 +2364,30 @@ body[data-inv-texture]:not([data-inv-texture='none']) .inv-card {
 .inv-made-with:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
+}
+
+/*
+| Older browsers: many Android phones ship their own browser on Chromium 9x-10x, which has no "translate", "rotate"
+| or "scale" property. Where those place something, the same placing as one "transform". Viewport units and
+| color-mix() get their fallbacks at build time (postcss-legacy-fallbacks.js). Tilted prints and photos stay
+| straight there: their "transform" is the entrance animation's.
+*/
+@supports not (translate: 0) {
+    .inv-ornament { transform: var(--inv-ornament-place); }
+    .inv-ornament--flip { transform: var(--inv-ornament-place) scale(-1, 1); }
+    .inv-ornament--flip-y { transform: var(--inv-ornament-place) scale(1, -1); }
+    .inv-ornament--flip.inv-ornament--flip-y { transform: var(--inv-ornament-place) scale(-1, -1); }
+
+    /* The free cover photo is centred on its point through its content, which is as large as the photo box. */
+    .inv-cover-photo--free > * { transform: translate(-50%, -50%); }
+
+    .inv-collage--tape .inv-collage__item::before { transform: translateX(-50%) rotate(3deg); }
+    .inv-collage--tape .inv-collage__item:nth-child(even)::before { transform: translateX(-50%) rotate(-4deg); }
+    .inv-collage--tape .inv-collage__item:nth-child(3n)::before { transform: translateX(-50%) rotate(1deg); }
+}
+
+/* Without container queries (before Chromium 105) the couple's names follow the screen width instead of their column. */
+@supports not (container-type: inline-size) {
+    .inv-person-beside h3.inv-heading { font-size: min(1.875rem, 7.5vw); }
+    .inv-person-columns h3.inv-heading { font-size: min(1.875rem, 5.9vw); }
 }

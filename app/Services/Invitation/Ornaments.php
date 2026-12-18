@@ -73,10 +73,13 @@ class Ornaments
         $rotate = ($ornament['rotate'] ?? 0) != 0 ? "rotate: {$ornament['rotate']}deg; " : '';
         // On the outer box, so the entrance (which fades the inner box from 0 to 1) ends at this opacity.
         $opacity = ($ornament['opacity'] ?? 100) < 100 ? 'opacity: '.round($ornament['opacity'] / 100, 2).'; ' : '';
+        // The same placing as one "transform", for browsers without "translate" and "rotate" (invitation.css "Older browsers").
+        $place = "translate(-{$anchorX}%, -{$anchorY}%)".(($ornament['rotate'] ?? 0) != 0 ? " rotate({$ornament['rotate']}deg)" : '');
 
         return "left: {$ornament['x']}%; top: {$ornament['y']}%; width: {$ornament['width']}%; translate: -{$anchorX}% -{$anchorY}%; {$rotate}{$opacity}"
             ."--inv-ornament-origin: {$originX}% {$originY}%; --inv-ornament-from: ".$this->enterFrom($ornament['enter'], $flipX, $flipY).'; '
-            ."--inv-ornament-duration: {$ornament['duration']}s; --inv-ornament-delay: {$ornament['delay']}s; --inv-ornament-phase: ".($phase * -1.3).'s;';
+            ."--inv-ornament-duration: {$ornament['duration']}s; --inv-ornament-delay: {$ornament['delay']}s; --inv-ornament-phase: ".($phase * -1.3).'s; '
+            ."--inv-ornament-place: {$place};";
     }
 
     /**

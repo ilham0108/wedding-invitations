@@ -21,6 +21,7 @@ export function setupSmoothScroll() {
     // Also used by the cover button (invitation.sections.cover._button) and design packs (botanical-cream.js).
     window.invScrollPageTo = scrollPageTo;
     window.invScrollToSection = scrollToSection;
+    window.invLayoutTop = layoutTop;
 
     const body = document.body;
 
@@ -62,7 +63,8 @@ export function scrollPageTo(top, { opening = false } = {}) {
             lenis.start();
         }
 
-        lenis.scrollTo(top, { duration: opening ? OPEN_DURATION : JUMP_DURATION, easing: easeInOutCubic });
+        // lock: a wheel or trackpad turn that opened the cover keeps sending events; they must not stop the move halfway.
+        lenis.scrollTo(top, { duration: opening ? OPEN_DURATION : JUMP_DURATION, easing: easeInOutCubic, lock: opening, force: true });
 
         return;
     }
@@ -71,10 +73,24 @@ export function scrollPageTo(top, { opening = false } = {}) {
 }
 
 /**
+ * Where an element sits in the page, from the layout: getBoundingClientRect() would include the entrance animation's
+ * transform (sections start 24 px lower until shown), and the page would stop that far past the section's top.
+ */
+export function layoutTop(element) {
+    let top = 0;
+
+    for (let node = element; node; node = node.offsetParent) {
+        top += node.offsetTop;
+    }
+
+    return top;
+}
+
+/**
  * Scroll to a section, minding its scroll-margin-top as scrollIntoView() does.
  */
 export function scrollToSection(section, options = {}) {
     const margin = parseFloat(window.getComputedStyle(section).scrollMarginTop) || 0;
 
-    scrollPageTo(section.getBoundingClientRect().top + window.scrollY - margin, options);
+    scrollPageTo(layoutTop(section) - margin, options);
 }

@@ -236,6 +236,15 @@ Dial: ENERGY 3 / RHYTHM 2 / MOTION 3
 - Ornamen bergerak (R-19, alasan: menyamai template asli, yang semua ornamennya bergerak dan masuk dengan efek): bunga sudut masuk dari atas/bawah bergiliran lalu bergoyang di sudutnya; lentera turun masuk lalu berayun dari rantainya; cahaya di badan lentera berdenyut (gerak "Berdenyut"); sapuan kilau emas lewat di belakang isi setiap kartu (gerak "Kilau menyapu"). Dengan pengurangan gerak semua berhenti dan kilau disembunyikan, karena sapuan yang diam hanya jadi garis terang.
 - Yang tidak dibawa dari template asli: kelopak WebGL (diganti canvas ringan), panel "Studio Template", ucapan di localStorage (ucapan kini tersimpan di server), file .ics (diganti "Simpan ke kalender").
 
+### Browser bawaan HP (Chromium lama)
+
+Banyak HP Android membuka tautan WhatsApp di browser bawaan pabrik yang memakai Chromium 9x–10x. Di sana deklarasi dengan `svh`/`dvh`, `color-mix()`, `cqw`, properti `translate`/`rotate`/`scale`, dan aturan `:has()` dibuang seluruhnya. Akibatnya ukuran huruf dasar jadi 16px, ornamen dan foto bebas bergeser dari titik jangkarnya, dan hati kalender lepas dari tanggalnya.
+
+- `postcss-legacy-fallbacks.js` (dipasang di `postcss.config.js`) memberi setiap deklarasi `svh`/`color-mix()` nilai polos (`vh`, warna terdekat). Nilai aslinya dipindah ke blok `@supports` tepat setelah aturannya, karena minifier menggabungkan dua deklarasi yang berisi `var()`.
+- `invitation.css` bagian "Older browsers": penempatan yang sama lewat `transform` (ornamen membaca `--inv-ornament-place` dari `Ornaments::style`). Foto kolase dan polaroid tetap tegak di browser lama karena `transform`-nya dipakai animasi masuk.
+- Aturan yang menentukan tata letak tidak memakai `:has()`. Gantinya: kelas `inv-cover--with-bar`, `inv-cover-host--gradient`, dan `inv-clip-sides`, atribut body `data-inv-has-nav`, serta `data-inv-overlay` pada pemegang latar foto.
+- Jam acara memakai `App\Support\EventTime`: "09.00 WIB", bukan "(Asia/Jakarta)".
+
 ---
 
 ## Teks dan bahasa

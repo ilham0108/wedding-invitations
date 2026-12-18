@@ -101,9 +101,9 @@
     transition: opacity 1s ease;
 }
 
-.bc-main__bg:has([data-overlay='medium'])::after { opacity: 0.55; }
-.bc-main__bg:has([data-overlay='light'])::after { opacity: 0.3; }
-.bc-main__bg:has([data-overlay='none'])::after { opacity: 0; }
+.bc-main__bg[data-inv-overlay='medium']::after { opacity: 0.55; }
+.bc-main__bg[data-inv-overlay='light']::after { opacity: 0.3; }
+.bc-main__bg[data-inv-overlay='none']::after { opacity: 0; }
 
 .bc-main {
     position: relative;

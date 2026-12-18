@@ -11,7 +11,7 @@ import { setupTitleFit } from './title-fit';
 import { setupCoverLock } from './cover-lock';
 import { pageReady, setupPageLoader } from './page-loader';
 import { setupAnalytics } from './analytics';
-import { scrollPageTo, setupSmoothScroll } from './smooth-scroll';
+import { scrollToSection, setupSmoothScroll } from './smooth-scroll';
 
 const pad = (value) => String(Math.max(0, value)).padStart(2, '0');
 
@@ -150,7 +150,7 @@ document.addEventListener('click', (event) => {
     if (window.invPages) {
         window.invPages.go(next);
     } else {
-        scrollPageTo(next.getBoundingClientRect().top + window.scrollY, { opening: from.dataset.section === 'cover' });
+        scrollToSection(next, { opening: from.dataset.section === 'cover' });
     }
 });
 
@@ -166,6 +166,10 @@ function setupElementAnimations() {
 
     const elements = [...document.querySelectorAll('[data-inv-anim]')];
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (elements.some((element) => /left|right/.test(element.dataset.invAnim))) {
+        document.querySelector('[data-inv-pages]')?.classList.add('inv-clip-sides');
+    }
 
     if (reduced || ! ('IntersectionObserver' in window)) {
         elements.forEach((element) => element.classList.add('is-in'));
@@ -304,11 +308,14 @@ function setupScrollBackdrop() {
             }
         }
 
-        // The overlay over the photo follows the section that brought it (designs style [data-overlay]).
+        // The overlay over the photo follows the section that brought it (designs style [data-overlay]). The holder
+        // gets it too, for designs that darken the holder (older browsers have no :has() to look inside it).
         if (overlay) {
             root.dataset.overlay = overlay;
+            root.parentElement.dataset.invOverlay = overlay;
         } else {
             delete root.dataset.overlay;
+            delete root.parentElement.dataset.invOverlay;
         }
 
         if (photo === active) {

@@ -16,6 +16,7 @@ use App\Support\CoverButton;
 use App\Support\CssUrl;
 use App\Support\CurvedText;
 use App\Support\EventCalendar;
+use App\Support\EventTime;
 use App\Support\PhotoSide;
 use App\Support\SafeUrl;
 use App\Support\VideoEmbed;
@@ -661,8 +662,8 @@ class InvitationRenderer
             return null;
         }
 
-        $format = fn (string $time): string => app()->getLocale() === 'id' ? str_replace(':', '.', $time) : $time;
-        $zone = ['Asia/Jakarta' => 'WIB', 'Asia/Pontianak' => 'WIB', 'Asia/Makassar' => 'WITA', 'Asia/Jayapura' => 'WIT'][$timezone] ?? $timezone;
+        $format = EventTime::clock(...);
+        $zone = EventTime::zone($timezone);
 
         if ($untilFinished) {
             return $format($start).' '.$zone.' – '.__('Until finished');

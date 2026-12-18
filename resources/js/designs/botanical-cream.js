@@ -71,7 +71,8 @@ function setupScrollDown() {
         if (next && window.invPages) {
             window.invPages.go(next);
         } else if (next) {
-            const top = next.getBoundingClientRect().top + window.scrollY - 58;
+            // The layout position: the section may still be shifted by its entrance animation.
+            const top = (window.invLayoutTop ? window.invLayoutTop(next) : next.getBoundingClientRect().top + window.scrollY) - 58;
 
             // Through the invitation's smooth scroll (resources/js/smooth-scroll.js), slower when leaving the cover.
             // window.scrollTo, not scrollIntoView(): inside the editor preview iframe the latter also scrolls the editor page.

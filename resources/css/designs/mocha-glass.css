@@ -169,9 +169,9 @@
 }
 
 /* Section field "background_overlay" of the section whose photo is on screen (set by invitation.js). */
-.mg-main__bg:has([data-overlay='medium'])::after { opacity: 0.7; }
-.mg-main__bg:has([data-overlay='light'])::after { opacity: 0.4; }
-.mg-main__bg:has([data-overlay='none'])::after { opacity: 0; }
+.mg-main__bg[data-inv-overlay='medium']::after { opacity: 0.7; }
+.mg-main__bg[data-inv-overlay='light']::after { opacity: 0.4; }
+.mg-main__bg[data-inv-overlay='none']::after { opacity: 0; }
 
 .mg-content {
     position: relative;
@@ -1121,6 +1121,16 @@ body:has(.inv-preview-bar) .mg-home { min-height: calc(100svh - 40px - 40px); }
     .mg-dresscode__grid--many {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         row-gap: 1rem;
+    }
+}
+
+/* Older browsers without container queries: the card is about the screen minus its margins. */
+@supports not (container-type: inline-size) {
+    @media (max-width: 340px) {
+        .mg-dresscode__grid--many {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            row-gap: 1rem;
+        }
     }
 }
 

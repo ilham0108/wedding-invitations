@@ -85,6 +85,8 @@
     data-inv-particles="{{ $static ? 'none' : ($invitation->decoration['particles'] ?? 'none') }}"
     data-inv-crayon="{{ $invitation->decoration['crayon'] ?? 'none' }}"
     @unless ($coverLock) data-inv-cover-lock="off" @endunless
+    {{-- The floating menu (invitation.partials.nav) is on the page: room is kept for it under the last section. --}}
+    @if ($invitation->nav !== []) data-inv-has-nav @endif
     @if ($track && ! $static) data-inv-track="{{ $track['url'] }}" @if ($track['guest']) data-inv-track-guest @endif @endif
     @php($ornamentImages = array_filter([
         '--inv-heading-ornament' => $invitation->decoration['heading_ornament_url'] ?? null,
