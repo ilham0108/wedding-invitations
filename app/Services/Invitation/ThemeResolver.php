@@ -4,6 +4,7 @@ namespace App\Services\Invitation;
 
 use App\Services\FontRegistry;
 use App\Support\Contrast;
+use App\Support\HexColor;
 use Illuminate\Validation\Rule;
 
 /**
@@ -124,6 +125,12 @@ class ThemeResolver
             '--inv-heading-weight' => $theme['heading_weight'] !== 'default' ? $theme['heading_weight'] : null,
             '--inv-body-weight' => $theme['body_weight'] !== 'default' ? $theme['body_weight'] : null,
         ];
+
+        foreach ($variables as $name => $value) {
+            if (is_string($value) && str_starts_with($value, '#')) {
+                $variables["{$name}-rgb"] = HexColor::channels($value);
+            }
+        }
 
         return collect(array_filter($variables, fn (?string $value): bool => $value !== null))->map(fn (string $value, string $name): string => "{$name}: {$value};")->implode(' ');
     }

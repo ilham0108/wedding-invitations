@@ -21,6 +21,7 @@
     --mg-glass-border: color-mix(in srgb, var(--inv-text) 22%, transparent);
     --mg-line: color-mix(in srgb, var(--inv-text) 85%, transparent);
     --mg-ink: var(--inv-bg);
+    --mg-ink-rgb: var(--inv-bg-rgb);
 
     background: color-mix(in srgb, var(--inv-bg) 70%, #000);
     overflow-x: hidden;
@@ -65,7 +66,10 @@
 
 .mg-hero {
     position: fixed;
-    inset: 0 var(--mg-panel) 0 0;
+    top: 0;
+    right: var(--mg-panel);
+    bottom: 0;
+    left: 0;
     overflow: hidden;
 }
 
@@ -530,7 +534,7 @@ body[data-inv-scroll='horizontal'] .mg-section--cover { --inv-page-margin: 40px 
 }
 
 /* The 40px "Template preview" bar above the page pushes the first screen down. */
-body:has(.inv-preview-bar) .mg-home { min-height: calc(100svh - 40px - 40px); }
+body[data-inv-preview-bar] .mg-home { min-height: calc(100svh - 40px - 40px); }
 
 .mg-countdown {
     display: flex;
@@ -906,6 +910,10 @@ body:has(.inv-preview-bar) .mg-home { min-height: calc(100svh - 40px - 40px); }
     overflow: hidden;
     border-radius: 12px;
     background: #000;
+}
+
+@supports not (aspect-ratio: 1) {
+    .mg-video::before { content: ''; display: block; padding-top: 56.25%; }
 }
 
 .mg-video iframe {

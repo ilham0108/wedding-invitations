@@ -175,7 +175,8 @@
 
 /* Images do not stretch between insets like boxes do, so the size is spelled out. */
 .inv-photo--framed .inv-photo__image {
-    inset: var(--inv-photo-inset, 12%);
+    top: var(--inv-photo-inset, 12%);
+    left: var(--inv-photo-inset, 12%);
     width: calc(100% - 2 * var(--inv-photo-inset, 12%));
     height: calc(100% - 2 * var(--inv-photo-inset, 12%));
 }
@@ -708,8 +709,8 @@ section[data-inv-safe-area] > .inv-section-body {
 | cards, sections and the classic cover are made 40px shorter there, so what sits at their bottom edge (a garden, a
 | house, the open button) stays on the first screen instead of being pushed below it. Guests never see the bar.
 */
-body:has(.inv-preview-bar) { --inv-screen-height: calc(100svh - 40px); }
-body:has(.inv-preview-bar) .inv-cover.min-h-svh { min-height: var(--inv-screen-height); }
+body[data-inv-preview-bar] { --inv-screen-height: calc(100svh - 40px); }
+body[data-inv-preview-bar] .inv-cover.min-h-svh { min-height: var(--inv-screen-height); }
 
 /*
 | Font sizes: the theme's base (body data-inv-heading-scale / data-inv-text-scale, Theme tab) times the
@@ -790,7 +791,7 @@ body[data-inv-scroll='horizontal'] [data-inv-pages] {
 }
 
 body[data-inv-scroll='horizontal'] [data-inv-pages]::-webkit-scrollbar { display: none; }
-body[data-inv-scroll='horizontal']:has(.inv-preview-bar) [data-inv-pages] { height: calc(100svh - 40px); }
+body[data-inv-scroll='horizontal'][data-inv-preview-bar] [data-inv-pages] { height: calc(100svh - 40px); }
 
 body[data-inv-scroll='horizontal'] [data-inv-pages] > section {
     flex: 0 0 100%;
@@ -821,6 +822,11 @@ body[data-inv-scroll='horizontal'] [data-inv-pages] > section > .inv-section-bod
     width: auto;
     margin: var(--inv-page-margin, 0);
     align-self: safe center;
+}
+
+/* Before Chromium 115: plain "center" does the same, since the grid row grows with a long page. Without it the page sticks to the top. */
+@supports not (align-self: safe center) {
+    body[data-inv-scroll='horizontal'] [data-inv-pages] > section > .inv-section-body { align-self: center; }
 }
 
 body[data-inv-scroll='horizontal'] [data-inv-pages] > .inv-section--screen-top > .inv-section-body { align-self: start; }
@@ -2390,4 +2396,28 @@ body[data-inv-texture]:not([data-inv-texture='none']) .inv-card {
 @supports not (container-type: inline-size) {
     .inv-person-beside h3.inv-heading { font-size: min(1.875rem, 7.5vw); }
     .inv-person-columns h3.inv-heading { font-size: min(1.875rem, 5.9vw); }
+}
+
+/*
+| Without "aspect-ratio" (before Chromium 88 and Safari 15) a box whose content is positioned on top of it has no
+| height at all. A padded ::before, measured against the box's own width, holds it open.
+*/
+@supports not (aspect-ratio: 1) {
+    .inv-date-ribbon::before,
+    .inv-photo:not(.inv-photo--framed):not(.inv-photo--none)::before,
+    [data-section='video'] .aspect-video::before {
+        content: '';
+        display: block;
+        padding-top: 125%;
+    }
+
+    .inv-date-ribbon::before { padding-top: 28%; }
+    .inv-photo.inv-photo--circle:not(.inv-photo--framed)::before { padding-top: 100%; }
+    .inv-cover-photo :is(.inv-photo--oval, .inv-photo--arch):not(.inv-photo--framed)::before { padding-top: 133.33%; }
+    [data-section='video'] .aspect-video::before { padding-top: 56.25%; }
+}
+
+/* Without "overflow: clip" (before Chromium 90 and Safari 16) the whole page keeps sideways entrances in. */
+@supports not (overflow: clip) {
+    html { overflow-x: hidden; }
 }

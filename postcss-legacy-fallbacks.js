@@ -48,6 +48,10 @@ function hexChannels(color) {
     return [0, 2, 4].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
 }
 
+// Colors that also come as channels in a "-rgb" twin: App\Services\Invitation\ThemeResolver and SectionColors write the
+// --inv ones, each design its own.
+const CHANNEL_VARIABLE = /^var\((--(?:inv-(?:primary|on-primary|secondary|accent-text|bg|surface|text|section-text)|mg-ink|bc-section-bg))\)$/;
+
 // "var(--inv-text) 10%" -> ['var(--inv-text)', 10]; the share is null when not written.
 function colorAndShare(part) {
     const match = /^(.*?)\s+(\d*\.?\d+)%$/.exec(part);
@@ -58,6 +62,15 @@ function colorAndShare(part) {
 // The nearest color an old browser can show: the exact mix when both colors are written out, a see-through
 // color when one side is transparent and the other is written out, otherwise whichever color has the larger share.
 function plainMix(first, second) {
+    // "var(--inv-bg) var(--inv-tint), transparent": the share itself is a variable, only usable as the alpha.
+    const variableShare = /^(var\([^)]+\))\s+(var\([^)]+\))$/.exec(first);
+
+    if (variableShare && second.toLowerCase() === 'transparent') {
+        const name = CHANNEL_VARIABLE.exec(variableShare[1])?.[1];
+
+        return name ? `rgba(var(${name}-rgb), ${variableShare[2]})` : variableShare[1];
+    }
+
     let [colorA, shareA] = colorAndShare(first);
     let [colorB, shareB] = colorAndShare(second);
     shareA ??= shareB === null ? 50 : 100 - shareB;
@@ -74,6 +87,12 @@ function plainMix(first, second) {
 
         if (channels) {
             return `rgba(${channels.join(', ')}, ${+(share * alpha).toFixed(3)})`;
+        }
+
+        const name = CHANNEL_VARIABLE.exec(color)?.[1];
+
+        if (name) {
+            return `rgba(var(${name}-rgb), ${+(share * alpha).toFixed(3)})`;
         }
 
         return share * alpha >= 0.5 ? color : 'transparent';

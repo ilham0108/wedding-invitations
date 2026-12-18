@@ -26,7 +26,10 @@
 
 .bc-hero {
     position: fixed;
-    inset: 0 var(--bc-panel) 0 0;
+    top: 0;
+    right: var(--bc-panel);
+    bottom: 0;
+    left: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -114,6 +117,7 @@
 .bc-section {
     /* What the section looks like underneath, for photos that fade into it (closing). */
     --bc-section-bg: var(--inv-bg);
+    --bc-section-bg-rgb: var(--inv-bg-rgb);
     position: relative;
     padding: 56px 24px;
     text-align: center;
@@ -125,11 +129,13 @@
 
 .bc-bg-muted {
     --bc-section-bg: color-mix(in srgb, var(--inv-surface) 75%, var(--inv-bg));
+    --bc-section-bg-rgb: var(--inv-surface-rgb);
     background: color-mix(in srgb, var(--inv-surface) 75%, transparent);
 }
 
 .bc-bg-primary {
     --bc-section-bg: var(--inv-primary);
+    --bc-section-bg-rgb: var(--inv-primary-rgb);
     background: var(--inv-primary);
     color: var(--inv-on-primary);
     --bc-muted: color-mix(in srgb, var(--inv-on-primary) 80%, transparent);
@@ -365,7 +371,7 @@
 }
 
 /* The template preview bar sits above the page. */
-body:has(.inv-preview-bar) .bc-topbar { top: 40px; }
+body[data-inv-preview-bar] .bc-topbar { top: 40px; }
 
 /* A soft pill keeps the monogram readable on dark cover photos. */
 .bc-topbar__brand {

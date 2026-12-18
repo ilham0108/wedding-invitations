@@ -3,6 +3,7 @@
 namespace App\Services\Invitation;
 
 use App\Support\Contrast;
+use App\Support\HexColor;
 
 /**
  * A section's own colors (template builder, Section panel): "heading" for its titles and names, "text" for its
@@ -69,6 +70,7 @@ class SectionColors
             '--inv-section-text' => $colors['text'] ?? null,
             '--inv-social-icon' => $colors['social_icon'] ?? null,
             '--inv-social-bg' => $colors['social_bg'] ?? null,
+            '--inv-section-text-rgb' => isset($colors['text']) ? HexColor::channels($colors['text']) : null,
         ])->filter()->map(fn (string $value, string $name): string => "{$name}: {$value};")->implode(' ');
     }
 

@@ -240,9 +240,11 @@ Dial: ENERGY 3 / RHYTHM 2 / MOTION 3
 
 Banyak HP Android membuka tautan WhatsApp di browser bawaan pabrik yang memakai Chromium 9x–10x. Di sana deklarasi dengan `svh`/`dvh`, `color-mix()`, `cqw`, properti `translate`/`rotate`/`scale`, dan aturan `:has()` dibuang seluruhnya. Akibatnya ukuran huruf dasar jadi 16px, ornamen dan foto bebas bergeser dari titik jangkarnya, dan hati kalender lepas dari tanggalnya.
 
-- `postcss-legacy-fallbacks.js` (dipasang di `postcss.config.js`) memberi setiap deklarasi `svh`/`color-mix()` nilai polos (`vh`, warna terdekat). Nilai aslinya dipindah ke blok `@supports` tepat setelah aturannya, karena minifier menggabungkan dua deklarasi yang berisi `var()`.
+- `postcss-legacy-fallbacks.js` (dipasang di `postcss.config.js`) memberi setiap deklarasi `svh`/`color-mix()` nilai polos (`vh`, warna terdekat). Campuran dengan `transparent` tetap akurat lewat `rgba()` dari kembaran `-rgb` warna tema (`ThemeResolver`, `SectionColors`); variabel warna baru yang dibuat transparan perlu kembaran itu dan didaftarkan di `CHANNEL_VARIABLE`. Nilai aslinya dipindah ke blok `@supports` tepat setelah aturannya, karena minifier menggabungkan dua deklarasi yang berisi `var()`.
 - `invitation.css` bagian "Older browsers": penempatan yang sama lewat `transform` (ornamen membaca `--inv-ornament-place` dari `Ornaments::style`). Foto kolase dan polaroid tetap tegak di browser lama karena `transform`-nya dipakai animasi masuk.
-- Aturan yang menentukan tata letak tidak memakai `:has()`. Gantinya: kelas `inv-cover--with-bar`, `inv-cover-host--gradient`, dan `inv-clip-sides`, atribut body `data-inv-has-nav`, serta `data-inv-overlay` pada pemegang latar foto.
+- `build.target` di `vite.config.js` (Chrome 84, Safari 14) wajib tetap ada. Tanpa itu build menulis `@media (width<=500px)`, yang dibuang browser sebelum Chrome 104 beserta semua aturan ponsel di dalamnya, termasuk ukuran huruf dasar.
+- Kotak yang tingginya hanya dari `aspect-ratio` (pita tanggal, foto mempelai, video) punya penyangga `::before` untuk Chromium sebelum 88 dan Safari 14.
+- Aturan yang menentukan tata letak tidak memakai `:has()`. Gantinya: kelas `inv-cover--with-bar`, `inv-cover-host--gradient`, dan `inv-clip-sides`, atribut body `data-inv-has-nav` dan `data-inv-preview-bar`, serta `data-inv-overlay` pada pemegang latar foto.
 - Jam acara memakai `App\Support\EventTime`: "09.00 WIB", bukan "(Asia/Jakarta)".
 
 ---

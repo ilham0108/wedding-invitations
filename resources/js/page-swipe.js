@@ -20,7 +20,7 @@ export function setupPageSwipe() {
     const sections = [...pages.querySelectorAll(':scope > section')];
 
     // The "Made with" line sits after the sections; on its own it would become a page.
-    const lastPage = sections.at(-1);
+    const lastPage = sections[sections.length - 1];
     document.querySelectorAll('[data-inv-branding]').forEach((line) => (lastPage?.querySelector(':scope > .inv-section-body') ?? lastPage)?.append(line));
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

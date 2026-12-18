@@ -141,7 +141,21 @@ function wrapLines(ctx, text, maxWidth, maxLines) {
 
 function roundedRect(ctx, x, y, width, height, radius) {
     ctx.beginPath();
-    ctx.roundRect(x, y, width, height, radius);
+
+    if (ctx.roundRect) {
+        ctx.roundRect(x, y, width, height, radius);
+
+        return;
+    }
+
+    // Before Chromium 99 and Safari 16.
+    const corner = Math.min(radius, width / 2, height / 2);
+    ctx.moveTo(x + corner, y);
+    ctx.arcTo(x + width, y, x + width, y + height, corner);
+    ctx.arcTo(x + width, y + height, x, y + height, corner);
+    ctx.arcTo(x, y + height, x, y, corner);
+    ctx.arcTo(x, y, x + width, y, corner);
+    ctx.closePath();
 }
 
 /**

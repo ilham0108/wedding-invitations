@@ -73,4 +73,13 @@ class ThemeResolverTest extends TestCase
 
         $this->assertStringContainsString('--inv-on-primary: #1a1a1a;', $resolver->cssVariables($resolver->resolve(['primary_color' => '#f5f5f5'])));
     }
+
+    public function test_colors_also_come_as_channels_for_browsers_without_color_mix(): void
+    {
+        $resolver = app(ThemeResolver::class);
+        $css = $resolver->cssVariables($resolver->resolve(['primary_color' => '#6b0e1b']));
+
+        $this->assertStringContainsString('--inv-primary-rgb: 107, 14, 27;', $css);
+        $this->assertStringContainsString('--inv-on-primary-rgb: 255, 255, 255;', $css);
+    }
 }
