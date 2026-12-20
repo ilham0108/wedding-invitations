@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\GuestInvitationStatus;
 use App\Enums\InvitationStatus;
+use App\Livewire\GuestTable;
 use App\Livewire\WhatsAppManualSend;
 use App\Models\Guest;
 use App\Models\Invitation;
@@ -105,6 +106,27 @@ class WhatsAppManualSendTest extends TestCase
         $this->assertStringNotContainsString('https://wa.me/', $page->html());
         $page->call('sent', $this->budi->ulid);
         $this->assertSame(GuestInvitationStatus::NotSent, $this->budi->fresh()->invitation_status);
+    }
+
+    public function test_the_guest_list_sends_and_resends_to_one_guest(): void
+    {
+        $this->siti->update(['invitation_status' => GuestInvitationStatus::Opened]);
+        $table = Livewire::actingAs($this->invitation->user)->test(GuestTable::class, ['invitationUlid' => $this->invitation->ulid])
+            ->assertSeeHtml('href="https://wa.me/6281234567890?text=')
+            ->assertSee(__('Send via WhatsApp to :name', ['name' => 'Budi']))
+            ->assertSee(__('Send again via WhatsApp to :name', ['name' => 'Siti']));
+
+        $table->call('sent', $this->budi->ulid)->assertSee(__('Marked as sent: :name', ['name' => 'Budi']));
+        $this->assertSame(GuestInvitationStatus::Sent, $this->budi->fresh()->invitation_status);
+        $table->call('undoSent')->assertDontSee(__('Marked as sent: :name', ['name' => 'Budi']));
+        $this->assertSame(GuestInvitationStatus::NotSent, $this->budi->fresh()->invitation_status);
+
+        // Sending again keeps the status, so there is nothing to undo.
+        $table->call('sent', $this->siti->ulid)->assertSet('lastSent', null);
+        $this->assertSame(GuestInvitationStatus::Opened, $this->siti->fresh()->invitation_status);
+
+        $this->invitation->forceFill(['status' => InvitationStatus::Draft])->save();
+        Livewire::test(GuestTable::class, ['invitationUlid' => $this->invitation->ulid])->assertDontSeeHtml('https://wa.me/');
     }
 
     public function test_only_the_owner_reaches_it(): void

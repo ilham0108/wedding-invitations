@@ -2274,5 +2274,7 @@
     "Text for every guest": "Teks untuk setiap tamu",
     "This message has no invitation link. Add \"Invitation link\" so guests can open it.": "Pesan ini belum berisi tautan undangan. Tambahkan \"Link undangan\" agar tamu bisa membukanya.",
     "From WhatsApp on your phone, without a provider. The message is filled in for each guest and the photo stays sharp.": "Dari WhatsApp di HP Anda, tanpa penyedia. Pesan sudah terisi untuk tiap tamu dan fotonya tetap tajam.",
-    "Start sending": "Mulai kirim"
+    "Start sending": "Mulai kirim",
+    "Send via WhatsApp to :name": "Kirim via WhatsApp ke :name",
+    "Send again via WhatsApp to :name": "Kirim ulang via WhatsApp ke :name"
 }

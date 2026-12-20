@@ -10,9 +10,11 @@ use App\Models\Guest;
 use App\Models\Invitation;
 use App\Services\Guest\GuestService;
 use App\Services\Subscription\SubscriptionLimitService;
+use App\Services\WhatsApp\ManualSendService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -57,6 +59,10 @@ class GuestTable extends Component
     public array $form = [];
 
     public string $newGroupName = '';
+
+    /** Guest just marked as sent by the WhatsApp button, for "undo". */
+    #[Locked]
+    public ?string $lastSent = null;
 
     public function mount(string $invitationUlid): void
     {
@@ -165,6 +171,22 @@ class GuestTable extends Component
         $this->redirectRoute('dashboard.whatsapp.create', ['invitation' => $invitation->ulid]);
     }
 
+    /**
+     * Called as a guest's WhatsApp button opens the app. Sending again to a guest who has the invitation changes nothing.
+     */
+    public function sent(string $guestUlid, ManualSendService $sending): void
+    {
+        $this->lastSent = $this->invitation()->isPublished() && $sending->markSent($this->guest($guestUlid)) ? $guestUlid : null;
+    }
+
+    public function undoSent(ManualSendService $sending): void
+    {
+        if ($this->lastSent !== null) {
+            $sending->markNotSent($this->guest($this->lastSent));
+            $this->lastSent = null;
+        }
+    }
+
     public function addGroup(GuestService $guests): void
     {
         $this->validate(['newGroupName' => ['required', 'string', 'max:60']]);
@@ -188,7 +210,7 @@ class GuestTable extends Component
         $this->resetPage();
     }
 
-    public function render(GuestService $guests): View
+    public function render(GuestService $guests, ManualSendService $sending): View
     {
         $invitation = $this->invitation();
         $filters = ['search' => $this->search, 'group' => $this->group, 'rsvp' => $this->rsvp, 'status' => $this->status];
@@ -201,6 +223,9 @@ class GuestTable extends Component
             'invitation' => $invitation,
             'guests' => $page,
             'links' => $page->getCollection()->mapWithKeys(fn (Guest $guest): array => [$guest->ulid => $guests->personalUrl($guest, $invitation)]),
+            // Opens WhatsApp with the guest's message; a draft has no link guests can open yet.
+            'whatsappLinks' => $invitation->isPublished() ? $sending->links($invitation, $page->getCollection()) : [],
+            'lastGuest' => $this->lastSent ? $invitation->guests()->where('ulid', $this->lastSent)->value('name') : null,
             'groups' => $invitation->guestGroups()->withCount('guests')->get(['id', 'ulid', 'name']),
             'stats' => $this->stats($invitation),
             'rsvpStatuses' => RsvpStatus::cases(),

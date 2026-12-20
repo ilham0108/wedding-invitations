@@ -73,6 +73,13 @@
                 </div>
             @endif
 
+            @if ($lastGuest)
+                <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-1 text-sm" role="status">
+                    <p class="min-w-0 truncate text-ink-soft">{{ __('Marked as sent: :name', ['name' => $lastGuest]) }}</p>
+                    <button type="button" wire:click="undoSent" class="min-h-11 shrink-0 rounded px-2 font-semibold text-accent-hover underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">{{ __('Not sent, undo') }}</button>
+                </div>
+            @endif
+
             @if ($guests->isEmpty())
                 @if ($stats['guests'] === 0)
                     <x-ui.empty-state icon="fa-solid fa-user-plus" :title="__('Start building your guest list.')" :description="__('Add guests one by one or import a spreadsheet.')">
@@ -120,10 +127,22 @@
                                         </label>
                                     </td>
                                     <td class="px-3 py-2">
-                                        <p class="font-medium text-ink">{{ $guest->name }}</p>
-                                        @if ($guest->phone || $guest->email)
-                                            <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ $guest->phone ? '+'.$guest->phone : '' }}{{ $guest->phone && $guest->email ? ' · ' : '' }}{{ $guest->email }}</p>
-                                        @endif
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <p class="font-medium text-ink">{{ $guest->name }}</p>
+                                                @if ($guest->phone || $guest->email)
+                                                    <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ $guest->phone ? '+'.$guest->phone : '' }}{{ $guest->phone && $guest->email ? ' · ' : '' }}{{ $guest->email }}</p>
+                                                @endif
+                                            </div>
+                                            {{-- Beside the name, so a phone shows it without scrolling the table. --}}
+                                            @isset($whatsappLinks[$guest->ulid])
+                                                @php($whatsappLabel = $guest->invitation_status === \App\Enums\GuestInvitationStatus::NotSent ? __('Send via WhatsApp to :name', ['name' => $guest->name]) : __('Send again via WhatsApp to :name', ['name' => $guest->name]))
+                                                <a href="{{ $whatsappLinks[$guest->ulid] }}" target="_blank" rel="noopener" x-on:click="$wire.sent('{{ $guest->ulid }}')"
+                                                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-lg text-emerald-700 hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage sm:size-9" title="{{ $whatsappLabel }}" aria-label="{{ $whatsappLabel }}">
+                                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                                </a>
+                                            @endisset
+                                        </div>
                                     </td>
                                     <td class="px-3 py-2 tabular-nums">{{ $guest->number_of_guests }}</td>
                                     <td class="whitespace-nowrap px-3 py-2"><x-ui.badge :variant="$guest->rsvp_status->badgeVariant()">{{ __($guest->rsvp_status->label()) }}</x-ui.badge></td>

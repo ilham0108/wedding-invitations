@@ -60,9 +60,28 @@ class ManualSendService
         return $this->renderer->render($this->message($invitation), $guest, $invitation, $this->renderer->eventContext($invitation));
     }
 
-    public function markSent(Guest $guest): void
+    /**
+     * WhatsApp links of several guests, e.g. one page of the guest list.
+     *
+     * @param  iterable<Guest>  $guests
+     * @return array<string, string> keyed by guest ULID
+     */
+    public function links(Invitation $invitation, iterable $guests): array
     {
-        $this->move($guest, GuestInvitationStatus::NotSent, GuestInvitationStatus::Sent);
+        $message = $this->message($invitation);
+        $event = $this->renderer->eventContext($invitation);
+
+        return collect($guests)
+            ->mapWithKeys(fn (Guest $guest): array => [$guest->ulid => $this->link($guest, $this->renderer->render($message, $guest, $invitation, $event))])
+            ->all();
+    }
+
+    /**
+     * @return bool Whether the status changed: sending again leaves it as it was.
+     */
+    public function markSent(Guest $guest): bool
+    {
+        return $this->move($guest, GuestInvitationStatus::NotSent, GuestInvitationStatus::Sent);
     }
 
     public function markNotSent(Guest $guest): void
@@ -73,10 +92,8 @@ class ManualSendService
     /**
      * An invitation the guest has opened keeps that status.
      */
-    private function move(Guest $guest, GuestInvitationStatus $from, GuestInvitationStatus $to): void
+    private function move(Guest $guest, GuestInvitationStatus $from, GuestInvitationStatus $to): bool
     {
-        if ($guest->invitation_status === $from) {
-            $guest->update(['invitation_status' => $to]);
-        }
+        return $guest->invitation_status === $from && $guest->update(['invitation_status' => $to]);
     }
 }
