@@ -40,6 +40,52 @@
                     </div>
                     <figcaption class="mx-1 mt-1 font-hand text-lg leading-tight text-[#3f4d33]">{{ __('this is how it looks in WhatsApp') }}</figcaption>
                 </figure>
+
+                {{-- The picture of the link (ShareImage): automatic, the couple side by side, a section's photo or an own upload. --}}
+                @php($tile = 'block overflow-hidden rounded-lg border-2 border-line transition peer-checked:border-accent peer-checked:ring-2 peer-checked:ring-accent/30 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent group-hover:border-ink/40')
+                <fieldset class="space-y-2">
+                    <legend class="text-sm font-medium text-ink">{{ __('Photo when the link is shared') }}</legend>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="group cursor-pointer">
+                            <input type="radio" name="share_image" value="" wire:model.live="shareImage" class="peer sr-only">
+                            <span class="{{ $tile }}"><span class="flex h-16 items-center justify-center bg-paper text-lg text-ink-soft"><i class="fa-regular fa-images" aria-hidden="true"></i></span></span>
+                            <span class="mt-1 block truncate text-xs text-ink-soft peer-checked:font-semibold peer-checked:text-ink">{{ __('Automatic') }}</span>
+                        </label>
+                        @if ($sharePreview['pair'])
+                            <label class="group cursor-pointer">
+                                <input type="radio" name="share_image" value="{{ \App\Services\Invitation\ShareImage::COUPLE }}" wire:model.live="shareImage" class="peer sr-only">
+                                <span class="{{ $tile }}"><span class="flex h-16 gap-0.5 bg-white">
+                                    @foreach ($sharePreview['pair'] as $photo)
+                                        <img src="{{ $photo['url'] }}" alt="" loading="lazy" class="h-full w-1/2 min-w-0 object-cover" style="object-position: {{ \App\Support\PhotoStyle::focus($photo['focus']) ?? '50% 20%' }}">
+                                    @endforeach
+                                </span></span>
+                                <span class="mt-1 block truncate text-xs text-ink-soft peer-checked:font-semibold peer-checked:text-ink">{{ __('Side by side') }}</span>
+                            </label>
+                        @endif
+                        @foreach ($sharePreview['photos'] as $photo)
+                            <label class="group cursor-pointer" wire:key="share-photo-{{ md5($photo['url']) }}">
+                                <input type="radio" name="share_image" value="{{ $photo['url'] }}" wire:model.live="shareImage" class="peer sr-only">
+                                <span class="{{ $tile }}"><img src="{{ $photo['url'] }}" alt="" loading="lazy" class="h-16 w-full object-cover" style="object-position: {{ \App\Support\PhotoStyle::focus($photo['focus']) ?? '50% 20%' }}"></span>
+                                <span class="mt-1 block truncate text-xs text-ink-soft peer-checked:font-semibold peer-checked:text-ink">{{ $photo['label'] }}</span>
+                            </label>
+                        @endforeach
+                        @if ($sharePreview['uploaded'])
+                            <label class="group cursor-pointer" wire:key="share-photo-{{ md5($sharePreview['uploaded']) }}">
+                                <input type="radio" name="share_image" value="{{ $sharePreview['uploaded'] }}" wire:model.live="shareImage" class="peer sr-only">
+                                <span class="{{ $tile }}"><img src="{{ $sharePreview['uploaded'] }}" alt="" loading="lazy" class="h-16 w-full object-cover" style="object-position: 50% 20%"></span>
+                                <span class="mt-1 block truncate text-xs text-ink-soft peer-checked:font-semibold peer-checked:text-ink">{{ __('Your upload') }}</span>
+                            </label>
+                        @endif
+                    </div>
+                    <x-ui.upload-progress>
+                        <label class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-muted px-3 py-3 text-sm text-ink-soft focus-within:ring-2 focus-within:ring-sage hover:border-ink">
+                            <i class="fa-solid fa-upload" aria-hidden="true"></i> {{ $sharePreview['uploaded'] ? __('Upload another photo') : __('Upload a photo') }}
+                            <input type="file" accept="image/jpeg,image/png,image/webp" wire:model="shareUpload" class="sr-only">
+                        </label>
+                    </x-ui.upload-progress>
+                    @error('shareUpload')<p class="text-xs font-medium text-red-600">{{ $message }}</p>@enderror
+                    <p class="text-xs text-muted">{{ __('A wide photo fills the preview; a tall one is shown whole. Links already sent in a chat keep their old picture.') }}</p>
+                </fieldset>
             @endif
 
             <x-ui.field name="settings.meta_title" for="settings_meta_title" :label="__('Share title (optional)')">

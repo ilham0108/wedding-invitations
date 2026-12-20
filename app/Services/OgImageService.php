@@ -33,6 +33,8 @@ class OgImageService
     /** Photos narrower than this (width / height) are shown whole instead of cropped. */
     private const MIN_CROP_RATIO = 1.3;
 
+    private const PAIR_GAP = 8;
+
     /**
      * Root-relative URL of the share picture for $source (a root-relative path or an absolute URL), or the source
      * itself when it cannot be converted (another site, a missing file, an unreadable image).
@@ -68,6 +70,45 @@ class OgImageService
         }
 
         return (string) parse_url($disk->url($target), PHP_URL_PATH);
+    }
+
+    /**
+     * Two portraits side by side in one share picture, or the first one alone when they cannot be drawn.
+     *
+     * @param  array{url: string, focus: ?string}  $left
+     * @param  array{url: string, focus: ?string}  $right
+     */
+    public function pair(array $left, array $right): ?string
+    {
+        $files = [$this->localFile($left['url']), $this->localFile($right['url'])];
+
+        if (in_array(null, $files, true)) {
+            return $this->url($left['url'], $left['focus']);
+        }
+
+        $target = $this->pairTarget($files, [$left['focus'], $right['focus']]);
+        $disk = Storage::disk(MediaService::DISK);
+
+        if (! $disk->exists($target)) {
+            $jpeg = $this->renderPair($files, [$left['focus'], $right['focus']]);
+
+            if ($jpeg === null) {
+                return $this->url($left['url'], $left['focus']);
+            }
+
+            $disk->put($target, $jpeg, 'public');
+        }
+
+        return (string) parse_url($disk->url($target), PHP_URL_PATH);
+    }
+
+    /**
+     * Whether $source is a picture of this site that a share picture can be made from.
+     */
+    public function isReadable(string $source): bool
+    {
+        return in_array(strtolower(pathinfo((string) parse_url($source, PHP_URL_PATH), PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)
+            && $this->localFile($source) !== null;
     }
 
     /**
@@ -115,10 +156,6 @@ class OgImageService
     }
 
     /**
-     * The file behind a URL of this site, or null. Paths are resolved with realpath() and must stay inside
-     * public/ (bundled pictures) or the public disk (uploads), so "../" can never reach other files.
-     */
-    /**
      * Delete the cached crop made from a picture. Call it before the picture itself is deleted:
      * the cache name is derived from the source file.
      */
@@ -131,11 +168,37 @@ class OgImageService
         }
     }
 
+    /**
+     * @param  array{url: string, focus: ?string}  $left
+     * @param  array{url: string, focus: ?string}  $right
+     */
+    public function forgetPair(array $left, array $right): void
+    {
+        $files = [$this->localFile($left['url']), $this->localFile($right['url'])];
+
+        if (! in_array(null, $files, true)) {
+            Storage::disk(MediaService::DISK)->delete($this->pairTarget($files, [$left['focus'], $right['focus']]));
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $files
+     * @param  array<int, mixed>  $focus
+     */
+    private function pairTarget(array $files, array $focus): string
+    {
+        return self::DIRECTORY.'/'.sha1($this->target($files[0], $focus[0]).'|'.$this->target($files[1], $focus[1])).'.jpg';
+    }
+
     private function target(string $file, mixed $focus): string
     {
         return self::DIRECTORY.'/'.sha1($file.'|'.filemtime($file).'|'.PhotoStyle::focus($focus).'|'.self::VERSION).'.jpg';
     }
 
+    /**
+     * The file behind a URL of this site, or null. Paths are resolved with realpath() and must stay inside
+     * public/ (bundled pictures) or the public disk (uploads), so "../" can never reach other files.
+     */
     private function localFile(string $source): ?string
     {
         $path = $source;
@@ -179,15 +242,9 @@ class OgImageService
     private function render(string $file, ?string $focus): ?string
     {
         try {
-            $size = @getimagesize($file);
+            $source = $this->read($file);
 
-            if ($size === false || $size[0] < 1 || $size[1] < 1 || $size[0] * $size[1] > self::MAX_SOURCE_PIXELS) {
-                return null;
-            }
-
-            $source = @imagecreatefromstring((string) file_get_contents($file));
-
-            if ($source === false) {
+            if ($source === null) {
                 return null;
             }
 
@@ -202,21 +259,75 @@ class OgImageService
                 $this->cropAround($canvas, $source, $width, $height, $focus);
             }
 
-            foreach ([84, 76, 68, 60] as $quality) {
-                ob_start();
-                imagejpeg($canvas, null, $quality);
-                $jpeg = (string) ob_get_clean();
-
-                if (strlen($jpeg) <= self::MAX_BYTES) {
-                    break;
-                }
-            }
-
-            return $jpeg;
+            return $this->jpeg($canvas);
         } catch (Throwable $exception) {
             report($exception);
 
             return null;
         }
+    }
+
+    /**
+     * Each portrait fills one half, with a thin white line between them. Without a focal point the crop sits in the
+     * upper part of a photo, where faces are.
+     *
+     * @param  array<int, string>  $files
+     * @param  array<int, ?string>  $focus
+     */
+    private function renderPair(array $files, array $focus): ?string
+    {
+        try {
+            $canvas = imagecreatetruecolor(self::WIDTH, self::HEIGHT);
+            $white = imagecolorallocate($canvas, 255, 255, 255);
+            imagefill($canvas, 0, 0, $white);
+            $half = intdiv(self::WIDTH - self::PAIR_GAP, 2);
+
+            foreach ($files as $index => $file) {
+                $source = $this->read($file);
+
+                if ($source === null) {
+                    return null;
+                }
+
+                $side = imagecreatetruecolor($half, self::HEIGHT);
+                imagefill($side, 0, 0, imagecolorallocate($side, 255, 255, 255));
+                $this->cropAround($side, $source, imagesx($source), imagesy($source), PhotoStyle::focus($focus[$index]) ?? '50% 20%');
+                imagecopy($canvas, $side, $index * ($half + self::PAIR_GAP), 0, 0, 0, $half, self::HEIGHT);
+            }
+
+            return $this->jpeg($canvas);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
+    }
+
+    private function read(string $file): ?\GdImage
+    {
+        $size = @getimagesize($file);
+
+        if ($size === false || $size[0] < 1 || $size[1] < 1 || $size[0] * $size[1] > self::MAX_SOURCE_PIXELS) {
+            return null;
+        }
+
+        return @imagecreatefromstring((string) file_get_contents($file)) ?: null;
+    }
+
+    private function jpeg(\GdImage $canvas): string
+    {
+        $jpeg = '';
+
+        foreach ([84, 76, 68, 60] as $quality) {
+            ob_start();
+            imagejpeg($canvas, null, $quality);
+            $jpeg = (string) ob_get_clean();
+
+            if (strlen($jpeg) <= self::MAX_BYTES) {
+                break;
+            }
+        }
+
+        return $jpeg;
     }
 }

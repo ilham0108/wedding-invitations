@@ -7,20 +7,25 @@ use App\Models\Invitation;
 use App\Services\FontRegistry;
 use App\Services\Invitation\InvitationRenderer;
 use App\Services\Invitation\InvitationService;
+use App\Services\Invitation\RenderedInvitation;
+use App\Services\Invitation\ShareImage;
 use App\Services\Invitation\ThemeResolver;
+use App\Services\MediaService;
 use App\Services\Subscription\SubscriptionLimitService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 /**
  * Editor shell (rules.md sections 17–19): section list, live preview, property/theme/settings panels.
  */
 class InvitationEditor extends Component
 {
-    use ResolvesEditableInvitation;
+    use ResolvesEditableInvitation, WithFileUploads;
 
     public ?string $selectedSection = null;
 
@@ -31,6 +36,12 @@ class InvitationEditor extends Component
 
     /** @var array{title: string, timezone: string, meta_title: ?string, meta_description: ?string, allow_search_indexing: bool} */
     public array $settings = [];
+
+    /** Photo of the shared link: '' picks one by itself, else ShareImage::COUPLE or a photo's URL. */
+    public string $shareImage = '';
+
+    /** @var TemporaryUploadedFile|null */
+    public mixed $shareUpload = null;
 
     public string $status = '';
 
@@ -105,6 +116,30 @@ class InvitationEditor extends Component
         $this->markSaved();
     }
 
+    public function updatedShareImage(string $choice, InvitationService $invitations, ShareImage $shareImages): void
+    {
+        $invitation = $this->invitation();
+
+        // The photo may have left its section since the list was drawn; render() puts the stored choice back.
+        if ($choice !== '' && ! $shareImages->isAllowed($invitation, $this->renderedInvitation($invitation)->sections, $choice)) {
+            return;
+        }
+
+        $invitations->updateShareImage($invitation, $choice ?: null);
+        $this->markSaved();
+    }
+
+    public function updatedShareUpload(InvitationService $invitations, ShareImage $shareImages): void
+    {
+        $this->validate(['shareUpload' => ['required', ...MediaService::imageRules()]], attributes: ['shareUpload' => mb_strtolower(__('Photo'))]);
+
+        $url = $shareImages->storeUpload($this->invitation(), $this->shareUpload);
+        $this->shareUpload = null;
+
+        $invitations->updateShareImage($this->invitation(), $url);
+        $this->markSaved();
+    }
+
     public function publish(InvitationService $invitations): void
     {
         $invitation = $invitations->publish($this->invitation(), Auth::user());
@@ -149,11 +184,14 @@ class InvitationEditor extends Component
      * What a chat app shows for the invitation link: the same title, description and picture as the public page's
      * share tags (InvitationRenderer meta), with the fields being typed taking over as soon as they are filled.
      *
-     * @return array{title: string, description: string, image: ?string, host: string}
+     * @return array{title: string, description: string, image: ?string, host: string, photos: array<int, array{url: string, focus: ?string, label: string}>, pair: ?array, uploaded: ?string}
      */
     private function sharePreview(Invitation $invitation): array
     {
-        $meta = app(InvitationRenderer::class)->forInvitation($invitation, isPreview: true)->meta;
+        $rendered = $this->renderedInvitation($invitation);
+        $meta = $rendered->meta;
+        $shareImages = app(ShareImage::class);
+        $this->shareImage = (string) $shareImages->current($invitation, $rendered->sections);
         $publicUrl = route('invitations.public', $invitation->slug);
 
         return [
@@ -161,7 +199,16 @@ class InvitationEditor extends Component
             'description' => filled($this->settings['meta_description'] ?? null) ? $this->settings['meta_description'] : $meta['description'],
             'image' => $meta['image'],
             'host' => (string) parse_url($publicUrl, PHP_URL_HOST),
+            // What the owner can choose as the picture.
+            'photos' => $shareImages->choices($rendered->sections),
+            'pair' => $shareImages->pair($rendered->sections),
+            'uploaded' => $shareImages->uploaded($invitation),
         ];
+    }
+
+    private function renderedInvitation(Invitation $invitation): RenderedInvitation
+    {
+        return app(InvitationRenderer::class)->forInvitation($invitation, isPreview: true);
     }
 
     /**

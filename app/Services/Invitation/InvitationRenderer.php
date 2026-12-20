@@ -47,6 +47,7 @@ class InvitationRenderer
         private SectionAnimations $sectionAnimations,
         private PreviewGuestbook $previewGuestbook,
         private OgImageService $ogImages,
+        private ShareImage $shareImage,
         private NavigationMenu $navigation,
     ) {}
 
@@ -106,10 +107,7 @@ class InvitationRenderer
             meta: [
                 'title' => $settings?->meta_title ?: $invitation->title,
                 'description' => $settings?->meta_description ?: ($cover['subtitle'] ?? '') ?: __('You are invited to :title.', ['title' => $invitation->title]),
-                // A share picture chat apps can show (OgImageService); the cover is cropped around its focal point.
-                'image' => $settings?->og_image
-                    ? $this->ogImages->url($this->safeUrl($settings->og_image))
-                    : $this->ogImages->url($cover['background_image'] ?? null, $cover['background_image_focus'] ?? null),
+                'image' => $this->shareImage->url($invitation, $sections),
                 'canonical' => route('invitations.public', $invitation->slug),
                 // A personal link carries the guest's name: never indexed, whatever the owner allows for the public page.
                 'indexable' => ! $isPreview && $guest === null && $invitation->isPublished() && (bool) $settings?->allow_search_indexing,

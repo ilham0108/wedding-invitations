@@ -185,6 +185,15 @@ class InvitationService
     }
 
     /**
+     * The photo a shared link shows (ShareImage); null picks one by itself.
+     */
+    public function updateShareImage(Invitation $invitation, ?string $choice): void
+    {
+        $invitation->settings()->updateOrCreate([], ['og_image' => $choice]);
+        $invitation->unsetRelation('settings');
+    }
+
+    /**
      * Unique, human-readable slug. Soft-deleted invitations keep their slug reserved.
      */
     public function uniqueSlug(string $title): string

@@ -12,7 +12,9 @@ use App\Models\Media;
 use App\Models\Rsvp;
 use App\Models\User;
 use App\Models\WhatsAppCampaign;
+use App\Services\Invitation\ShareImage;
 use App\Services\Subscription\SubscriptionLimitService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -29,6 +31,7 @@ class AccountDeletionService
     public function __construct(
         private AuditLogger $auditLogger,
         private OgImageService $ogImages,
+        private ShareImage $shareImage,
     ) {}
 
     /**
@@ -59,7 +62,9 @@ class AccountDeletionService
             ->where(fn ($query) => $query->where('user_id', $user->getKey())->orWhereIn('invitation_id', $invitationIds))
             ->get(['disk', 'path']);
 
-        $shareImages = $this->shareImages($invitationIds);
+        // Read before the rows go; the files made from them are deleted at the end.
+        $photoSections = InvitationSection::query()->whereIn('invitation_id', $invitationIds)->orderBy('sort_order')->get(['invitation_id', 'type', 'configuration']);
+        $shareUploads = InvitationSetting::query()->whereIn('invitation_id', $invitationIds)->whereNotNull('og_image')->pluck('og_image');
 
         DB::transaction(function () use ($user, $invitationIds): void {
             // Children first: these foreign keys restrict deletion of their parents.
@@ -95,9 +100,7 @@ class AccountDeletionService
 
         // Files go after the commit: a rolled-back deletion must not lose pictures or songs.
         // Share-picture crops first, while the photos they were cut from still exist.
-        foreach ($shareImages as [$source, $focus]) {
-            $this->ogImages->forget($source, $focus);
-        }
+        $this->forgetShareImages($photoSections, $shareUploads);
 
         foreach ($mediaFiles as $file) {
             Storage::disk($file->disk)->delete($file->path);
@@ -117,25 +120,17 @@ class AccountDeletionService
     }
 
     /**
-     * Pictures the invitations show in chat previews (InvitationRenderer meta image): the custom
-     * share picture and each cover photo with its focal point.
+     * Delete the cached share pictures (ShareImage) made from the invitations' photos and uploads.
      *
-     * @param  array<int, int>  $invitationIds
-     * @return array<int, array{0: string, 1: mixed}>
+     * @param  Collection<int, InvitationSection>  $sections
+     * @param  Collection<int, string>  $uploads
      */
-    private function shareImages(array $invitationIds): array
+    private function forgetShareImages(Collection $sections, Collection $uploads): void
     {
-        $images = InvitationSetting::query()->whereIn('invitation_id', $invitationIds)->whereNotNull('og_image')
-            ->pluck('og_image')
-            ->map(fn (string $source): array => [$source, null])
-            ->all();
+        $sections->groupBy('invitation_id')->each(fn (Collection $own) => $this->shareImage->forget(
+            $own->map(fn (InvitationSection $section): array => ['type' => $section->type, 'config' => $section->configuration ?? []])->all(),
+        ));
 
-        foreach (InvitationSection::query()->whereIn('invitation_id', $invitationIds)->where('type', 'cover')->get(['configuration']) as $cover) {
-            if (filled($cover->configuration['background_image'] ?? null)) {
-                $images[] = [$cover->configuration['background_image'], $cover->configuration['background_image_focus'] ?? null];
-            }
-        }
-
-        return $images;
+        $uploads->each(fn (string $source) => $this->ogImages->forget($source));
     }
 }
