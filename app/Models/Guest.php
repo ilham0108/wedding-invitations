@@ -27,6 +27,14 @@ class Guest extends Model
 
     public const TOKEN_LENGTH = 32;
 
+    public const LINK_CODE_LENGTH = 4;
+
+    /** Without characters that are easily mixed up when a link is typed over (0/o, 1/i/l). */
+    private const LINK_CODE_CHARACTERS = '23456789abcdefghjkmnpqrstuvwxyz';
+
+    /** Earlier names whose links keep working after a guest is renamed. */
+    private const MAX_LINK_NAMES = 10;
+
     protected $fillable = [
         'guest_group_id',
         'name',
@@ -44,6 +52,8 @@ class Guest extends Model
         'invitation_id',
         'guest_group_id',
         'token',
+        'link_code',
+        'link_names',
     ];
 
     protected $attributes = [
@@ -56,11 +66,21 @@ class Guest extends Model
     {
         static::creating(function (Guest $guest): void {
             $guest->token ??= static::generateToken();
+            $guest->link_code ??= static::generateLinkCode($guest->invitation_id);
+        });
+
+        // A link sent before the guest was renamed must keep opening.
+        static::updating(function (Guest $guest): void {
+            $previous = self::linkName((string) $guest->getOriginal('name'));
+
+            if ($guest->isDirty('name') && $previous !== self::linkName($guest->name)) {
+                $guest->link_names = array_slice(array_values(array_unique([$previous, ...($guest->link_names ?? [])])), 0, self::MAX_LINK_NAMES);
+            }
         });
     }
 
     /**
-     * Unguessable token for the personal link; never derived from the id.
+     * Unguessable token for the guest's RSVP and wishes forms, and for personal links sent before linkKey().
      */
     public static function generateToken(): string
     {
@@ -69,6 +89,41 @@ class Guest extends Model
         } while (static::withTrashed()->where('token', $token)->exists());
 
         return $token;
+    }
+
+    /**
+     * Random part of the personal link, unique within the invitation.
+     */
+    public static function generateLinkCode(int $invitationId): string
+    {
+        do {
+            $code = self::randomLinkCode();
+        } while (static::withTrashed()->where('invitation_id', $invitationId)->where('link_code', $code)->exists());
+
+        return $code;
+    }
+
+    public static function randomLinkCode(): string
+    {
+        $last = strlen(self::LINK_CODE_CHARACTERS) - 1;
+
+        return implode('', array_map(fn (): string => self::LINK_CODE_CHARACTERS[random_int(0, $last)], range(1, self::LINK_CODE_LENGTH)));
+    }
+
+    /**
+     * A name as it is written in a link: "Bpk. Budi Santoso" gives "bpk-budi-santoso".
+     */
+    public static function linkName(string $name): string
+    {
+        return trim(Str::limit(Str::slug($name), 60, ''), '-') ?: 'tamu';
+    }
+
+    /**
+     * The guest's part of the personal link: "budi-santoso-k7f3".
+     */
+    public function linkKey(): string
+    {
+        return self::linkName($this->name).'-'.$this->link_code;
     }
 
     /**
@@ -137,6 +192,7 @@ class Guest extends Model
     {
         return [
             'number_of_guests' => 'integer',
+            'link_names' => 'array',
             'rsvp_status' => RsvpStatus::class,
             'invitation_status' => GuestInvitationStatus::class,
             'opened_at' => 'datetime',

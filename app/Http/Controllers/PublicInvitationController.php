@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\GuestInvitationStatus;
 use App\Models\Guest;
 use App\Models\Invitation;
+use App\Services\Guest\GuestService;
 use App\Services\Invitation\InvitationRenderer;
 use App\Services\Invitation\StoryCard;
 use App\Services\Subscription\SubscriptionLimitService;
@@ -29,10 +30,10 @@ class PublicInvitationController extends Controller
     }
 
     /**
-     * Personal link (rules.md section 31). An unknown token falls back to the
+     * Personal link (rules.md section 31). An unknown link falls back to the
      * generic invitation so a mistyped link never reveals whether a guest exists.
      */
-    public function personal(string $slug, string $token, InvitationRenderer $renderer): Response
+    public function personal(string $slug, string $guest, InvitationRenderer $renderer, GuestService $guests): Response
     {
         $invitation = $this->findVisible($slug);
 
@@ -40,15 +41,13 @@ class PublicInvitationController extends Controller
             return $response;
         }
 
-        $guest = strlen($token) === 32
-            ? $invitation->guests()->where('token', $token)->first(['id', 'name', 'token', 'number_of_guests', 'invitation_status', 'opened_at'])
-            : null;
+        $recipient = $guests->findByLink($invitation, $guest);
 
-        if ($guest !== null && $guest->opened_at === null) {
-            $guest->forceFill(['invitation_status' => GuestInvitationStatus::Opened, 'opened_at' => now()])->save();
+        if ($recipient !== null && $recipient->opened_at === null) {
+            $recipient->forceFill(['invitation_status' => GuestInvitationStatus::Opened, 'opened_at' => now()])->save();
         }
 
-        return $this->render($invitation, $renderer, $guest);
+        return $this->render($invitation, $renderer, $recipient);
     }
 
     private function findVisible(string $slug): Invitation

@@ -28,7 +28,7 @@ class WhatsAppMessageRendererTest extends TestCase
             $renderer->eventContext($invitation),
         );
 
-        $link = route('invitations.personal', ['slug' => $invitation->slug, 'token' => $guest->token]);
+        $link = route('invitations.personal', ['slug' => $invitation->slug, 'guest' => $guest->linkKey()]);
 
         $this->assertSame("Hi Mr. Robert! John & Jane on Saturday, 12 June 2027 at 19:00 – 21:00, Grand Ballroom. {$link} | {$link}#rsvp-form | {{unknown}}", $message);
     }

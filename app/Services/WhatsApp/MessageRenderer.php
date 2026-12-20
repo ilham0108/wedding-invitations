@@ -74,7 +74,7 @@ class MessageRenderer
      */
     public function render(string $body, Guest $guest, Invitation $invitation, array $event): string
     {
-        $invitationUrl = route('invitations.personal', ['slug' => $invitation->slug, 'token' => $guest->token]);
+        $invitationUrl = route('invitations.personal', ['slug' => $invitation->slug, 'guest' => $guest->linkKey()]);
 
         $values = [
             ...$event,

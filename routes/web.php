@@ -61,7 +61,7 @@ Route::get('/invitation/{slug}', [PublicInvitationController::class, 'show'])->n
 Route::post('/invitation/{slug}/rsvp', InvitationRsvpController::class)->middleware('throttle:10,1')->name('invitations.rsvp');
 Route::post('/invitation/{slug}/track', InvitationTrackController::class)->middleware('throttle:120,1')->name('invitations.track');
 Route::post('/invitation/{slug}/wishes', InvitationWishController::class)->middleware('throttle:5,1')->name('invitations.wishes');
-Route::get('/invitation/{slug}/{token}', [PublicInvitationController::class, 'personal'])
+Route::get('/invitation/{slug}/{guest}', [PublicInvitationController::class, 'personal'])
     ->middleware('throttle:60,1')
     ->name('invitations.personal');
 

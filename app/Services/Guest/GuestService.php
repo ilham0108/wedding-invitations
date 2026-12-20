@@ -11,10 +11,13 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 class GuestService
 {
+    private const WRONG_CODES_PER_HOUR = 30;
+
     public function __construct(private AuditLogger $auditLogger) {}
 
     /**
@@ -135,7 +138,39 @@ class GuestService
 
     public function personalUrl(Guest $guest, Invitation $invitation): string
     {
-        return route('invitations.personal', ['slug' => $invitation->slug, 'token' => $guest->token]);
+        return route('invitations.personal', ['slug' => $invitation->slug, 'guest' => $guest->linkKey()]);
+    }
+
+    /**
+     * The guest behind a personal link: "budi-santoso-k7f3", or the 32-character token of links sent earlier.
+     * The name must fit the code, and wrong codes for one name are limited, so a link cannot be found by trying.
+     */
+    public function findByLink(Invitation $invitation, string $link): ?Guest
+    {
+        if (preg_match('/^[A-Za-z0-9]{'.Guest::TOKEN_LENGTH.'}$/', $link) === 1) {
+            return $invitation->guests()->where('token', $link)->first();
+        }
+
+        if (preg_match('/^([a-z0-9-]{1,60})-([a-z0-9]{'.Guest::LINK_CODE_LENGTH.'})$/', strtolower($link), $match) !== 1) {
+            return null;
+        }
+
+        [, $name, $code] = $match;
+        $limiter = 'guest-link:'.sha1($invitation->getKey().'|'.$name);
+
+        if (RateLimiter::tooManyAttempts($limiter, self::WRONG_CODES_PER_HOUR)) {
+            return null;
+        }
+
+        $guest = $invitation->guests()->where('link_code', $code)->first();
+
+        if ($guest !== null && in_array($name, [Guest::linkName($guest->name), ...($guest->link_names ?? [])], true)) {
+            return $guest;
+        }
+
+        RateLimiter::hit($limiter, 3600);
+
+        return null;
     }
 
     /**

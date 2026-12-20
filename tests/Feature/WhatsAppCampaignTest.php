@@ -74,7 +74,7 @@ class WhatsAppCampaignTest extends TestCase
         $this->assertSame(WhatsAppCampaignStatus::Processing, $campaign->status);
         $this->assertSame(1, $campaign->total_recipients);
         $this->assertSame('6281111111111', $recipient->phone);
-        $this->assertSame('Hi Robert: '.route('invitations.personal', ['slug' => $invitation->slug, 'token' => $robert->token]), $recipient->message);
+        $this->assertSame('Hi Robert: '.route('invitations.personal', ['slug' => $invitation->slug, 'guest' => $robert->linkKey()]), $recipient->message);
         Queue::assertPushed(ProcessWhatsAppCampaign::class, fn (ProcessWhatsAppCampaign $job): bool => $job->campaignUlid === $campaign->ulid);
         $this->assertDatabaseHas('audit_logs', ['action' => 'whatsapp.campaign_created', 'auditable_id' => $campaign->id]);
     }

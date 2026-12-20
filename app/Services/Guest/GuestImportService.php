@@ -194,6 +194,7 @@ class GuestImportService
                 ->all();
             $groupSort = (int) $invitation->guestGroups()->max('sort_order');
 
+            $linkCodes = Guest::withTrashed()->where('invitation_id', $invitation->getKey())->pluck('link_code')->filter()->flip()->all();
             $now = now();
             $pending = [];
             $imported = 0;
@@ -225,6 +226,7 @@ class GuestImportService
                     'email' => ($row['email'] ?? null) ?: null,
                     'number_of_guests' => max(1, (int) ($row['number_of_guests'] ?? 1)),
                     'token' => Str::random(Guest::TOKEN_LENGTH),
+                    'link_code' => $this->freeLinkCode($linkCodes),
                     'rsvp_status' => RsvpStatus::Pending->value,
                     'invitation_status' => GuestInvitationStatus::NotSent->value,
                     'created_at' => $now,
@@ -247,6 +249,20 @@ class GuestImportService
 
             return ['imported' => $imported, 'skipped' => count($rows) - $imported];
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $taken  Codes in use in this invitation, as keys; the new one is added.
+     */
+    private function freeLinkCode(array &$taken): string
+    {
+        do {
+            $code = Guest::randomLinkCode();
+        } while (isset($taken[$code]));
+
+        $taken[$code] = true;
+
+        return $code;
     }
 
     /**

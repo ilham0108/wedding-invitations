@@ -38,7 +38,7 @@ class GuestServiceTest extends TestCase
         $this->assertSame($first->guest_group_id, $second->guest_group_id);
         $this->assertSame(1, $invitation->guestGroups()->count());
         $this->assertSame(
-            route('invitations.personal', ['slug' => $invitation->slug, 'token' => $first->token]),
+            route('invitations.personal', ['slug' => $invitation->slug, 'guest' => $first->linkKey()]),
             $service->personalUrl($first, $invitation),
         );
     }

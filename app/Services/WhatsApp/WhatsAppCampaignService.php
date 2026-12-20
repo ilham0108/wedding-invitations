@@ -83,7 +83,7 @@ class WhatsAppCampaignService
         $guests = $this->audienceQuery($invitation, $data)
             ->whereNotNull('phone')
             ->orderBy('name')
-            ->get(['id', 'name', 'phone', 'token']);
+            ->get(['id', 'name', 'phone', 'link_code']);
 
         if ($guests->isEmpty()) {
             throw ValidationException::withMessages(['audience' => __('None of the selected guests has a WhatsApp number.')]);
@@ -223,9 +223,7 @@ class WhatsAppCampaignService
     {
         $guest ??= $invitation->guests()->whereNotNull('phone')->orderBy('name')->first() ?? new Guest(['name' => __('Guest name')]);
 
-        if ($guest->token === null) {
-            $guest->token = str_repeat('x', Guest::TOKEN_LENGTH);
-        }
+        $guest->link_code ??= str_repeat('x', Guest::LINK_CODE_LENGTH);
 
         return $this->renderer->render($message, $guest, $invitation, $this->renderer->eventContext($invitation));
     }
