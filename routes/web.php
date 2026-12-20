@@ -103,6 +103,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
             Route::get('/whatsapp', [WhatsAppController::class, 'index'])->name('whatsapp.index');
             Route::get('/whatsapp/create', [WhatsAppController::class, 'create'])->name('whatsapp.create');
             Route::get('/whatsapp/templates', [WhatsAppController::class, 'templates'])->name('whatsapp.templates');
+            Route::get('/whatsapp/manual', [WhatsAppController::class, 'manual'])->name('whatsapp.manual');
             Route::get('/whatsapp/connection', [WhatsAppController::class, 'connection'])->name('whatsapp.connection');
             Route::get('/whatsapp/campaigns/{campaign}', [WhatsAppController::class, 'show'])->name('whatsapp.campaigns.show');
 

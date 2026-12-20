@@ -22,6 +22,7 @@ class InvitationSetting extends Model
         'og_image',
         'allow_search_indexing',
         'guestbook_auto_approve',
+        'manual_message',
     ];
 
     public function invitation(): BelongsTo

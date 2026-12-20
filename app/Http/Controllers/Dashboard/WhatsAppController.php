@@ -55,6 +55,19 @@ class WhatsAppController extends Controller
         ]);
     }
 
+    /**
+     * Sending one by one from the client's own WhatsApp (WhatsAppManualSend).
+     */
+    public function manual(Request $request): View
+    {
+        Gate::authorize('viewAny', WhatsAppCampaign::class);
+
+        [, $selected] = $this->invitations($request);
+        abort_if($selected === null, 404);
+
+        return view('dashboard.whatsapp.manual', ['selected' => $selected]);
+    }
+
     public function show(WhatsAppCampaign $campaign): View
     {
         Gate::authorize('view', $campaign);

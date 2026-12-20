@@ -17,7 +17,10 @@
                         <input type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Search name, phone, or email') }}" aria-label="{{ __('Search guests') }}"
                             class="h-9 w-full rounded-lg border-line pl-8 text-sm focus:border-sage focus:ring-sage">
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if ($stats['guests'] > 0)
+                            <x-ui.button :href="route('dashboard.whatsapp.manual', ['invitation' => $invitation->ulid])" variant="secondary" size="sm" icon="fa-brands fa-whatsapp">{{ __('Send one by one') }}</x-ui.button>
+                        @endif
                         <x-ui.dropdown width="w-44">
                             <x-slot:trigger>
                                 <x-ui.button type="button" variant="secondary" size="sm" icon="fa-solid fa-file-export">{{ __('Export') }}</x-ui.button>

@@ -37,6 +37,15 @@
             </x-ui.button>
         </div>
 
+        <div class="mb-8 flex flex-wrap items-center gap-3 rounded-3xl border-2 border-ink bg-white px-5 py-4 shadow-[4px_4px_0_#3a2a2e]">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-paper text-ink-soft"><i class="fa-solid fa-mobile-screen text-lg" aria-hidden="true"></i></span>
+            <div class="min-w-0 flex-1">
+                <p class="font-medium text-ink">{{ __('Send one by one') }}</p>
+                <p class="text-xs text-muted">{{ __('From WhatsApp on your phone, without a provider. The message is filled in for each guest and the photo stays sharp.') }}</p>
+            </div>
+            <x-ui.button :href="route('dashboard.whatsapp.manual', ['invitation' => $selected->ulid])" size="sm">{{ __('Start sending') }}</x-ui.button>
+        </div>
+
         @if (! $configured && ! $ownConnection)
             <div class="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800" role="alert">
                 <i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ __('WhatsApp provider is not configured.') }}
