@@ -1,6 +1,6 @@
 {{--
     Background music (rules.md section 30). Browsers block sound until the guest interacts, so
-    invitation.js starts the song on the first tap/click/key (e.g. "Open Invitation"), unless
+    invitation.js starts the song when the guest opens the cover (without a locked cover: on the first tap/click/key), unless
     $autoplay is false (the editor's live preview): there only the cover's open button starts it. The button pauses and resumes it.
     data-clip: seconds played from data-start (the part chosen on the editor's timeline), 0 = to the end.
 --}}

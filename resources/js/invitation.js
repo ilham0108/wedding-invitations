@@ -386,7 +386,7 @@ setupCoverOpening();
 setupParticles();
 
 // Background music (invitation.partials.music). Browsers only allow sound after the guest interacts,
-// so the song starts on the first tap, click or key press, e.g. "Open Invitation".
+// so the song starts when the guest opens the cover, or on the first tap, click or key press when no cover is locked.
 function setupMusic() {
     const root = document.querySelector('[data-inv-music]');
 
@@ -418,16 +418,19 @@ function setupMusic() {
         players.forEach((player) => player.classList.toggle('is-playing', playing));
     };
 
+    if (startAt > 0) {
+        audio.addEventListener('loadedmetadata', () => { audio.currentTime = Math.min(startAt, audio.duration || startAt); }, { once: true });
+    }
+
     const play = () => {
-        if (! started) {
-            started = true;
+        started = true;
 
-            if (startAt > 0) {
-                audio.addEventListener('loadedmetadata', () => { audio.currentTime = Math.min(startAt, audio.duration || startAt); }, { once: true });
+        audio.play().then(() => stopAutoplay()).catch((error) => {
+            // Blocked by the browser: the next interaction tries again.
+            if (error.name === 'NotAllowedError') {
+                started = false;
             }
-        }
-
-        audio.play().catch(() => {});
+        });
     };
 
     audio.addEventListener('play', render);
@@ -448,16 +451,22 @@ function setupMusic() {
         }
     });
 
-    const interactions = ['pointerdown', 'keydown'];
+    // On a touch screen the start of a touch (pointerdown, touchstart) does not allow sound yet, only lifting the
+    // finger does, and a swipe may not. So these stay on until the song really plays (see play).
+    const interactions = ['touchend', 'click', 'keydown'];
+    // The cover still waits for its open button (cover-lock.js, designs/mocha-glass.js).
+    const coverLocked = () => document.documentElement.classList.contains('inv-locked') || document.body.classList.contains('mg-locked');
     const firstInteraction = (event) => {
-        stopAutoplay();
+        if (coverLocked()) {
+            return;
+        }
 
-        // A first press on the button itself, or on a player card, is handled by its own handler.
-        if (! toggle.contains(event.target) && ! event.target.closest?.('[data-inv-music-player]')) {
+        // The play buttons have their own handler, which would pause a song started here.
+        if (audio.paused && ! toggles.some((button) => button.contains(event.target))) {
             play();
         }
     };
-    const stopAutoplay = () => interactions.forEach((type) => document.removeEventListener(type, firstInteraction, true));
+    const stopAutoplay = () => interactions.forEach((type) => document.removeEventListener(type, firstInteraction));
 
     const togglePlayback = () => {
         stopAutoplay();
@@ -466,15 +475,16 @@ function setupMusic() {
 
     toggles.forEach((button) => button.addEventListener('click', togglePlayback));
     setupMusicPlayers(players, audio, clip > 0 ? { start: startAt, length: clip } : null, () => {
-        stopAutoplay();
-
         if (! started) {
             play();
         }
     });
 
     if (root.dataset.autoplay === '1') {
-        interactions.forEach((type) => document.addEventListener(type, firstInteraction, true));
+        // Bubble phase: the tap that opens the cover has unlocked it by the time it gets here.
+        interactions.forEach((type) => document.addEventListener(type, firstInteraction));
+        // Fetched while the guest is still on the cover (after the pictures), so the song starts without a wait.
+        pageReady.then(() => (audio.preload = 'auto'));
     } else {
         // Editor preview: editing never starts the song, but opening the cover does, as on the real page.
         document.addEventListener('click', (event) => {
