@@ -15,6 +15,7 @@ use App\Models\PlanPrice;
 use App\Models\User;
 use App\Notifications\PaymentSucceeded;
 use App\Services\Payment\PaymentService;
+use App\Services\Subscription\SubscriptionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -61,6 +62,26 @@ class CheckoutTest extends TestCase
             ->assertSee('Premium')
             ->assertSee('Rp 149.000')
             ->assertSee('Current plan');
+    }
+
+    public function test_choosing_the_current_plan_again_asks_for_confirmation_first(): void
+    {
+        $this->travelTo('2026-12-31 10:00:00');
+        $user = User::factory()->client()->create();
+        $price = $this->price(attributes: ['duration_days' => 365]);
+        $higher = PlanPrice::factory()->for(Plan::factory()->create(['rank' => 30, 'name' => 'Business']))->create();
+
+        $this->actingAs($user)->get('/dashboard/subscription')->assertOk()->assertDontSee('You are already on the');
+
+        app(SubscriptionService::class)->grant($user, $price->plan, 365);
+        app()->forgetScopedInstances();
+
+        $response = $this->actingAs($user)->get('/dashboard/subscription')
+            ->assertOk()
+            ->assertSee($higher->ulid)
+            ->assertSee('data-confirm="You are already on the Premium plan, active until 31 December 2027. If you pay again, it is extended to 30 December 2028."', false);
+
+        $this->assertSame(1, substr_count($response->getContent(), 'You are already on the'));
     }
 
     public function test_manual_checkout_creates_a_pending_order_with_instructions(): void

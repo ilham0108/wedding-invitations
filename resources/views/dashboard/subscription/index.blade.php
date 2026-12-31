@@ -72,7 +72,7 @@
                 </form>
             </div>
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                @foreach ($plans as ['plan' => $plan, 'is_current' => $isCurrent, 'is_lower' => $isLower, 'voucher_applies' => $voucherApplies, 'quotes' => $quotes])
+                @foreach ($plans as ['plan' => $plan, 'is_current' => $isCurrent, 'is_lower' => $isLower, 'voucher_applies' => $voucherApplies, 'quotes' => $quotes, 'renewal_notices' => $renewalNotices])
                     <article @class(['flex flex-col rounded-xl border bg-white p-5', 'border-sage ring-2 ring-sage/30' => $plan->is_highlighted, 'border-line' => ! $plan->is_highlighted])>
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="font-semibold text-ink">{{ $plan->name }}</h3>
@@ -117,7 +117,9 @@
                                         @if ($quote['discount'] > 0)
                                             <input type="hidden" name="voucher" value="{{ $voucher->code }}">
                                         @endif
-                                        <button type="submit" @class(['flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition', 'border-ink bg-ink text-white hover:bg-ink-soft' => $plan->is_highlighted, 'border-line text-ink hover:border-ink/40' => ! $plan->is_highlighted])>
+                                        <button type="submit"
+                                            @if ($renewalNotices->has($price->id)) data-confirm="{{ $renewalNotices[$price->id] }}" data-confirm-variant="default" data-confirm-button="{{ __('Extend') }}" @endif
+                                            @class(['flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition', 'border-ink bg-ink text-white hover:bg-ink-soft' => $plan->is_highlighted, 'border-line text-ink hover:border-ink/40' => ! $plan->is_highlighted])>
                                             <span>
                                                 @if ($quote['discount'] > 0)
                                                     <span class="block text-xs line-through opacity-75"><span class="sr-only">{{ __('Normal price') }} </span>{{ \App\Support\Money::format($quote['subtotal'], $price->currency) }}</span>

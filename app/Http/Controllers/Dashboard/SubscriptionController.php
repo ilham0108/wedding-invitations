@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Plan;
 use App\Models\PlanPrice;
+use App\Models\Subscription;
 use App\Models\Voucher;
 use App\Services\Billing\InvoiceService;
 use App\Services\Payment\PaymentService;
 use App\Services\Payment\VoucherService;
 use App\Services\Subscription\SubscriptionLimitService;
 use App\Services\WhatsApp\WhatsAppUsageService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -40,6 +42,9 @@ class SubscriptionController extends Controller
             'quotes' => $plan->activePrices->mapWithKeys(fn (PlanPrice $price): array => [
                 $price->id => $vouchers->quote($price->setRelation('plan', $plan), $voucher),
             ]),
+            'renewal_notices' => $subscription !== null && $subscription->plan->is($plan)
+                ? $plan->activePrices->mapWithKeys(fn (PlanPrice $price): array => [$price->id => $this->renewalNotice($subscription, $price)])
+                : collect(),
         ]);
 
         return view('dashboard.subscription.index', [
@@ -57,6 +62,24 @@ class SubscriptionController extends Controller
             'voucher' => $voucher,
             'voucherCode' => Voucher::normalize((string) $request->query('voucher')),
             'voucherError' => $voucherError,
+        ]);
+    }
+
+    /**
+     * Shown before checkout when the customer picks the plan they already have.
+     */
+    private function renewalNotice(Subscription $subscription, PlanPrice $price): string
+    {
+        if ($subscription->ends_at === null) {
+            return __('You are already on the :plan plan, and it has no end date.', ['plan' => $subscription->plan->name]);
+        }
+
+        $endsAt = CarbonImmutable::instance($subscription->ends_at);
+
+        return __('You are already on the :plan plan, active until :date. If you pay again, it is extended to :new_date.', [
+            'plan' => $subscription->plan->name,
+            'date' => $endsAt->translatedFormat('d F Y'),
+            'new_date' => $price->billing_period->extend($endsAt, $price->duration_days)->translatedFormat('d F Y'),
         ]);
     }
 

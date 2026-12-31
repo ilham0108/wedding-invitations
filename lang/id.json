@@ -978,6 +978,8 @@
     "Popular": "Populer",
     "Available after your current plan ends.": "Tersedia setelah paket Anda saat ini berakhir.",
     "Extend": "Perpanjang",
+    "You are already on the :plan plan, active until :date. If you pay again, it is extended to :new_date.": "Anda sudah memakai paket :plan, aktif sampai :date. Jika membayar lagi, masa aktifnya diperpanjang sampai :new_date.",
+    "You are already on the :plan plan, and it has no end date.": "Anda sudah memakai paket :plan, tanpa batas waktu.",
     "Choose": "Pilih",
     "Not available for purchase yet.": "Belum bisa dibeli.",
     "Order history": "Riwayat pesanan",
