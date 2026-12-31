@@ -42,8 +42,8 @@ return [
         'doit' => [
             // doit portal → Developer → the application: API key (pb_test_… sandbox, pb_live_… live)
             // and the webhook signing secret, which is a separate value.
-            'api_key' => 'pb_test_05e09c8f2da09ebb4088295087d46407c3d2b6eba0785932',
-            'webhook_secret' => 'whs_4c27e69cdad66c9211a84a3abf8f065f4e6796d1037ac5af',
+            'api_key' => env('DOIT_API_KEY'),
+            'webhook_secret' => env('DOIT_WEBHOOK_SECRET'),
         ],
 
         'manual' => [
