@@ -7,6 +7,7 @@ use App\Livewire\InvitationStory;
 use App\Models\Guest;
 use App\Models\Invitation;
 use App\Models\User;
+use App\Services\Invitation\InvitationRenderer;
 use App\Services\Invitation\StoryCard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -73,10 +74,75 @@ class InvitationStoryTest extends TestCase
         $this->assertSame('The Wedding of', $card['subtitle']);
         $this->assertSame('Grand Ballroom', $card['venue']);
         $this->assertNotSame('', $card['date']);
-        $this->assertSame('/storage/cover.webp', $card['photo']);
+        $this->assertSame('/storage/cover.webp', $card['photos'][0]['url']);
         $this->assertStringEndsWith('/invitation/'.$invitation->slug, $card['link']);
         $this->assertStringNotContainsString('://', $card['link']);
         $this->assertSame([1080, 1920], [$card['width'], $card['height']]);
+    }
+
+    /**
+     * An invitation whose cover has no background image, as in several templates.
+     */
+    private function withoutCoverBackground(): Invitation
+    {
+        $invitation = $this->createInvitation(sections: ['cover', 'couple', 'gallery', 'closing']);
+        $configurations = [
+            'cover' => ['title' => 'Romeo & Juliet', 'background_image' => '', 'photo' => '/storage/pair.webp', 'photo_focus' => '40% 20%'],
+            'couple' => ['people' => [['name' => 'Romeo', 'photo' => '/storage/romeo.webp']]],
+            'gallery' => ['images' => ['/storage/g1.webp', '/storage/pair.webp']],
+            'closing' => ['photo' => '/storage/closing.webp'],
+        ];
+
+        foreach ($configurations as $type => $configuration) {
+            $invitation->sections()->where('type', $type)->first()->update(['configuration' => $configuration]);
+        }
+
+        $invitation->forceFill(['status' => InvitationStatus::Published, 'published_at' => now()])->save();
+
+        return $invitation;
+    }
+
+    public function test_without_a_cover_background_other_photos_are_used(): void
+    {
+        $photos = $this->card($this->withoutCoverBackground())['photos'];
+
+        $this->assertSame(
+            ['/storage/pair.webp', '/storage/g1.webp', '/storage/romeo.webp', '/storage/closing.webp'],
+            array_column($photos, 'url'),
+        );
+        $this->assertSame('40% 20%', $photos[0]['focus']);
+    }
+
+    public function test_the_chosen_photo_is_the_only_one_guests_get(): void
+    {
+        $invitation = $this->withoutCoverBackground();
+        $stories = app(StoryCard::class);
+        $forGuests = fn (): array => $stories->forGuests(app(InvitationRenderer::class)->forInvitation($invitation->fresh()), $invitation->fresh());
+
+        Livewire::actingAs($invitation->user)
+            ->test(InvitationStory::class, ['invitationUlid' => $invitation->ulid])
+            ->assertSee('Choose a photo')
+            ->call('save', ['guest_button' => true, 'photo_url' => '/storage/g1.webp']);
+
+        $this->assertSame('/storage/g1.webp', $stories->forInvitation($invitation->fresh())['options']['photo_url']);
+        $this->assertSame(['/storage/g1.webp'], array_column($forGuests()['card']['photos'], 'url'));
+
+        $stories->save($invitation, ['guest_button' => true, 'photo_url' => 'https://elsewhere.test/x.jpg']);
+
+        $this->assertSame('', $stories->forInvitation($invitation->fresh())['options']['photo_url']);
+        $this->assertSame(['/storage/pair.webp'], array_column($forGuests()['card']['photos'], 'url'));
+        $this->assertSame('', $forGuests()['options']['photo_url']);
+    }
+
+    public function test_an_invitation_without_photos_points_to_the_editor(): void
+    {
+        $invitation = $this->createInvitation(sections: ['cover']);
+        $invitation->sections()->where('type', 'cover')->first()->update(['configuration' => ['title' => 'Romeo & Juliet', 'background_image' => '']]);
+
+        Livewire::actingAs($invitation->user)
+            ->test(InvitationStory::class, ['invitationUlid' => $invitation->ulid])
+            ->assertSee('Add a photo in the editor')
+            ->assertDontSee('Choose a photo');
     }
 
     public function test_branding_follows_the_plan(): void

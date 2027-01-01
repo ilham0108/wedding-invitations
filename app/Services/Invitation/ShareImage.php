@@ -107,6 +107,24 @@ class ShareImage
     }
 
     /**
+     * Photos that can fill a whole Instagram Story, best first: the cover's background is made for that, a gallery
+     * photo usually shows the couple together. Not limited to isReadable(): the browser draws the story, not GD.
+     *
+     * @param  array<int, array<string, mixed>>  $sections
+     * @return array<int, array{url: string, focus: ?string, label: string}>
+     */
+    public function storyPhotos(array $sections): array
+    {
+        return $this->distinct([
+            $this->coverBackground($sections),
+            ...$this->coverPhotos($sections),
+            ...$this->gallery($sections),
+            ...$this->portraits($sections),
+            $this->closingPhoto($sections),
+        ]);
+    }
+
+    /**
      * The two portraits that fit side by side: both photos of a cover frame with two openings, else the first two
      * people of the couple section.
      *
@@ -175,16 +193,44 @@ class ShareImage
      */
     private function photos(array $sections): array
     {
-        $closing = $this->config($sections, 'closing');
-        $gallery = array_slice(array_values((array) ($this->config($sections, 'gallery')['images'] ?? [])), 0, self::MAX_GALLERY);
-
-        return collect([
+        return $this->distinct([
             ...$this->coverPhotos($sections),
             ...$this->portraits($sections),
             $this->coverBackground($sections),
-            ...array_map(fn (mixed $url, int $index): ?array => $this->photo($url, null, __('Gallery').' '.($index + 1)), $gallery, array_keys($gallery)),
-            $this->photo($closing['photo'] ?? null, $closing['photo_focus'] ?? null, __('Closing')),
-        ])->filter()->unique('url')->values()->all();
+            ...$this->gallery($sections),
+            $this->closingPhoto($sections),
+        ]);
+    }
+
+    /**
+     * @param  array<int, array{url: string, focus: ?string, label: string}|null>  $photos
+     * @return array<int, array{url: string, focus: ?string, label: string}>
+     */
+    private function distinct(array $photos): array
+    {
+        return collect($photos)->filter()->unique('url')->values()->all();
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $sections
+     * @return array<int, array{url: string, focus: ?string, label: string}|null>
+     */
+    private function gallery(array $sections): array
+    {
+        $images = array_slice(array_values((array) ($this->config($sections, 'gallery')['images'] ?? [])), 0, self::MAX_GALLERY);
+
+        return array_map(fn (mixed $url, int $index): ?array => $this->photo($url, null, __('Gallery').' '.($index + 1)), $images, array_keys($images));
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $sections
+     * @return array{url: string, focus: ?string, label: string}|null
+     */
+    private function closingPhoto(array $sections): ?array
+    {
+        $closing = $this->config($sections, 'closing');
+
+        return $this->photo($closing['photo'] ?? null, $closing['photo_focus'] ?? null, __('Closing'));
     }
 
     /**

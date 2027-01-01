@@ -32,14 +32,15 @@ function setSpacing(ctx, pixels) {
 }
 
 /**
- * Draw the image like CSS object-fit: cover inside the box.
+ * Draw the image like CSS object-fit: cover inside the box; focus ("x% y%") works like object-position.
  */
-function drawCover(ctx, image, x, y, width, height) {
+function drawCover(ctx, image, focus, x, y, width, height) {
+    const [focusX, focusY] = focus ? focus.split(' ').map((value) => parseFloat(value) / 100) : [0.5, 0.5];
     const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
     const sw = width / scale;
     const sh = height / scale;
 
-    ctx.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, x, y, width, height);
+    ctx.drawImage(image, (image.naturalWidth - sw) * focusX, (image.naturalHeight - sh) * focusY, sw, sh, x, y, width, height);
 }
 
 /**
@@ -233,15 +234,16 @@ function drawText(ctx, card, options, y, colors, paint = true) {
 
 /**
  * Where the footer (link pill, branding) begins; the text block must end above it.
+ * lift moves the footer up, see drawFooter.
  */
-function footerTop(card, options) {
-    return options.link || card.branding ? card.height - 230 : card.height - 140;
+function footerTop(card, options, lift = 0) {
+    return (options.link || card.branding ? card.height - 230 : card.height - 140) - lift;
 }
 
-function drawFooter(ctx, card, options, colors) {
+function drawFooter(ctx, card, options, colors, lift = 0) {
     const center = card.width / 2;
     const { body } = card.fonts;
-    let y = card.height - 150;
+    let y = card.height - 150 - lift;
 
     if (options.link) {
         ctx.font = font(500, 30, body, 'sans-serif');
@@ -264,14 +266,15 @@ function drawFooter(ctx, card, options, colors) {
 function drawPhotoLayout(ctx, card, options, photo) {
     const { width, height, colors } = card;
 
+    // Also behind a photo: cut-out portraits are transparent around the couple.
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, colors.primary);
+    gradient.addColorStop(1, colors.text);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
     if (photo) {
-        drawCover(ctx, photo, 0, 0, width, height);
-    } else {
-        const gradient = ctx.createLinearGradient(0, 0, 0, height);
-        gradient.addColorStop(0, colors.primary);
-        gradient.addColorStop(1, colors.text);
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
+        drawCover(ctx, photo.image, photo.focus, 0, 0, width, height);
     }
 
     // Darken the lower part so white text stays readable on any photo.
@@ -305,7 +308,9 @@ function drawMinimalLayout(ctx, card, options, photo) {
 
     const palette = { names: colors.primary, text: colors.text, muted: colors.text + 'b3', pill: colors.primary, pillText: '#ffffff' };
     const blockHeight = drawText(ctx, card, options, 0, palette, false);
-    const bottom = footerTop(card, options) + 10;
+    // Under the link the branding would land on the frame's bottom line.
+    const lift = options.link && card.branding ? 50 : 0;
+    const bottom = footerTop(card, options, lift) + 10;
     let y = Math.max(300, (bottom + 160 - blockHeight) / 2);
 
     if (photo) {
@@ -323,17 +328,30 @@ function drawMinimalLayout(ctx, card, options, photo) {
         ctx.lineTo(x, top + archHeight);
         ctx.closePath();
         ctx.clip();
-        drawCover(ctx, photo, x, top, archWidth, archHeight);
+        drawCover(ctx, photo.image, photo.focus, x, top, archWidth, archHeight);
         ctx.restore();
 
         y = top + archHeight + 130;
     }
 
     drawText(ctx, card, options, y, palette);
-    drawFooter(ctx, card, options, palette);
+    drawFooter(ctx, card, options, palette, lift);
+}
+
+// The latest draw per canvas: a slow photo must not paint over the one chosen after it.
+const latestDraw = new WeakMap();
+
+async function loadPhoto(card, options) {
+    const chosen = options.photo ? card.photos.find(({ url }) => url === options.photo_url) ?? card.photos[0] : null;
+    const image = chosen ? await withIntrinsicSize(await loadImage(chosen.url)) : null;
+
+    return image ? { image, focus: chosen.focus } : null;
 }
 
 async function draw(canvas, card, options) {
+    const current = {};
+    latestDraw.set(canvas, current);
+
     const { heading, body } = card.fonts;
     await Promise.all([
         document.fonts.load(font(500, 150, heading, 'serif')),
@@ -341,7 +359,11 @@ async function draw(canvas, card, options) {
         document.fonts.load(font(500, 36, body, 'sans-serif')),
     ]).catch(() => {});
 
-    const photo = options.photo ? await withIntrinsicSize(await loadImage(card.photo)) : null;
+    const photo = await loadPhoto(card, options);
+
+    if (latestDraw.get(canvas) !== current) {
+        return;
+    }
 
     canvas.width = card.width;
     canvas.height = card.height;

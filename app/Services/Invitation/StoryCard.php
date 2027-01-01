@@ -4,6 +4,7 @@ namespace App\Services\Invitation;
 
 use App\Models\Invitation;
 use App\Services\Subscription\SubscriptionLimitService;
+use App\Support\PhotoStyle;
 use Illuminate\Support\Str;
 
 /**
@@ -24,9 +25,13 @@ class StoryCard
 
     public const MAX_MESSAGE = 160;
 
+    private const MAX_PHOTO_URL = 2048;
+
     private const DEFAULTS = [
         'layout' => 'photo',
         'photo' => true,
+        // Empty: the first of the card's photos (ShareImage::storyPhotos).
+        'photo_url' => '',
         'venue' => true,
         'link' => true,
         // Empty: the cover subtitle is used.
@@ -38,6 +43,7 @@ class StoryCard
     public function __construct(
         private InvitationRenderer $renderer,
         private SubscriptionLimitService $limits,
+        private ShareImage $shareImage,
     ) {}
 
     /**
@@ -49,11 +55,15 @@ class StoryCard
     {
         $rendered = $this->renderer->forInvitation($invitation, isPreview: true);
 
-        return [
-            'rendered' => $rendered,
-            'card' => $this->card($rendered, $invitation),
-            'options' => $this->options($invitation->settings?->story),
-        ];
+        $card = $this->card($rendered, $invitation);
+        $options = $this->options($invitation->settings?->story);
+
+        // A chosen photo that has left the invitation: back to the automatic one.
+        if (! in_array($options['photo_url'], array_column($card['photos'], 'url'), true)) {
+            $options['photo_url'] = '';
+        }
+
+        return ['rendered' => $rendered, 'card' => $card, 'options' => $options];
     }
 
     /**
@@ -65,12 +75,23 @@ class StoryCard
     {
         $options = $this->options($invitation->settings?->story);
 
-        return $options['guest_button'] ? ['card' => $this->card($rendered, $invitation), 'options' => $options] : null;
+        if (! $options['guest_button']) {
+            return null;
+        }
+
+        $card = $this->card($rendered, $invitation);
+        $photo = collect($card['photos'])->firstWhere('url', $options['photo_url']) ?? $card['photos'][0] ?? null;
+
+        // Guests get the owner's photo only, not the list to choose from.
+        return [
+            'card' => [...$card, 'photos' => $photo !== null && $options['photo'] ? [$photo] : []],
+            'options' => [...$options, 'photo_url' => ''],
+        ];
     }
 
     /**
      * @param  array<string, mixed>|null  $story
-     * @return array{layout: string, photo: bool, venue: bool, link: bool, headline: string, message: string, guest_button: bool}
+     * @return array{layout: string, photo: bool, photo_url: string, venue: bool, link: bool, headline: string, message: string, guest_button: bool}
      */
     public function options(?array $story): array
     {
@@ -79,6 +100,7 @@ class StoryCard
         return [
             'layout' => in_array($story['layout'] ?? null, self::LAYOUTS, true) ? $story['layout'] : self::DEFAULTS['layout'],
             'photo' => (bool) ($story['photo'] ?? self::DEFAULTS['photo']),
+            'photo_url' => $this->text($story['photo_url'] ?? '', self::MAX_PHOTO_URL),
             'venue' => (bool) ($story['venue'] ?? self::DEFAULTS['venue']),
             'link' => (bool) ($story['link'] ?? self::DEFAULTS['link']),
             'headline' => $this->text(str_replace("\n", ' ', (string) ($story['headline'] ?? '')), self::MAX_HEADLINE),
@@ -116,7 +138,10 @@ class StoryCard
             'names' => ($cover['title'] ?? '') ?: $invitation->title,
             'date' => filled($cover['date_text'] ?? null) ? $cover['date_text'] : (string) ($event['date_label'] ?? ''),
             'venue' => (string) ($event['venue'] ?? ''),
-            'photo' => $cover['background_image'] ?? null,
+            'photos' => array_map(
+                fn (array $photo): array => [...$photo, 'focus' => PhotoStyle::focus($photo['focus'])],
+                $this->shareImage->storyPhotos($rendered->sections),
+            ),
             // Shown without the scheme, e.g. "invitefully.id/invitation/romeo-juliet". Never the personal link.
             'link' => Str::after(route('invitations.public', $invitation->slug), '://'),
             'branding' => $this->limits->showsBranding($invitation->user) ? __('Made with :app', ['app' => config('app.name')]) : null,

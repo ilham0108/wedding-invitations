@@ -49,14 +49,35 @@
             </div>
 
             <div class="mt-4 space-y-2 text-sm text-ink-soft">
-                @if ($card['photo'])
-                    <label class="flex items-center gap-2"><input type="checkbox" x-model="options.photo" class="rounded border-line text-sage focus:ring-sage"> {{ __('Cover photo') }}</label>
+                @if ($card['photos'])
+                    <label class="flex items-center gap-2"><input type="checkbox" x-model="options.photo" class="rounded border-line text-sage focus:ring-sage"> {{ __('Photo') }}</label>
                 @endif
                 @if (filled($card['venue']))
                     <label class="flex items-center gap-2"><input type="checkbox" x-model="options.venue" class="rounded border-line text-sage focus:ring-sage"> {{ __('Venue') }}</label>
                 @endif
                 <label class="flex items-center gap-2"><input type="checkbox" x-model="options.link" class="rounded border-line text-sage focus:ring-sage"> {{ __('Invitation link') }}</label>
             </div>
+
+            @if (count($card['photos']) > 1)
+                {{-- Value '' is the automatic photo, the first of the list. "relative" keeps the hidden radios inside their tile. --}}
+                <fieldset class="mt-4" x-show="options.photo">
+                    <legend class="text-sm font-medium text-ink">{{ __('Choose a photo') }}</legend>
+                    <div class="mt-2 grid grid-cols-3 gap-2">
+                        @foreach ($card['photos'] as $photo)
+                            <label class="group relative min-w-0 cursor-pointer" wire:key="story-photo-{{ md5($photo['url']) }}">
+                                <input type="radio" name="story_photo" value="{{ $loop->first ? '' : $photo['url'] }}" x-model="options.photo_url" class="peer sr-only">
+                                <span class="block overflow-hidden rounded-lg border-2 border-line transition peer-checked:border-accent peer-checked:ring-2 peer-checked:ring-accent/30 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent group-hover:border-ink/40"><img src="{{ $photo['url'] }}" alt="" loading="lazy" class="h-24 w-full object-cover" style="object-position: {{ $photo['focus'] ?? '50% 50%' }}"></span>
+                                <span class="mt-1 block truncate text-xs text-ink-soft peer-checked:font-semibold peer-checked:text-ink">{{ $photo['label'] }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+            @elseif (! $card['photos'])
+                <p class="mt-4 text-sm text-ink-soft">
+                    {{ __('This invitation has no photos yet, so the image uses your theme colors.') }}
+                    <a href="{{ route('dashboard.invitations.edit', $invitation) }}" class="font-medium text-ink underline underline-offset-2 hover:no-underline">{{ __('Add a photo in the editor') }}</a>
+                </p>
+            @endif
         </x-ui.card>
 
         <x-ui.card :title="__('Text')">
@@ -82,7 +103,7 @@
                         class="mt-1.5 block w-full rounded-lg border-line text-sm focus:border-sage focus:ring-sage"></textarea>
                 </div>
             </div>
-            <p class="mt-4 text-xs text-muted">{{ __('Names, date and photo come from the Cover and Event sections of your invitation.') }}</p>
+            <p class="mt-4 text-xs text-muted">{{ __('Names and date come from the Cover and Event sections of your invitation.') }}</p>
         </x-ui.card>
 
         <x-ui.card>
