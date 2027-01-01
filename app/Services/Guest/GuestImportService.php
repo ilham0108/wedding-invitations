@@ -81,7 +81,7 @@ class GuestImportService
             $rowNumber = $index + 2;
             $errors = [];
 
-            $phone = GuestService::normalizePhone($row['phone']);
+            $phone = GuestService::normalizeImportedPhone($row['phone']);
             $guestKey = $this->guestKey($row['name'], $phone);
 
             if ($row['name'] === '') {

@@ -34,6 +34,22 @@ class GuestService
         return str_starts_with($digits, '0') ? '62'.substr($digits, 1) : $digits;
     }
 
+    /**
+     * Spreadsheets store "0812..." as the number 812..., so an imported number starting with 8 and
+     * without "+" is read as an Indonesian mobile number. Only for imports: stored foreign numbers
+     * (e.g. Japan, 81...) have no "+" either and must stay as they are when a guest is edited.
+     */
+    public static function normalizeImportedPhone(?string $phone): ?string
+    {
+        $digits = self::normalizePhone($phone);
+
+        if ($digits === null || str_starts_with(trim((string) $phone), '+')) {
+            return $digits;
+        }
+
+        return preg_match('/^8[1-9]\d{7,10}$/', $digits) === 1 ? '62'.$digits : $digits;
+    }
+
     public static function isValidPhone(?string $normalizedPhone): bool
     {
         return $normalizedPhone !== null && preg_match('/^[1-9]\d{7,14}$/', $normalizedPhone) === 1;

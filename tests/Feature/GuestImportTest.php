@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Queue;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use RuntimeException;
@@ -115,6 +116,32 @@ class GuestImportTest extends TestCase
         $guest = $invitation->guests()->sole();
         $this->assertSame('Excel Guest', $guest->name);
         $this->assertSame('6281234500001', $guest->phone);
+
+        @unlink($path);
+    }
+
+    public function test_leading_zero_dropped_by_excel_is_restored_as_country_code(): void
+    {
+        $invitation = $this->createInvitation();
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->fromArray([['Name', 'Phone'], ['Number Cell', 81234500001], ['Text Cell', null], ['Foreign', null]]);
+        $sheet->setCellValueExplicit('B3', '081234500002', DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit('B4', '+819012345678', DataType::TYPE_STRING);
+        $path = tempnam(sys_get_temp_dir(), 'guests').'.xlsx';
+        (new Xlsx($spreadsheet))->save($path);
+
+        $this->importer($invitation)
+            ->set('file', UploadedFile::fake()->createWithContent('guests.xlsx', (string) file_get_contents($path)))
+            ->assertHasNoErrors()
+            ->call('confirm');
+
+        $this->assertEquals([
+            'Number Cell' => '6281234500001',
+            'Text Cell' => '6281234500002',
+            'Foreign' => '819012345678',
+        ], $invitation->guests()->pluck('phone', 'name')->all());
 
         @unlink($path);
     }
